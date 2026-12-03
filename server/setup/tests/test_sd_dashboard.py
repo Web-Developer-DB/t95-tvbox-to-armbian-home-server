@@ -89,13 +89,32 @@ class SDDashboardTests(unittest.TestCase):
         self.disk_stat.write_text("0 0 0 0 0 0 1048576 0 0 0 0\n")
         self.lifetime.write_text("5000000\n")
         output = self.login()
-        self.assertIn("0.50 GiB (since boot)", output)
-        self.assertIn("5120.00 MB (since filesystem creation)", output)
+        self.assertIn("536.87 MB (since boot)", output)
+        self.assertIn("5.12 GB (since filesystem creation)", output)
 
         self.disk_stat.write_text("0 0 0 0 0 0 0 0 0 0 0\n")
         output = self.login()
-        self.assertIn("0.00 GiB (since boot)", output)
-        self.assertIn("5120.00 MB (since filesystem creation)", output)
+        self.assertIn("0.00 MB (since boot)", output)
+        self.assertIn("5.12 GB (since filesystem creation)", output)
+
+    def test_write_units_scale_at_decimal_boundaries(self):
+        for sectors, kib, boot, total in (
+                (1_951_172, 975_586, "999.00 MB", "999.00 MB"),
+                (1_953_125, 976_563, "1.00 GB", "1.00 GB"),
+                (1_951_171_875, 975_585_938, "999.00 GB", "999.00 GB"),
+                (1_953_125_000, 976_562_500, "1.00 TB", "1.00 TB")):
+            with self.subTest(boot=boot, total=total):
+                self.disk_stat.write_text(f"0 0 0 0 0 0 {sectors} 0 0 0 0\n")
+                self.lifetime.write_text(f"{kib}\n")
+                output = self.login()
+                self.assertIn(f"{boot} (since boot)", output)
+                self.assertIn(f"{total} (since filesystem creation)", output)
+
+    def test_terabyte_total_uses_german_decimal_comma(self):
+        self.env.pop("LC_ALL")
+        self.env["LANG"] = "de_DE.UTF-8"
+        self.lifetime.write_text("1386718750\n")
+        self.assertIn("1,42 TB (seit Dateisystem-Erstellung)", self.login())
 
     def test_missing_or_invalid_total_is_unavailable_without_hiding_boot_writes(self):
         self.env.pop("LC_ALL")
@@ -106,10 +125,10 @@ class SDDashboardTests(unittest.TestCase):
                 if value is not None:
                     self.lifetime.write_text(value)
                 output = self.login()
-                self.assertIn("1.00 GiB (seit letztem Start)", output)
+                self.assertIn("1,07 GB (seit letztem Start)", output)
                 self.assertIn("SD-Total     \x1b[0m: \x1b[0;33mNicht verfügbar", output)
         self.lifetime.write_text("0\n")
-        self.assertIn("0.00 MB (seit Dateisystem-Erstellung)", self.login())
+        self.assertIn("0,00 MB (seit Dateisystem-Erstellung)", self.login())
 
     def test_current_and_previous_use_their_own_host_and_count_once_per_message(self):
         self.journal("current", [

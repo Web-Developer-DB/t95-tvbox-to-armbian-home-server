@@ -12,8 +12,8 @@ SSH-Anmeldung siehst du neben Auslastung und Arbeitsspeicher:
 
 | Anzeige | Was du daran erkennst |
 | --- | --- |
-| ✍️ **`SD-Writes`** | Seit dem letzten Start auf die System-microSD geschriebene Datenmenge in GiB. |
-| **`SD-Total`** | Gesamte Schreibmenge der ext4-Systempartition in MB über alle Neustarts hinweg. |
+| ✍️ **`SD-Writes`** | Seit dem letzten Start auf die System-microSD geschriebene Datenmenge. |
+| **`SD-Total`** | Gesamte Schreibmenge der ext4-Systempartition über alle Neustarts hinweg. |
 | **`SD-I/O/MMC`, `SD-ext4`** | Protokollierte Fehler der System-microSD, getrennt nach aktuellem und vorigem verfügbarem Journalstart. |
 | 🔌 **Laufwerke** | Eingebundene Dateisysteme, auch gemountete USB-Sticks, SSDs und Festplatten: Gerätename (z. B. `sda1`) und Einhängepfad (Mountpfad). |
 | 📊 **Speicherplatz** | Gesamtgröße, freier Platz und Belegung pro Dateisystem; **ab 90 %** wird der Prozentwert rot. |
@@ -99,6 +99,9 @@ Fenster wird dadurch nicht ständig aktualisiert. Für normales Arbeiten kannst
 du nach der Anzeige deine weiteren Befehle eingeben.
 
 ### microSD-Schreibmenge einordnen
+
+Beide Werte wählen automatisch die passende Einheit. Ab 1.000 MB zeigt das
+Dashboard GB, ab 1.000 GB zeigt es TB.
 
 `SD-Total` liest den eingebauten ext4-Zähler der Systempartition. Damit
 fließen auch Schreibzugriffe aus der Zeit vor dem Dashboard-Update ein.

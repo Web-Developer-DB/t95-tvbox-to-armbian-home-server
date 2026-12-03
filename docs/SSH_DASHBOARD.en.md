@@ -11,8 +11,8 @@ login display. At each SSH login, alongside load and memory information, you see
 
 | Display | What it tells you |
 | --- | --- |
-| ✍️ **`SD-Writes`** | Amount written to the system microSD since boot, in GiB. |
-| **`SD-Total`** | Total writes to the ext4 system partition across all boots, in MB. |
+| ✍️ **`SD-Writes`** | Amount written to the system microSD since boot. |
+| **`SD-Total`** | Total writes to the ext4 system partition across all boots. |
 | **`SD-I/O/MMC`, `SD-ext4`** | Logged errors for the system microSD, shown separately for the current and previous available journal boots. |
 | 🔌 **Drives** | Mounted filesystems, including mounted USB sticks, SSDs, and hard drives: device name (e.g. `sda1`) and mount path. |
 | 📊 **Storage** | Total capacity, free space, and usage per filesystem; **90% or more** is highlighted in red. |
@@ -93,6 +93,9 @@ The dashboard appears automatically at later SSH logins. It does not continuousl
 refresh an already open window. Continue with normal shell commands after the display.
 
 ### Interpret microSD writes
+
+Both values use the appropriate unit automatically. The dashboard switches to
+GB at 1,000 MB and to TB at 1,000 GB.
 
 `SD-Total` reads the built-in ext4 counter for the system partition, which
 includes writes before the dashboard update. A system image or restored backup

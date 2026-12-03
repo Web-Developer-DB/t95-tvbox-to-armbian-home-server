@@ -143,27 +143,50 @@ case "${LC_ALL:-${LC_MESSAGES:-${LANG:-C}}}" in
         ;;
 esac
 
+decimal_separator=.
+case "${LC_ALL:-${LC_NUMERIC:-${LANG:-C}}}" in
+    de*) decimal_separator=, ;;
+esac
+
 print_sd_row() {
     # Match the label width and colors of the Armbian commands section.
     printf ' \e[1;33m%-13s\e[0m: %b%s\e[0m\n' "$1" "$2" "$3"
 }
 
+format_write_size() {
+    LC_ALL=C awk -v blocks="$1" -v block_bytes="$2" -v decimal="$decimal_separator" '
+        BEGIN {
+            size = blocks * block_bytes / 1000000
+            unit = "MB"
+            if (size >= 1000000) {
+                size /= 1000000
+                unit = "TB"
+            } else if (size >= 1000) {
+                size /= 1000
+                unit = "GB"
+            }
+            number = sprintf("%.2f", size)
+            sub(/\./, decimal, number)
+            printf "%s %s", number, unit
+        }'
+}
+
 show_sd_writes() {
-    local disk root_device boot_gib counter_file lifetime_kib lifetime_mb
+    local disk root_device counter_file lifetime_kib
+    local -a disk_stats
     read -r disk root_device _ < <(current_sd) || return 0
 
     # Block statistics count 512-byte sectors across the whole card.
-    if boot_gib=$(LC_ALL=C awk '$7 ~ /^[0-9]+$/ {printf "%.2f", $7 * 512 / (1024 ^ 3)}' \
-        "$disk/stat" 2>/dev/null) && [[ -n $boot_gib ]]; then
-        print_sd_row SD-Writes "$GREEN" "$boot_gib GiB ($since_boot)"
+    if read -r -a disk_stats 2>/dev/null < "$disk/stat" &&
+        [[ ${disk_stats[6]:-} =~ ^[0-9]+$ ]]; then
+        print_sd_row SD-Writes "$GREEN" "$(format_write_size "${disk_stats[6]}" 512) ($since_boot)"
     fi
 
     # ext4 supplies the persistent total for the root filesystem in KiB.
     if counter_file=$(readlink -e -- "/sys/fs/ext4/$root_device/lifetime_write_kbytes") &&
         read -r lifetime_kib 2>/dev/null < "$counter_file" &&
         [[ $lifetime_kib =~ ^[0-9]+$ ]]; then
-        lifetime_mb=$(LC_ALL=C awk -v kib="$lifetime_kib" 'BEGIN {printf "%.2f", kib * 1024 / 1000000}')
-        print_sd_row SD-Total "$GREEN" "$lifetime_mb MB ($since_creation)"
+        print_sd_row SD-Total "$GREEN" "$(format_write_size "$lifetime_kib" 1024) ($since_creation)"
     else
         print_sd_row SD-Total "$YELLOW" "$counter_unavailable"
     fi

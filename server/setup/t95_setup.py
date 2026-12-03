@@ -481,11 +481,13 @@ class Setup:
         for path, content in overrides.items():
             self.write(self.path(path), content, 0o755)
 
-    def refresh_dashboard(self):
+    def refresh_dashboard(self, *, sd_only=False):
         """Update the maintained MOTD modules while keeping the first backup."""
         records = {record["path"]: record for record in self.state["files"]}
         changes = []
         for path, content in self.dashboard_overrides().items():
+            if sd_only and path != DASHBOARD_SD_STATS_PATH:
+                continue
             target = self.path(path)
             check_destination(target)
             before = fingerprint(target)
@@ -496,8 +498,9 @@ class Setup:
                     or before.get("mode") != 0o755):
                 previous_content = target.read_bytes() if before["kind"] == "file" else None
                 changes.append((target, content, before, previous_content))
+        description = "SD-Statistik" if sd_only else "Dashboard mit USB-Kurzhilfe und SD-Statistik"
         if not changes:
-            print("Dashboard mit USB-Kurzhilfe und SD-Statistik bereits aktuell.")
+            print(f"{description} bereits aktuell.")
             return
         previous_state = json.loads(json.dumps(self.state))
         self.state["phase"] = "updating"
@@ -525,7 +528,7 @@ class Setup:
                 raise RuntimeError(f"Dashboard-Aktualisierung fehlgeschlagen: {original}. "
                                    f"Rücknahme fehlgeschlagen: {rollback}") from rollback
             raise
-        print("Dashboard mit USB-Kurzhilfe und SD-Statistik aktualisiert. Ursprüngliche Sicherung erhalten.")
+        print(f"{description} aktualisiert. Ursprüngliche Sicherung erhalten.")
 
     def firmware_paths(self):
         base = self.path("/lib/firmware/brcm").resolve(strict=True)
@@ -826,12 +829,14 @@ audio_output {{
         elif not purge:
             print("Pakete bleiben installiert. Optional --remove-packages: nur durch dieses Setup hinzugefügte Zielpakete.")
 
-    def install(self, music=None):
+    def install(self, music=None, *, sd_only=False):
         if not self.path("/etc/armbian-release").is_file():
             raise ValueError("Eine bestehende Armbian-Installation ist erforderlich")
         if self.component == "dashboard" and self.state and self.state["phase"] == "installed":
-            self.refresh_dashboard()
+            self.refresh_dashboard(sd_only=sd_only)
             return
+        if sd_only:
+            raise ValueError("--sd-only benötigt ein bereits installiertes Dashboard")
         if self.component == "bluetooth":
             if not self.user:
                 raise ValueError("Für den Player --user NAME angeben")
@@ -914,6 +919,7 @@ def main():
     parser.add_argument("address", nargs="?", help="Bluetooth-Adresse für audio")
     parser.add_argument("--user", help="bestehender normaler Benutzer für die Audiowiedergabe")
     parser.add_argument("--music-dir", help="absoluter Musikordner; Standard: HOME/Music")
+    parser.add_argument("--sd-only", action="store_true", help="bei dashboard install nur die SD-Statistik aktualisieren")
     parser.add_argument("--force", action="store_true", help="bei remove auch nachträglich geänderte Konfiguration zurücknehmen")
     parser.add_argument("--remove-packages", action="store_true", help="bei remove nur neu hinzugefügte Zielpakete entfernen")
     args = parser.parse_args()
@@ -923,6 +929,8 @@ def main():
         parser.error("--force und --remove-packages sind nur bei remove erlaubt")
     if args.music_dir and (args.component, args.action) != ("bluetooth", "install"):
         parser.error("--music-dir ist nur bei bluetooth install erlaubt")
+    if args.sd_only and (args.component, args.action) != ("dashboard", "install"):
+        parser.error("--sd-only ist nur bei dashboard install erlaubt")
     if os.geteuid() != 0:
         parser.error("Bitte mit sudo python3 ausführen; --user NAME für den Player")
     if args.component == "dashboard" and args.action not in ("install", "remove", "status"):
@@ -930,7 +938,7 @@ def main():
     with setup_lock():
         setup = Setup(args.component, args.user)
         if args.action == "install":
-            setup.install(args.music_dir)
+            setup.install(args.music_dir, sd_only=args.sd_only)
         elif args.action == "remove":
             setup.remove(args.force, args.remove_packages)
         elif args.action == "status":

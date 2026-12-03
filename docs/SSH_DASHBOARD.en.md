@@ -172,8 +172,16 @@ sudo python3 server/setup/t95_setup.py dashboard install --user "$(id -un)"
 For an already recorded installation this updates the USB help and SD
 statistics. Setup keeps the initial backup and reports manual changes to either
 file before writing. The update requires no package installation. Log in again
-and use `t95-dashboard status` to check the managed files. The colored USB hint
-passes automated tests and the maintainer
+and use `t95-dashboard status` to check the managed files.
+
+Use `--sd-only` to update the SD statistics in an existing installation when,
+for example, your login uses custom tips in `35-armbian-tips`.
+
+```bash
+sudo python3 server/setup/t95_setup.py dashboard install --sd-only --user "$(id -un)"
+```
+
+The colored USB hint passes automated tests and the maintainer
 confirmed it works on the T95 on **2026-10-19**.
 [Evidence and remaining individual checks](VALIDATION.en.md#dashboard-and-bluetooth).
 

@@ -181,6 +181,14 @@ USB-Kurzhilfe und die SD-Statistik. Er verwendet die ursprüngliche Sicherung
 weiter und meldet manuelle Änderungen an diesen beiden Dateien vor dem Schreiben.
 Für das Update ist keine Paketinstallation erforderlich. Danach neu per SSH
 anmelden und die verwalteten Dateien mit `t95-dashboard status` kontrollieren.
+
+Mit `--sd-only` aktualisierst du bei bestehender Installation gezielt die
+SD-Statistik, etwa wenn deine Anmeldung eigene Tipps in `35-armbian-tips` enthält.
+
+```bash
+sudo python3 server/setup/t95_setup.py dashboard install --sd-only --user "$(id -un)"
+```
+
 Die farbige USB-Kurzhilfe ist automatisiert geprüft und
 wurde vom Projektbetreiber am **19.10.2026** auf der T95 als funktionsfähig
 bestätigt. [Testnachweise und verbleibende Einzelprüfungen](VALIDATION.md#dashboard-und-bluetooth).

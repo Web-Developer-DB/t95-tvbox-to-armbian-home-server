@@ -265,15 +265,46 @@ class SetupTests(unittest.TestCase):
         self.assertEqual(target.read_text(), 'manual hint\n')
         self.assertEqual(manager.state_file.read_bytes(), original)
 
-    def test_modified_sd_module_blocks_both_dashboard_updates(self):
+    def test_sd_only_refresh_updates_sd_with_a_manually_edited_hint(self):
+        manager = self.old_dashboard()
+        hint = manager.path(setup.DASHBOARD_USB_HELP_PATH)
+        hint.write_text('manual hint\n')
+        original_hint = setup.fingerprint(hint)
+        sd = manager.path(setup.DASHBOARD_SD_STATS_PATH)
+        original_records = json.loads(json.dumps(manager.state['files']))
+
+        manager.install(sd_only=True)
+
+        self.assertEqual(setup.fingerprint(hint), original_hint)
+        self.assertEqual(sd.read_bytes(), (setup.SOURCE / setup.DASHBOARD_SD_SOURCE).read_bytes())
+        self.assertEqual(manager.conflicts(), [str(hint)])
+        self.assertEqual(manager.state['phase'], 'installed')
+        for current, original in zip(manager.state['files'], original_records):
+            if current['path'] != str(sd):
+                self.assertEqual(current, original)
+            else:
+                self.assertEqual(current['before'], original['before'])
+                self.assertEqual(current.get('backup'), original.get('backup'))
+        self.assertFalse(any(c[0] == 'apt-get' for c in self.backend.calls))
+
+    def test_sd_only_requires_an_existing_dashboard_installation(self):
+        manager = self.manager('dashboard')
+        with self.assertRaisesRegex(ValueError, 'bereits installiertes Dashboard'):
+            manager.install(sd_only=True)
+        self.assertFalse(manager.state_file.exists())
+        self.assertEqual(self.backend.calls, [])
+
+    def test_modified_sd_module_blocks_dashboard_updates(self):
         manager = self.old_dashboard()
         sd = manager.path(setup.DASHBOARD_SD_STATS_PATH)
         sd.write_text('manual SD module\n')
         hint = manager.path(setup.DASHBOARD_USB_HELP_PATH)
         original_hint = hint.read_bytes()
         original_state = manager.state_file.read_bytes()
-        with self.assertRaisesRegex(ValueError, setup.DASHBOARD_SD_STATS_PATH):
-            manager.install()
+        for sd_only in (False, True):
+            with self.subTest(sd_only=sd_only):
+                with self.assertRaisesRegex(ValueError, setup.DASHBOARD_SD_STATS_PATH):
+                    manager.install(sd_only=sd_only)
         self.assertEqual(sd.read_text(), 'manual SD module\n')
         self.assertEqual(hint.read_bytes(), original_hint)
         self.assertEqual(manager.state_file.read_bytes(), original_state)

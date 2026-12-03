@@ -18,7 +18,7 @@ Set up these extensions after the base installation and kernel hold.
 | Feature | What you can do | Guide |
 | --- | --- | --- |
 | 📂 File server | Share supported USB drives on your network and eject them safely | [Samba and USB](server/samba-usb/README.en.md) |
-| 📊 SSH dashboard | See disk space, SD writes and logged SD errors at login | [Dashboard](docs/SSH_DASHBOARD.en.md) |
+| 📊 SSH dashboard | See SD writes since boot and in total, disk space and logged SD errors at login | [Dashboard](docs/SSH_DASHBOARD.en.md) |
 | 🎧 Bluetooth music player | Play music through connected headphones or a speaker | [Bluetooth player](server/bluetooth/README.en.md) |
 
 Find more applications with ARM64 support in the [Armbian software catalogue](https://docs.armbian.com/software/).
@@ -101,12 +101,14 @@ Ethernet runs at 100 Mbit/s, measured at about 11–12 MB/s. [Test evidence](doc
 
 ## 📊 The SSH dashboard
 
-At each new login the dashboard shows SD write load and logged SD errors among
-other information. Colors make the status easy to see.
+At each SSH login, `SD-Writes` shows how much has been written to the system
+microSD since boot. `SD-Total` shows writes tracked for the ext4 system partition
+across reboots. Both values automatically use MB, GB, or TB. The dashboard also
+shows logged SD errors and free disk space.
 
-[![Dashboard with green SD counters, a yellow MMC warning and a red ext4 error](docs/images/t95-sd-dashboard-example.png)](docs/images/t95-sd-dashboard-example.png)
+[![SSH dashboard showing 2.22 MB written since boot and 255.93 GB in total](docs/images/t95-sd-dashboard-example.png)](docs/images/t95-sd-dashboard-example.png)
 
-*Example with simulated journal messages and drive figures. Click to enlarge.*
+*Rendered from the post-reboot login output. Click to enlarge.*
 [Set up the dashboard](docs/SSH_DASHBOARD.en.md)
 
 <a id="daily-use"></a>

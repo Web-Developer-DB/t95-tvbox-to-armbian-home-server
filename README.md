@@ -19,7 +19,7 @@ Diese Erweiterungen richtest du nach der Grundinstallation und der Kernel-Sperre
 | Funktion | Was du damit machst | Anleitung |
 | --- | --- | --- |
 | 📂 Dateiserver | Unterstützte USB-Laufwerke im Heimnetz freigeben und sicher auswerfen | [Samba und USB](server/samba-usb/README.md) |
-| 📊 SSH-Dashboard | Bei der Anmeldung Speicherplatz, SD-Schreiblast und protokollierte SD-Fehler sehen | [Dashboard](docs/SSH_DASHBOARD.md) |
+| 📊 SSH-Dashboard | Bei der Anmeldung SD-Schreibmenge seit dem Start und insgesamt, Speicherplatz und SD-Fehler sehen | [Dashboard](docs/SSH_DASHBOARD.md) |
 | 🎧 Bluetooth-Musikplayer | Musik über einen verbundenen Kopfhörer oder Lautsprecher abspielen | [Bluetooth-Musikplayer](server/bluetooth/README.md) |
 
 Weitere Anwendungen mit ARM64-Unterstützung findest du im [Armbian-Software-Katalog](https://docs.armbian.com/software/).
@@ -103,12 +103,14 @@ Ethernet erreicht 100 Mbit/s, gemessen etwa 11–12 MB/s. [Testnachweise](docs/V
 
 ## 📊 Einblick in das SSH-Dashboard
 
-Das Dashboard zeigt bei jeder neuen Anmeldung unter anderem Schreiblast und
-protokollierte Fehler der SD-Karte. Die Farben machen den Status erkennbar.
+Bei jeder SSH-Anmeldung zeigt `SD-Writes` die Schreibmenge der System-microSD
+seit dem Start. `SD-Total` zeigt die erfasste Schreibmenge der ext4-Systempartition
+über Neustarts hinweg. Beide Werte erscheinen automatisch in MB, GB oder TB.
+Das Dashboard zeigt auch protokollierte SD-Fehler und freien Laufwerksplatz.
 
-[![Dashboard mit grünen SD-Zählern, gelber MMC-Warnung und rotem ext4-Fehler](docs/images/t95-sd-dashboard-example.png)](docs/images/t95-sd-dashboard-example.png)
+[![SSH-Dashboard mit 2,22 MB seit dem Start und 255,93 GB insgesamt](docs/images/t95-sd-dashboard-example.png)](docs/images/t95-sd-dashboard-example.png)
 
-*Beispielansicht mit simulierten Journalmeldungen und Laufwerkswerten. Zum Vergrößern anklicken.*
+*Aus dem Anmeldemitschnitt nach dem Neustart gerendert. Zum Vergrößern anklicken.*
 [Dashboard einrichten](docs/SSH_DASHBOARD.md)
 
 <a id="alltag"></a>

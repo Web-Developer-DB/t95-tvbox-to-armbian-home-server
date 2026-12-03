@@ -87,8 +87,8 @@ ssh alex@192.168.178.50
 ```
 
 **Ergebnis:** Bei der neuen SSH-Anmeldung erscheint die Systemübersicht.
-Die Beispielansicht zeigt die SD-Zähler mit simulierten Journalmeldungen und
-Laufwerkswerten. [Beispielansicht öffnen](images/t95-sd-dashboard-example.png)
+Die Beispielansicht zeigt die SD-Zähler, Fehlerzähler und Laufwerke aus dem
+Anmeldemitschnitt nach einem Neustart. [Beispielansicht öffnen](images/t95-sd-dashboard-example.png)
 
 <a id="benutzen"></a>
 

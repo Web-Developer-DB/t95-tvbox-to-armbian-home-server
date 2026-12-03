@@ -82,7 +82,7 @@ ssh alex@192.168.178.50
 ```
 
 **Success:** the new SSH login shows the system overview. The example shows
-the SD counters with simulated journal messages and drive figures.
+the SD write counters, error counts, and drives from a login after a reboot.
 [Open the example](images/t95-sd-dashboard-example.png)
 
 <a id="use-it"></a>

@@ -497,7 +497,7 @@ class Setup:
                 previous_content = target.read_bytes() if before["kind"] == "file" else None
                 changes.append((target, content, before, previous_content))
         if not changes:
-            print("Dashboard mit USB-Kurzhilfe und SD-Fehleranzeige bereits aktuell.")
+            print("Dashboard mit USB-Kurzhilfe und SD-Statistik bereits aktuell.")
             return
         previous_state = json.loads(json.dumps(self.state))
         self.state["phase"] = "updating"
@@ -525,7 +525,7 @@ class Setup:
                 raise RuntimeError(f"Dashboard-Aktualisierung fehlgeschlagen: {original}. "
                                    f"Rücknahme fehlgeschlagen: {rollback}") from rollback
             raise
-        print("Dashboard mit USB-Kurzhilfe und SD-Fehleranzeige aktualisiert. Ursprüngliche Sicherung erhalten.")
+        print("Dashboard mit USB-Kurzhilfe und SD-Statistik aktualisiert. Ursprüngliche Sicherung erhalten.")
 
     def firmware_paths(self):
         base = self.path("/lib/firmware/brcm").resolve(strict=True)

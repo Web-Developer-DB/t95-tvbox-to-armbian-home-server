@@ -12,7 +12,8 @@ SSH-Anmeldung siehst du neben Auslastung und Arbeitsspeicher:
 
 | Anzeige | Was du daran erkennst |
 | --- | --- |
-| ✍️ **`SD-Writes`** | Seit dem letzten Start auf die SD geschriebene Datenmenge; beginnt nach einem Neustart von vorn. |
+| ✍️ **`SD-Writes`** | Seit dem letzten Start auf die System-microSD geschriebene Datenmenge in GiB. |
+| **`SD-Total`** | Gesamte Schreibmenge der ext4-Systempartition in MB über alle Neustarts hinweg. |
 | **`SD-I/O/MMC`, `SD-ext4`** | Protokollierte Fehler der System-microSD, getrennt nach aktuellem und vorigem verfügbarem Journalstart. |
 | 🔌 **Laufwerke** | Eingebundene Dateisysteme, auch gemountete USB-Sticks, SSDs und Festplatten: Gerätename (z. B. `sda1`) und Einhängepfad (Mountpfad). |
 | 📊 **Speicherplatz** | Gesamtgröße, freier Platz und Belegung pro Dateisystem; **ab 90 %** wird der Prozentwert rot. |
@@ -97,6 +98,15 @@ Das Dashboard erscheint automatisch bei späteren SSH-Anmeldungen. Ein laufendes
 Fenster wird dadurch nicht ständig aktualisiert. Für normales Arbeiten kannst
 du nach der Anzeige deine weiteren Befehle eingeben.
 
+### microSD-Schreibmenge einordnen
+
+`SD-Total` liest den eingebauten ext4-Zähler der Systempartition. Damit
+fließen auch Schreibzugriffe aus der Zeit vor dem Dashboard-Update ein.
+Ein System-Image oder wiederhergestelltes Backup kann einen bereits
+vorhandenen Zählerstand mitbringen. Die Gesamtsumme umfasst die vom Kernel
+erfassten Schreibzugriffe auf diese Partition und dient als grober Anhaltspunkt
+für die Belastung der microSD. Fehlt der Zähler, steht dort `Nicht verfügbar`.
+
 ### microSD-Fehler einordnen
 
 Grün steht für `0 erkannt`. Ein oder zwei MMC-Warnungen, etwa Timeouts oder
@@ -167,7 +177,7 @@ sudo python3 server/setup/t95_setup.py dashboard install --user "$(id -un)"
 ```
 
 Bei einer bereits protokollierten Installation aktualisiert der Starter die
-USB-Kurzhilfe und die SD-Fehleranzeige. Er verwendet die ursprüngliche Sicherung
+USB-Kurzhilfe und die SD-Statistik. Er verwendet die ursprüngliche Sicherung
 weiter und meldet manuelle Änderungen an diesen beiden Dateien vor dem Schreiben.
 Für das Update ist keine Paketinstallation erforderlich. Danach neu per SSH
 anmelden und die verwalteten Dateien mit `t95-dashboard status` kontrollieren.

@@ -11,7 +11,8 @@ login display. At each SSH login, alongside load and memory information, you see
 
 | Display | What it tells you |
 | --- | --- |
-| ✍️ **`SD-Writes`** | Amount written to SD since the last boot; starts over after a reboot. |
+| ✍️ **`SD-Writes`** | Amount written to the system microSD since boot, in GiB. |
+| **`SD-Total`** | Total writes to the ext4 system partition across all boots, in MB. |
 | **`SD-I/O/MMC`, `SD-ext4`** | Logged errors for the system microSD, shown separately for the current and previous available journal boots. |
 | 🔌 **Drives** | Mounted filesystems, including mounted USB sticks, SSDs, and hard drives: device name (e.g. `sda1`) and mount path. |
 | 📊 **Storage** | Total capacity, free space, and usage per filesystem; **90% or more** is highlighted in red. |
@@ -91,6 +92,14 @@ the SD counters with simulated journal messages and drive figures.
 The dashboard appears automatically at later SSH logins. It does not continuously
 refresh an already open window. Continue with normal shell commands after the display.
 
+### Interpret microSD writes
+
+`SD-Total` reads the built-in ext4 counter for the system partition, which
+includes writes before the dashboard update. A system image or restored backup
+can include an existing counter value. The total covers writes tracked by the
+kernel for this partition and gives a rough indication of the write load on
+the microSD. If the counter is missing, the dashboard shows `Unavailable`.
+
 ### Interpret microSD errors
 
 Green means `0 detected`. One or two MMC warnings, such as timeouts or CRC
@@ -160,8 +169,8 @@ a current repository copy from its root directory:
 sudo python3 server/setup/t95_setup.py dashboard install --user "$(id -un)"
 ```
 
-For an already recorded installation this updates the USB help and SD error
-display. Setup keeps the initial backup and reports manual changes to either
+For an already recorded installation this updates the USB help and SD
+statistics. Setup keeps the initial backup and reports manual changes to either
 file before writing. The update requires no package installation. Log in again
 and use `t95-dashboard status` to check the managed files. The colored USB hint
 passes automated tests and the maintainer

@@ -27,6 +27,10 @@ class SDDashboardTests(unittest.TestCase):
         card = self.fixture / "mmc7:0001"
         card.mkdir()
         (card / "type").write_text("SD\n")
+        self.disk_stat = self.fixture / "mmcblk0/stat"
+        self.disk_stat.parent.mkdir()
+        self.lifetime = self.fixture / "ext4/mmcblk0p1/lifetime_write_kbytes"
+        self.lifetime.parent.mkdir(parents=True)
         self.command("findmnt", '''
             case " $* " in
                 *" --raw "*) printf '179:1\\n' ;;
@@ -38,6 +42,7 @@ class SDDashboardTests(unittest.TestCase):
                 /sys/dev/block/179:1) echo "$T95_FIXTURE/mmcblk0/$T95_ROOT_PARTITION" ;;
                 /sys/block/mmcblk0) echo "$T95_FIXTURE/mmcblk0" ;;
                 /sys/block/mmcblk0/device) echo "$T95_FIXTURE/mmc7:0001" ;;
+                /sys/fs/ext4/*) /usr/bin/readlink "$1" "$2" "$T95_FIXTURE/ext4/${3#/sys/fs/ext4/}" ;;
                 *) exit 1 ;;
             esac
         ''')
@@ -79,6 +84,32 @@ class SDDashboardTests(unittest.TestCase):
     def assert_unavailable(self, output, boot):
         self.assertIn(f"{boot}\x1b[0m\n "
                       "\x1b[1;33mSD status    \x1b[0m: \x1b[1;33mCheck unavailable\x1b[0m", output)
+
+    def test_write_total_uses_persistent_root_counter_without_adding_boot_writes(self):
+        self.disk_stat.write_text("0 0 0 0 0 0 1048576 0 0 0 0\n")
+        self.lifetime.write_text("5000000\n")
+        output = self.login()
+        self.assertIn("0.50 GiB (since boot)", output)
+        self.assertIn("5120.00 MB (since filesystem creation)", output)
+
+        self.disk_stat.write_text("0 0 0 0 0 0 0 0 0 0 0\n")
+        output = self.login()
+        self.assertIn("0.00 GiB (since boot)", output)
+        self.assertIn("5120.00 MB (since filesystem creation)", output)
+
+    def test_missing_or_invalid_total_is_unavailable_without_hiding_boot_writes(self):
+        self.env.pop("LC_ALL")
+        self.env["LANG"] = "de_DE.UTF-8"
+        self.disk_stat.write_text("0 0 0 0 0 0 2097152 0 0 0 0\n")
+        for value in (None, "invalid\n"):
+            with self.subTest(value=value):
+                if value is not None:
+                    self.lifetime.write_text(value)
+                output = self.login()
+                self.assertIn("1.00 GiB (seit letztem Start)", output)
+                self.assertIn("SD-Total     \x1b[0m: \x1b[0;33mNicht verfügbar", output)
+        self.lifetime.write_text("0\n")
+        self.assertIn("0.00 MB (seit Dateisystem-Erstellung)", self.login())
 
     def test_current_and_previous_use_their_own_host_and_count_once_per_message(self):
         self.journal("current", [
@@ -135,11 +166,19 @@ class SDDashboardTests(unittest.TestCase):
     def test_current_requires_root_partition_and_sd_type(self):
         self.journal("current", ["mmcblk0: error -110"])
         self.journal("previous", SD_DETECTION)
+        self.disk_stat.write_text("0 0 0 0 0 0 1048576 0 0 0 0\n")
+        self.lifetime.write_text("5000000\n")
         self.env["T95_ROOT_PARTITION"] = "mmcblk01"
-        self.assert_unavailable(self.login(), "Current boot")
+        output = self.login()
+        self.assert_unavailable(output, "Current boot")
+        self.assertNotIn("SD-Writes", output)
+        self.assertNotIn("SD-Total", output)
         self.env["T95_ROOT_PARTITION"] = "mmcblk0p1"
         (self.fixture / "mmc7:0001/type").write_text("MMC\n")
-        self.assert_unavailable(self.login(), "Current boot")
+        output = self.login()
+        self.assert_unavailable(output, "Current boot")
+        self.assertNotIn("SD-Writes", output)
+        self.assertNotIn("SD-Total", output)
 
     def test_historical_mapping_requires_unambiguous_sd_detection(self):
         self.journal("current", ["Kernel initialized"])

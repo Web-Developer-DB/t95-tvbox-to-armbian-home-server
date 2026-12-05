@@ -107,10 +107,12 @@ Bei jeder SSH-Anmeldung zeigt `SD-Writes` die Schreibmenge der System-microSD
 seit dem Start. `SD-Total` zeigt die erfasste Schreibmenge der ext4-Systempartition
 über Neustarts hinweg. Beide Werte erscheinen automatisch in MB, GB oder TB.
 Das Dashboard zeigt auch protokollierte SD-Fehler und freien Laufwerksplatz.
+Mit der Samba-/USB-Erweiterung stehen unter **Tips** die Befehle
+`sudo usb-eject --status` für die Freigaben und `sudo usb-eject "NAME"` zum Auswerfen.
 
-[![SSH-Dashboard mit 2,22 MB seit dem Start und 255,93 GB insgesamt](docs/images/t95-sd-dashboard-example.png)](docs/images/t95-sd-dashboard-example.png)
+[![SSH-Dashboard mit USB-Kurzhilfe, 2,22 MB seit dem Start und 255,93 GB insgesamt](docs/images/t95-sd-dashboard-example.png)](docs/images/t95-sd-dashboard-example.png)
 
-*Aus dem Anmeldemitschnitt nach dem Neustart gerendert. Zum Vergrößern anklicken.*
+*SD-Werte aus dem Neustarttest mit eingeblendeter USB-Kurzhilfe. Zum Vergrößern anklicken.*
 [Dashboard einrichten](docs/SSH_DASHBOARD.md)
 
 <a id="alltag"></a>

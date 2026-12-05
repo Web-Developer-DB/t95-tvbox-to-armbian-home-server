@@ -43,9 +43,19 @@ DASHBOARD_ARCHIVE = Path("server/ssh-dashboard/2026-10-16")
 DASHBOARD_SD_SOURCE = Path("server/ssh-dashboard/95-sd-card-stats")
 DASHBOARD_SD_STATS_PATH = "/etc/update-motd.d/95-sd-card-stats"
 DASHBOARD_USB_HELP_PATH = "/etc/update-motd.d/35-armbian-tips"
+DASHBOARD_USB_FALLBACK_PATH = "/etc/update-motd.d/36-t95-usb-tips"
 DASHBOARD_USB_HELP = r'''#!/bin/bash
 # T95 dashboard: display-only USB cheat sheet. Never execute the shown commands.
 command -v usb-eject >/dev/null 2>&1 || exit 0
+
+# The Armbian package or a local change may replace the primary tips module.
+if [[ ${BASH_SOURCE[0]##*/} == 36-t95-usb-tips ]]; then
+    primary_tips="$(dirname -- "${BASH_SOURCE[0]}")/35-armbian-tips"
+    if [[ -f $primary_tips && -x $primary_tips ]] &&
+        grep -Fxqs -- '# T95 dashboard: display-only USB cheat sheet. Never execute the shown commands.' "$primary_tips"; then
+        exit 0
+    fi
+fi
 
 reset='' section_color='' title_color='' label_color='' command_color='' note_color=''
 # PAM may omit TERM; Bash's implicit, unexported "dumb" is not a user preference.
@@ -451,6 +461,7 @@ class Setup:
     def dashboard_overrides(self):
         return {
             DASHBOARD_USB_HELP_PATH: DASHBOARD_USB_HELP,
+            DASHBOARD_USB_FALLBACK_PATH: DASHBOARD_USB_HELP,
             DASHBOARD_SD_STATS_PATH: (SOURCE / DASHBOARD_SD_SOURCE).read_bytes(),
         }
 
@@ -485,20 +496,26 @@ class Setup:
         """Update the maintained MOTD modules while keeping the first backup."""
         records = {record["path"]: record for record in self.state["files"]}
         changes = []
+        custom_tips = False
         for path, content in self.dashboard_overrides().items():
             if sd_only and path != DASHBOARD_SD_STATS_PATH:
                 continue
             target = self.path(path)
-            check_destination(target)
+            check_destination(target, allow_link=path == DASHBOARD_USB_HELP_PATH)
             before = fingerprint(target)
             record = records.get(str(target), {})
             if before != record.get("installed", {"kind": "absent"}):
+                if path == DASHBOARD_USB_HELP_PATH:
+                    custom_tips = True
+                    continue
                 raise ValueError(f"Seit Installation geänderte Dashboard-Datei: {path}. Separat sichern und prüfen.")
             if (before.get("sha256") != hashlib.sha256(content).hexdigest()
                     or before.get("mode") != 0o755):
                 previous_content = target.read_bytes() if before["kind"] == "file" else None
                 changes.append((target, content, before, previous_content))
         description = "SD-Statistik" if sd_only else "Dashboard mit USB-Kurzhilfe und SD-Statistik"
+        if custom_tips:
+            print("Vorhandene Armbian-Tipps beibehalten.")
         if not changes:
             print(f"{description} bereits aktuell.")
             return

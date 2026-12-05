@@ -170,8 +170,10 @@ class SetupTests(unittest.TestCase):
         extra.write_text("other module\n")
         manager = self.manager("dashboard")
         manager.install()
-        self.assertEqual(len(manager.state["files"]), 14)
+        self.assertEqual(len(manager.state["files"]), 15)
         self.assertEqual(self.root.joinpath(setup.DASHBOARD_USB_HELP_PATH.lstrip('/')).read_bytes(), setup.DASHBOARD_USB_HELP)
+        fallback = manager.path(setup.DASHBOARD_USB_FALLBACK_PATH)
+        self.assertEqual(fallback.read_bytes(), setup.DASHBOARD_USB_HELP)
         sd = manager.path(setup.DASHBOARD_SD_STATS_PATH)
         self.assertEqual(sd.read_bytes(), (setup.SOURCE / setup.DASHBOARD_SD_SOURCE).read_bytes())
         self.assertEqual(setup.fingerprint(sd)["mode"], 0o755)
@@ -190,10 +192,14 @@ class SetupTests(unittest.TestCase):
         self.assertEqual(extra.read_text(), "other module\n")
         self.assertFalse((self.root / "etc/update-motd.d/95-sd-card-stats").exists())
         self.assertFalse(self.root.joinpath(setup.DASHBOARD_USB_HELP_PATH.lstrip('/')).exists())
+        self.assertFalse(fallback.exists())
 
     def old_dashboard(self, legacy_usb=True):
         manager = self.manager('dashboard')
         manager.install()
+        fallback = manager.path(setup.DASHBOARD_USB_FALLBACK_PATH)
+        fallback.unlink()
+        manager.state['files'] = [r for r in manager.state['files'] if r['path'] != str(fallback)]
         paths = [setup.DASHBOARD_SD_STATS_PATH]
         if legacy_usb:
             paths.append(setup.DASHBOARD_USB_HELP_PATH)
@@ -216,7 +222,7 @@ class SetupTests(unittest.TestCase):
         custom = self.root / 'etc/default/armbian-motd'
         custom.write_text('custom dashboard setting\n')
         manager.install()
-        self.assertEqual(len(manager.state['files']), 14)
+        self.assertEqual(len(manager.state['files']), 15)
         for current, original in zip(manager.state['files'], original_records):
             self.assertEqual(current['before'], original['before'])
             self.assertEqual(current.get('backup'), original.get('backup'))
@@ -254,15 +260,35 @@ class SetupTests(unittest.TestCase):
         self.assertEqual(setup.fingerprint(target), before)
         self.assertEqual(target.read_text(), 'previous hint\n')
 
-    def test_dashboard_hint_manual_edit_is_not_overwritten_by_repeat_install(self):
-        manager = self.manager('dashboard')
-        manager.install()
+    def test_dashboard_update_installs_fallback_alongside_custom_armbian_tips(self):
+        manager = self.old_dashboard()
         target = manager.path(setup.DASHBOARD_USB_HELP_PATH)
         target.write_text('manual hint\n')
+        original_hint = setup.fingerprint(target)
+        fallback = manager.path(setup.DASHBOARD_USB_FALLBACK_PATH)
+        sd = manager.path(setup.DASHBOARD_SD_STATS_PATH)
+
+        manager.install()
+
+        self.assertEqual(setup.fingerprint(target), original_hint)
+        self.assertEqual(fallback.read_bytes(), setup.DASHBOARD_USB_HELP)
+        self.assertEqual(sd.read_bytes(), (setup.SOURCE / setup.DASHBOARD_SD_SOURCE).read_bytes())
+        self.assertEqual(manager.conflicts(), [str(target)])
+        self.assertFalse(any(c[0] == 'apt-get' for c in self.backend.calls))
         original = manager.state_file.read_bytes()
-        with self.assertRaisesRegex(ValueError, setup.DASHBOARD_USB_HELP_PATH):
+        manager.install()
+        self.assertEqual(manager.state_file.read_bytes(), original)
+
+    def test_dashboard_update_refuses_unmanaged_fallback_tips(self):
+        manager = self.old_dashboard()
+        fallback = manager.path(setup.DASHBOARD_USB_FALLBACK_PATH)
+        fallback.write_text('foreign hint\n')
+        original = manager.state_file.read_bytes()
+
+        with self.assertRaisesRegex(ValueError, setup.DASHBOARD_USB_FALLBACK_PATH):
             manager.install()
-        self.assertEqual(target.read_text(), 'manual hint\n')
+
+        self.assertEqual(fallback.read_text(), 'foreign hint\n')
         self.assertEqual(manager.state_file.read_bytes(), original)
 
     def test_sd_only_refresh_updates_sd_with_a_manually_edited_hint(self):
@@ -276,6 +302,7 @@ class SetupTests(unittest.TestCase):
         manager.install(sd_only=True)
 
         self.assertEqual(setup.fingerprint(hint), original_hint)
+        self.assertFalse(manager.path(setup.DASHBOARD_USB_FALLBACK_PATH).exists())
         self.assertEqual(sd.read_bytes(), (setup.SOURCE / setup.DASHBOARD_SD_SOURCE).read_bytes())
         self.assertEqual(manager.conflicts(), [str(hint)])
         self.assertEqual(manager.state['phase'], 'installed')
@@ -317,6 +344,28 @@ class SetupTests(unittest.TestCase):
             with self.assertRaises(OSError): manager.install()
         self.assertEqual(manager.state_file.read_bytes(), original)
         self.assertEqual(existing, {p: Path(p).read_bytes() for p in existing})
+        self.assertFalse(manager.path(setup.DASHBOARD_USB_FALLBACK_PATH).exists())
+
+    def test_usb_hint_appears_once_even_after_armbian_replaces_primary_tips(self):
+        manager = self.manager('dashboard')
+        manager.install()
+        primary = manager.path(setup.DASHBOARD_USB_HELP_PATH)
+        fallback = manager.path(setup.DASHBOARD_USB_FALLBACK_PATH)
+        binaries = self.root / 'bin'
+        binaries.mkdir()
+        executable = binaries / 'usb-eject'
+        executable.write_text('#!/bin/sh\nexit 99\n')
+        executable.chmod(0o755)
+        env = {'PATH': f'{binaries}:{os.defpath}', 'LANG': 'C'}
+
+        with_primary = subprocess.run(['/bin/bash', str(primary)], env=env, capture_output=True, check=True)
+        with_fallback = subprocess.run(['/bin/bash', str(fallback)], env=env, capture_output=True, check=True)
+        self.assertIn(b'sudo usb-eject --status', with_primary.stdout)
+        self.assertEqual(with_fallback.stdout, b'')
+
+        primary.write_text('#!/bin/bash\nprintf "Custom tips\\n"\n')
+        after_replacement = subprocess.run(['/bin/bash', str(fallback)], env=env, capture_output=True, check=True)
+        self.assertEqual(after_replacement.stdout, with_primary.stdout)
 
     def test_dashboard_hint_is_quiet_without_usb_tool_and_never_executes_it(self):
         script = self.root / 'hint.sh'

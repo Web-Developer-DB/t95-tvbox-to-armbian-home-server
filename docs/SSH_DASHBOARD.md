@@ -17,7 +17,7 @@ SSH-Anmeldung siehst du neben Auslastung und Arbeitsspeicher:
 | **`SD-I/O/MMC`, `SD-ext4`** | Protokollierte Fehler der System-microSD, getrennt nach aktuellem und vorigem verfügbarem Journalstart. |
 | 🔌 **Laufwerke** | Eingebundene Dateisysteme, auch gemountete USB-Sticks, SSDs und Festplatten: Gerätename (z. B. `sda1`) und Einhängepfad (Mountpfad). |
 | 📊 **Speicherplatz** | Gesamtgröße, freier Platz und Belegung pro Dateisystem; **ab 90 %** wird der Prozentwert rot. |
-| ⏏️ **Tipps: USB-Kurzhilfe** | Ersetzt die wechselnden Werbetipps: bei installiertem `usb-eject` Statusbefehl, Auswurf nach Freigabenamen und Hinweis zum sicheren Abziehen. |
+| ⏏️ **Tipps: USB-Kurzhilfe** | Bei installiertem `usb-eject` Statusbefehl, Auswurf nach Freigabenamen und Hinweis zum sicheren Abziehen. |
 
 Die Übersicht wird bei einer neuen SSH-Anmeldung aktualisiert. Du brauchst
 keine zusätzliche Weboberfläche zu öffnen.
@@ -87,8 +87,8 @@ ssh alex@192.168.178.50
 ```
 
 **Ergebnis:** Bei der neuen SSH-Anmeldung erscheint die Systemübersicht.
-Die Beispielansicht zeigt die SD-Zähler, Fehlerzähler und Laufwerke aus dem
-Anmeldemitschnitt nach einem Neustart. [Beispielansicht öffnen](images/t95-sd-dashboard-example.png)
+Die Beispielansicht zeigt die SD-Werte aus dem Neustarttest und die
+USB-Kurzhilfe. [Beispielansicht öffnen](images/t95-sd-dashboard-example.png)
 
 <a id="benutzen"></a>
 
@@ -142,8 +142,7 @@ Verlaufsdatei an. USB- und eMMC-Meldungen zählen nicht zur SD-Anzeige.
 ### ⏏️ USB-Laufwerke sicher entfernen
 
 Ist die [Samba-/USB-Erweiterung](../server/samba-usb/README.md) installiert,
-steht beim nächsten SSH-Login im vorhandenen Bereich **Tips** diese feste
-Kurzhilfe anstelle der wechselnden Armbian-Empfehlungen:
+erscheint beim nächsten SSH-Login unter **Tips** diese Kurzhilfe:
 
 ```text
 USB-Laufwerke sicher entfernen
@@ -181,12 +180,15 @@ sudo python3 server/setup/t95_setup.py dashboard install --user "$(id -un)"
 
 Bei einer bereits protokollierten Installation aktualisiert der Starter die
 USB-Kurzhilfe und die SD-Statistik. Er verwendet die ursprüngliche Sicherung
-weiter und meldet manuelle Änderungen an diesen beiden Dateien vor dem Schreiben.
+weiter. Falls Armbian oder eine lokale Änderung die eigene `35-armbian-tips`
+ersetzt hat, zeigt `36-t95-usb-tips` die USB-Kurzhilfe als eigenen Abschnitt.
 Für das Update ist keine Paketinstallation erforderlich. Danach neu per SSH
 anmelden und die verwalteten Dateien mit `t95-dashboard status` kontrollieren.
+Eine geänderte Armbian-Tipps-Datei zählt dabei als Abweichung.
 
 Mit `--sd-only` aktualisierst du bei bestehender Installation gezielt die
-SD-Statistik, etwa wenn deine Anmeldung eigene Tipps in `35-armbian-tips` enthält.
+SD-Statistik. Für die USB-Kurzhilfe nutze den Dashboard-Starter mit den
+Standardoptionen.
 
 ```bash
 sudo python3 server/setup/t95_setup.py dashboard install --sd-only --user "$(id -un)"

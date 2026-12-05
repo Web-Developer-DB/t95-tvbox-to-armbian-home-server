@@ -104,11 +104,13 @@ Ethernet runs at 100 Mbit/s, measured at about 11–12 MB/s. [Test evidence](doc
 At each SSH login, `SD-Writes` shows how much has been written to the system
 microSD since boot. `SD-Total` shows writes tracked for the ext4 system partition
 across reboots. Both values automatically use MB, GB, or TB. The dashboard also
-shows logged SD errors and free disk space.
+shows logged SD errors and free disk space. With the Samba/USB extension,
+**Tips** shows `sudo usb-eject --status` to list shares and
+`sudo usb-eject "NAME"` to eject a drive.
 
-[![SSH dashboard showing 2.22 MB written since boot and 255.93 GB in total](docs/images/t95-sd-dashboard-example.png)](docs/images/t95-sd-dashboard-example.png)
+[![SSH dashboard with USB quick help, 2.22 MB written since boot, and 255.93 GB in total](docs/images/t95-sd-dashboard-example.png)](docs/images/t95-sd-dashboard-example.png)
 
-*Rendered from the post-reboot login output. Click to enlarge.*
+*SD figures from the reboot test, with USB quick help shown. Click to enlarge.*
 [Set up the dashboard](docs/SSH_DASHBOARD.en.md)
 
 <a id="daily-use"></a>

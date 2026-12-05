@@ -16,7 +16,7 @@ login display. At each SSH login, alongside load and memory information, you see
 | **`SD-I/O/MMC`, `SD-ext4`** | Logged errors for the system microSD, shown separately for the current and previous available journal boots. |
 | 🔌 **Drives** | Mounted filesystems, including mounted USB sticks, SSDs, and hard drives: device name (e.g. `sda1`) and mount path. |
 | 📊 **Storage** | Total capacity, free space, and usage per filesystem; **90% or more** is highlighted in red. |
-| ⏏️ **Tips: USB quick help** | Replaces rotating promotions: when `usb-eject` is installed, shows status, eject by share name and safe-unplug guidance. |
+| ⏏️ **Tips: USB quick help** | When `usb-eject` is installed, shows status, eject by share name, and safe-unplug guidance. |
 
 The overview refreshes at a new SSH login. You do not need a separate web interface.
 
@@ -82,7 +82,7 @@ ssh alex@192.168.178.50
 ```
 
 **Success:** the new SSH login shows the system overview. The example shows
-the SD write counters, error counts, and drives from a login after a reboot.
+the SD figures from the reboot test and the USB quick help.
 [Open the example](images/t95-sd-dashboard-example.png)
 
 <a id="use-it"></a>
@@ -135,8 +135,7 @@ file of its own. The SD counters exclude USB and eMMC messages.
 ### ⏏️ Safely remove USB drives
 
 With the [Samba/USB extension](../server/samba-usb/README.en.md) installed,
-the existing **Tips** section shows this fixed quick reference at the next
-SSH login, replacing rotating Armbian recommendations:
+the **Tips** section shows this quick reference at the next SSH login:
 
 ```text
 Safely remove USB drives
@@ -173,12 +172,14 @@ sudo python3 server/setup/t95_setup.py dashboard install --user "$(id -un)"
 ```
 
 For an already recorded installation this updates the USB help and SD
-statistics. Setup keeps the initial backup and reports manual changes to either
-file before writing. The update requires no package installation. Log in again
+statistics. Setup keeps the initial backup. If Armbian or a local change has
+replaced the project's `35-armbian-tips`, `36-t95-usb-tips` shows the USB quick
+help in its own section. The update requires no package installation. Log in again
 and use `t95-dashboard status` to check the managed files.
+A modified Armbian tips file counts as a deviation in that status.
 
-Use `--sd-only` to update the SD statistics in an existing installation when,
-for example, your login uses custom tips in `35-armbian-tips`.
+Use `--sd-only` to update the SD statistics in an existing installation.
+Use the dashboard launcher with its default options to update the USB quick help.
 
 ```bash
 sudo python3 server/setup/t95_setup.py dashboard install --sd-only --user "$(id -un)"

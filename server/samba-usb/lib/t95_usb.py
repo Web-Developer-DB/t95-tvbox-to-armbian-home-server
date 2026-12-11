@@ -983,8 +983,11 @@ class Manager:
             for mount in mounts:
                 read, write, traverse = self.system.permissions(self.user, mount["target"])
                 print(f"  {mount['target']} ({mount['fstype']}); Benutzerrechte: lesen={read and traverse}, schreiben={write and traverse}")
-                if mount["fstype"] in {"ntfs3", "exfat"}:
+                if mount["fstype"] in {"ntfs3", "exfat", "vfat"}:
                     options = (mount.get("fs-options") or "").split(",")
+                    if mount["fstype"] == "vfat" and "utf8" in options:
+                        print("    Dateinamen: utf8")
+                        continue
                     charset = next((option.split("=", 1)[1] for option in options
                                     if option.startswith("iocharset=")), None)
                     if charset:

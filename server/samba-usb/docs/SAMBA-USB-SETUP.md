@@ -43,19 +43,23 @@ Bei einem NTFS-Laufwerk auf der T95 waren Unterordner mit kyrillischen Namen
 als Unterstriche an. Nach erneutem Einhängen mit `iocharset=utf8` ließen sich
 die Ordner auf der T95 und über Samba öffnen.
 
-Neuinstallation und `--update` ergänzen den UTF-8-Standard für den
-`ntfs3`-Treiber in `/etc/udisks2/mount_options.conf` unter `[defaults]`.
-Dadurch gilt er auch für später angeschlossene Laufwerke ohne eigenen
-UUID-Eintrag. Die Datei ist Teil der Installationssicherung.
-Auch eine bestehende globale `ntfs:ntfs3_defaults`-Zeile
-erhält die Option, falls `iocharset` fehlt. Ausdrücklich gesetzte Zeichensätze
-und gerätespezifische Vorgaben haben Vorrang.
-UDisks übernimmt den Standard beim nächsten Einhängen.
+Neuinstallation und `--update` setzen unter `[defaults]` in
+`/etc/udisks2/mount_options.conf` den UTF-8-Standard für den Treiber `ntfs3`.
+Bei vorhandenen globalen Vorgaben setzt der Installer auch exFAT auf
+`iocharset=utf8` und FAT32 auf `utf8=1`. Ohne solche Vorgaben nutzt UDisks
+für exFAT und FAT32 seine eingebauten UTF-8-Einstellungen. NTFS-3G verwendet
+standardmäßig UTF-8. ext4 und Btrfs benötigen keine Mount-Option zur
+Zeichensatzumwandlung.
+
+Die Datei ist Teil der Installationssicherung. Gerätespezifische Vorgaben,
+udev-Regeln und `/etc/fstab` können weiterhin andere Optionen festlegen.
+UDisks übernimmt die neuen Optionen beim nächsten Einhängen.
 
 Bei einer bestehenden Einrichtung den [Update-Modus](../README.md#vorhandene-einrichtung-aktualisieren)
 verwenden. Ein bereits eingehängtes Laufwerk sicher auswerfen und wieder
-anschließen. Mit `findmnt -t ntfs3 -o TARGET,OPTIONS` auf `iocharset=utf8`
-prüfen und anschließend einen Ordner mit kyrillischem Namen über Samba öffnen.
+anschließen. Mit `findmnt -t ntfs3,exfat,vfat -o TARGET,FSTYPE,OPTIONS`
+die Optionen prüfen. NTFS3 und exFAT zeigen `iocharset=utf8`, FAT32 zeigt
+`utf8`. Anschließend eine Datei mit kyrillischem Namen über Samba öffnen.
 
 ## 🧩 Freigaben und Status
 

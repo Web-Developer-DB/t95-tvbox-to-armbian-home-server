@@ -41,17 +41,22 @@ On the T95, Samba could not open NTFS directories with Cyrillic names. The
 characters outside that encoding as underscores. After mounting again with
 `iocharset=utf8`, the directories opened on the T95 and over Samba.
 
-Fresh installs and `--update` add a UTF-8 default for the `ntfs3` driver in
-`/etc/udisks2/mount_options.conf` under `[defaults]`. It also applies to
-drives connected later that have no UUID-specific entry. The installation
-backup includes this file. Existing global `ntfs:ntfs3_defaults` gain the option if `iocharset`
-is missing. Explicit charset and device-specific settings take precedence.
-UDisks applies the default the next time it mounts the drive.
+Fresh installs and `--update` set the UTF-8 default for the `ntfs3` driver
+under `[defaults]` in `/etc/udisks2/mount_options.conf`. For existing global
+overrides, the installer also sets exFAT to `iocharset=utf8` and FAT32 to
+`utf8=1`. UDisks uses its built-in UTF-8 defaults for exFAT and FAT32 when
+there is no override. NTFS-3G uses UTF-8 by default. ext4 and Btrfs require
+no mount option for character set conversion.
+
+The installation backup includes this file. Per-device settings, udev rules
+and `/etc/fstab` can still specify other options. UDisks applies the new
+options the next time it mounts the drive.
 
 For an existing setup, use [update mode](../README.en.md#update-an-existing-setup).
-Safely eject and reconnect any already mounted drive. Check for
-`iocharset=utf8` with `findmnt -t ntfs3 -o TARGET,OPTIONS`, then open a
-directory with a Cyrillic name over Samba.
+Safely eject and reconnect any already mounted drive. Check the options with
+`findmnt -t ntfs3,exfat,vfat -o TARGET,FSTYPE,OPTIONS`. NTFS3 and exFAT show
+`iocharset=utf8`, and FAT32 shows `utf8`. Then open a file with a Cyrillic
+name over Samba.
 
 ## 🧩 Shares and state
 

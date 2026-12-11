@@ -66,13 +66,15 @@ LC_ALL=C.UTF-8 ls -la -- '/media/benutzer/SSD/Filme'
 testparm -s --parameter-name='unix charset'
 ```
 
-- Zeigt der Status bei `ntfs3` einen Wert wie `iocharset=iso8859-1`, kommt
-  die falsche Codierung bereits vom Mount. Das
-  [Update](../README.md#vorhandene-einrichtung-aktualisieren) ergänzt fehlendes
-  `iocharset=utf8` in den globalen UDisks-Standardoptionen für `ntfs3`.
-  Ein ausdrücklich gesetzter Zeichensatz, gerätespezifische Vorgaben und
-  Einträge in `/etc/fstab` können andere Optionen vorgeben. Nach einer
-  Korrektur die SSD sicher auswerfen, erneut anschließen und den Status prüfen.
+- Zeigt der Status bei `ntfs3` oder exFAT einen Wert wie `iocharset=iso8859-1`,
+  verwendet der Mount bereits den falschen Zeichensatz. Das
+  [Update](../README.md#vorhandene-einrichtung-aktualisieren) setzt
+  `iocharset=utf8` für `ntfs3` und korrigiert vorhandene globale
+  Zeichensatzvorgaben für exFAT und FAT32. Gerätespezifische Vorgaben,
+  udev-Regeln und Einträge in `/etc/fstab` können andere Optionen vorgeben.
+  Nach der Korrektur das Laufwerk sicher auswerfen, erneut anschließen und
+  den Status prüfen. Bei FAT32 zeigt die Zeile `Dateinamen: utf8`, dass der
+  UTF-8-Modus aktiv ist.
 - Sind die Dateinamen lokal korrekt lesbar, sollte Samba `UTF8` oder `UTF-8`
   melden. Die Freigabe zusätzlich in einem normalen SMB-Dateimanager öffnen,
   um einen Filter der Medien-App zu erkennen.

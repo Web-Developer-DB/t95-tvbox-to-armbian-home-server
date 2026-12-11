@@ -199,15 +199,19 @@ class Installer:
                 if not stat.S_ISDIR(info.st_mode) or info.st_uid != self.owner or info.st_mode & 0o022:
                     raise USBError(f"Unsicheres Administrationsverzeichnis: {parent}")
 
-    def configure_ntfs_charset(self):
+    def configure_mount_charsets(self):
         target = self.target(UDISKS_MOUNT_OPTIONS)
         try:
             existing = target.read_bytes()
         except FileNotFoundError:
             existing = b""
+        # UDisks already enables UTF-8 for FAT and exFAT unless their
+        # built-in defaults are replaced by a custom entry.
+        pending = {b"ntfs:ntfs3_defaults": b"iocharset=utf8",
+                   b"exfat_defaults": b"iocharset=utf8", b"vfat_defaults": b"utf8=1"}
+        entry = re.compile(rb"(?m)^[ \t]*(" + b"|".join(pending) + rb")[ \t]*=[ \t]*([^\r\n]*)")
         # GLib uses the last definition of a key across repeated groups.
         groups = re.split(rb"(?m)(^[ \t]*\[[^\]\r\n]+\][ \t]*\r?$)", existing)
-        mode = stat.S_IMODE(target.stat().st_mode) if target.exists() else 0o644
         default_section = None
         for index in range(len(groups) - 2, 0, -2):
             if groups[index].strip() != b"[defaults]":
@@ -215,28 +219,36 @@ class Installer:
             if default_section is None:
                 default_section = index
             body = groups[index + 1]
-            matches = list(re.finditer(rb"(?m)^[ \t]*ntfs:ntfs3_defaults[ \t]*=[ \t]*([^\r\n]*)", body))
-            if not matches:
-                continue
-            match = matches[-1]
-            options = match[1].rstrip()
-            if any(option.partition(b"=")[0].strip() == b"iocharset" for option in options.split(b",")):
-                return  # An explicit character set takes precedence.
-            position = match.start(1) + len(options)
-            separator = b"," if options and not options.endswith(b",") else b""
-            groups[index + 1] = body[:position] + separator + b"iocharset=utf8" + body[position:]
-            self.put(target, b"".join(groups), mode)
-            return
-        defaults = b"ntfs:ntfs3_defaults=uid=$UID,gid=$GID,iocharset=utf8"
-        if default_section is not None:
-            header = groups[default_section]
-            newline = b"\r\n" if header.endswith(b"\r") else b"\n"
-            body = groups[default_section + 1]
-            groups[default_section + 1] = b"\n" + defaults + newline + body.removeprefix(b"\n")
-            self.put(target, b"".join(groups), mode)
-        else:
-            self.put(target, existing + (b"\n\n" if existing else b"") +
-                     b"[defaults]\n" + defaults + b"\n", mode)
+            for match in reversed(list(entry.finditer(body))):
+                setting = pending.pop(match[1], None)
+                if setting is None:
+                    continue
+                option_name = setting.partition(b"=")[0]
+                options = match[2].rstrip()
+                other_options, charset_options = [], []
+                for option in options.split(b","):
+                    if option.partition(b"=")[0].strip() == option_name:
+                        charset_options.append(option.strip())
+                    elif option.strip():
+                        other_options.append(option)
+                if charset_options != [setting]:
+                    updated = b",".join([*other_options, setting])
+                    start = match.start(2)
+                    body = body[:start] + updated + body[start + len(options):]
+            groups[index + 1] = body
+        if b"ntfs:ntfs3_defaults" in pending:
+            defaults = b"ntfs:ntfs3_defaults=uid=$UID,gid=$GID,iocharset=utf8"
+            if default_section is None:
+                groups.append((b"\n\n" if existing else b"") + b"[defaults]\n" + defaults + b"\n")
+            else:
+                header = groups[default_section]
+                newline = b"\r\n" if header.endswith(b"\r") else b"\n"
+                body = groups[default_section + 1]
+                groups[default_section + 1] = b"\n" + defaults + newline + body.removeprefix(b"\n")
+        updated = b"".join(groups)
+        if updated != existing:
+            mode = stat.S_IMODE(target.stat().st_mode) if target.exists() else 0o644
+            self.put(target, updated, mode)
 
     def install_files(self):
         for relative, target, mode in (
@@ -380,7 +392,7 @@ class Installer:
                 self.mkdir(path, mode, user=True)
             self.system.run(["install", "-d", "-o", "root", "-g", "sambashare", "-m", "1770", "/var/lib/samba/usershares"])
             self.install_files()
-            self.configure_ntfs_charset()
+            self.configure_mount_charsets()
             if not self.update:
                 self.mkdir(self.target(str(self.data)), 0o2770, user=True)
                 self.put(self.target("/etc/samba/smb.conf"), self.samba_config())
@@ -410,7 +422,7 @@ class Installer:
                 raise USBError(f"Einrichtung fehlgeschlagen: {error}. Rücknahme unvollständig: {rollback}. Sicherung: {self.backup}") from rollback
             raise USBError(f"Einrichtung fehlgeschlagen: {error}. Vorherige Projektdateien/Dienste wiederhergestellt. Pakete/Gruppen/Linger können verbleiben. Sicherung: {self.backup}") from error
         print("Fertig. Bestehende Samba-Konfiguration erhalten." if self.update else "Fertig.", flush=True)
-        print("Bereits eingehängte NTFS3-Laufwerke sicher auswerfen und neu anschließen, damit neue Mount-Optionen greifen.", flush=True)
+        print("Bereits eingehängte USB-Laufwerke sicher auswerfen und neu anschließen, damit neue Mount-Optionen greifen.", flush=True)
         print('Status: sudo usb-eject --status\nAuswerfen: sudo usb-eject "Freigabename"', flush=True)
 
 

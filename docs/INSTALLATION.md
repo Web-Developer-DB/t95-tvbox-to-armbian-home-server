@@ -90,6 +90,12 @@ done
 **Ergebnis:** Alle Werkzeugnamen haben einen Pfad; Home- und Temp-Dateisystem
 haben ausreichend Platz. Bei fehlenden Werkzeugen [hier weiter](TROUBLESHOOTING.md#werkzeug-fehlt).
 
+Für die automatische IP-Suche auf nativem Ubuntu kannst du die Werkzeuge gleich mitinstallieren:
+
+```bash
+sudo apt install -y iproute2 nmap
+```
+
 ### Windows und WSL2
 
 Der empfohlene Weg verwendet natives Linux. Unter Windows benötigen die
@@ -148,105 +154,122 @@ nicht erforderlich. Das Passwort der wiederverwendeten Kopie bleibt dasselbe.
 
 ## 🌐 3. Box starten und Netzwerkadresse finden
 
-**Ort: ausgeschaltete T95 und PC im selben Heimnetz.**
+Setze die vorbereitete SD in die ausgeschaltete T95 ein. Verbinde ihren
+LAN-Anschluss mit dem Router. Der PC muss im selben Heimnetz sein.
+Wähle den passenden Weg:
 
-1. Die geprüfte SD in die vollständig ausgeschaltete T95 einsetzen.
-2. Ethernet mit dem Router verbinden, dann die Box einschalten.
-3. In der Geräteliste des Routers nach der neuen DHCP-Adresse suchen. DHCP
-   bedeutet, dass der Router der Box automatisch eine IP-Adresse zuweist.
-   PC und Box müssen sich für den folgenden Zugriff im selben erreichbaren LAN befinden.
+- [Ubuntu: T95 direkt suchen](#ubuntu-t95-direkt-suchen)
+- [Windows: Router öffnen und T95-IP finden](#windows-router-oeffnen)
+- [Router-Oberfläche schon geöffnet? Zur Geräteliste](#t95-in-der-router-geraeteliste)
 
-**Ergebnis:** Die im Router angezeigte IP-Adresse der T95 für SSH notieren. Eine Anzeige
-am Fernseher ist kein Erfolgskriterium. Eine garantierte Erststartdauer wurde
-nicht gemessen. Falls du die Adresse im Router nicht findest, hilft die
-Ubuntu-Alternative im nächsten Abschnitt.
+<a id="alternative-unter-ubuntu-die-t95-im-heimnetz-finden"></a>
+<a id="ubuntu-t95-direkt-suchen"></a>
 
-### Alternative unter Ubuntu: die T95 im Heimnetz finden
+### Ubuntu: T95 direkt suchen
 
-Kennst du die Adresse bereits aus dem Router? Dann direkt mit
-[Schritt 4](#4-erstes-ssh-login-und-normalen-benutzer-einrichten) fortfahren.
-Sonst auf dem **Ubuntu-PC** mit **Strg + Alt + T** ein Terminal öffnen.
-Der PC muss im selben Heimnetz wie die per Ethernet angeschlossene T95 sein;
-ein Gastnetz oder eine VPN-Verbindung kann die Suche verhindern.
-
-**1. Suchwerkzeug installieren — auf dem Ubuntu-PC, normaler Benutzer mit `sudo`:**
+Öffne auf dem **Ubuntu-PC** mit **Strg + Alt + T** ein Terminal. Kopiere den
+Befehl und drücke Enter. Er lädt das Skript von GitHub und startet die Suche,
+sobald der Download erfolgreich war:
 
 ```bash
-sudo apt update
-sudo apt install -y nmap
+t95_finder=$(curl -fsSL 'https://raw.githubusercontent.com/Web-Developer-DB/t95-tvbox-to-armbian-home-server/main/tools/find-t95.sh') && bash -c "$t95_finder"
 ```
 
-**2. Eigenes IPv4-Heimnetz ablesen — auf dem Ubuntu-PC, normaler Benutzer:**
+Das Skript zeigt das ermittelte Heimnetz an und führt dich durch das
+Einschalten der T95 oder das kurzzeitige Abziehen ihres LAN-Kabels. Für die
+Gerätesuche kann `sudo` nach dem Passwort deines Ubuntu-Benutzers fragen.
+Bei eindeutiger Zuordnung zeigt das Skript eine wahrscheinliche T95-IP und den
+fertigen SSH-Befehl. Weiter mit [Schritt 4](#4-erstes-ssh-login-und-normalen-benutzer-einrichten).
+Falls die Suche keine eindeutige Adresse liefert, öffne die
+[Router-Geräteliste](#t95-in-der-router-geraeteliste).
+
+**Skript manuell starten:** Öffne [`find-t95.sh` auf GitHub](../tools/find-t95.sh).
+Kopiere den Quelltext in eine lokale Datei namens `find-t95.sh` oder lade
+die Datei über **Raw** herunter. Öffne im Speicherordner ein Terminal:
 
 ```bash
-ip -4 route
+bash ./find-t95.sh
 ```
 
-**Beispielantwort — nur lesen; deine Adressen können anders aussehen:**
+<a id="windows-router-oeffnen"></a>
 
-```text
-default via 192.168.178.1 dev enp3s0 proto dhcp src 192.168.178.20
-192.168.178.0/24 dev enp3s0 proto kernel scope link src 192.168.178.20
+### Windows: Router öffnen und T95-IP finden
+
+Schalte die T95 ein. Öffne über das Windows-Startmenü **PowerShell**.
+Kopiere den gesamten Block und drücke Enter. Er zeigt die Router-IP an und
+öffnet die Oberfläche im Browser. Falls mehrere Router angezeigt werden,
+wähle die Nummer der Verbindung zu deinem Heimnetz.
+
+```powershell
+& {
+    $routers = @(Get-NetIPConfiguration | ForEach-Object {
+        $connection = $_
+        foreach ($gateway in $connection.IPv4DefaultGateway) {
+            if ($gateway.NextHop -and $gateway.NextHop -ne '0.0.0.0') {
+                [pscustomobject]@{ Connection = $connection.InterfaceAlias; Address = $gateway.NextHop }
+            }
+        }
+    } | Sort-Object Address -Unique)
+
+    if ($routers.Count -eq 0) {
+        Write-Host 'Kein Router gefunden. Verbinde den PC mit deinem Heimnetz und versuche es erneut.'
+        return
+    }
+
+    $choice = 1
+    if ($routers.Count -gt 1) {
+        for ($i = 0; $i -lt $routers.Count; $i++) {
+            Write-Host ("{0}) {1} ({2})" -f ($i + 1), $routers[$i].Connection, $routers[$i].Address)
+        }
+        if (-not [int]::TryParse((Read-Host 'Nummer der Verbindung zu deinem Heimrouter'), [ref]$choice) -or
+            $choice -lt 1 -or $choice -gt $routers.Count) {
+            Write-Host 'Ungültige Auswahl. Starte den Befehl erneut.'
+            return
+        }
+    }
+
+    $address = $routers[$choice - 1].Address
+    Write-Host "Router-IP: ${address}"
+    Start-Process "http://$address"
+}
 ```
 
-Hier ist `192.168.178.1` der Router, `192.168.178.20` dein PC und
-**`192.168.178.0/24` der zu durchsuchende Netzbereich**. Übernimm den Bereich
-aus deiner eigenen Ausgabe, einschließlich `/24` beziehungsweise der dort
-angegebenen Zahl. Die passende Zeile verwendet dieselbe Schnittstelle (`dev`)
-wie die Heimnetz-Verbindung zum Router; bei WLAN kann sie etwa `wlp2s0` heißen.
-Netze von Docker, virtuellen Maschinen oder VPN nicht für diese Suche wählen.
+Melde dich bei deinem Router an und folge der Anleitung zur Geräteliste.
 
-**3. Netzbereich eingeben — auf dem Ubuntu-PC, normaler Benutzer:**
+<a id="t95-in-der-router-geraeteliste"></a>
 
-```bash
-read -r -p 'Eigenes IPv4-Heimnetz aus ip route, z. B. 192.168.178.0/24: ' T95_LAN
-```
+### T95 in der Router-Geräteliste finden
 
-Deinen Netzbereich eingeben und Enter drücken. Dann die aktiven Geräte in
-diesem eigenen Heimnetz suchen:
+1. Schalte die T95 ein, falls sie noch aus ist.
+2. Öffne im Router **Verbundene Geräte** oder **Heimnetz → Netzwerk**. Bei
+   einer FRITZ!Box findest du die Liste unter **Netzwerkverbindungen**.
+3. Notiere die **IPv4-Adresse der T95**. Wenn der Gerätename unklar ist,
+   vergleiche die Liste vor und nach dem Abziehen und Wiedereinstecken
+   **nur des LAN-Kabels an der T95**. Achte darauf, welches Gerät wieder als
+   verbunden erscheint. Lass die Stromversorgung angeschlossen.
 
-**Auf dem Ubuntu-PC, normaler Benutzer mit `sudo`:**
-
-```bash
-sudo nmap -sn "$T95_LAN"
-```
-
-`-sn` sucht erreichbare Geräte ohne anschließenden Portscan. Nach dem Ende
-erscheint eine Liste; zu einem gefundenen Gerät gehört zum Beispiel:
-
-```text
-Nmap scan report for 192.168.178.50
-Host is up (0.0010s latency).
-```
-
-**4. Die T95 zuordnen:** In der Liste stehen auch Router, PC und andere Geräte.
-Ein Name wie `t95` oder `armbian` kann helfen, ist aber nicht garantiert.
-Bei unklarer Zuordnung **nur das Ethernet-Kabel an der T95 abziehen**, den
-Scan wiederholen, das Kabel wieder einstecken und erneut scannen. Der dabei
-verschwindende und wieder auftauchende Eintrag ist ein Hinweis auf die Box;
-bei verbleibenden Zweifeln die Router-Geräteliste abgleichen.
-Die Stromversorgung bleibt dabei angeschlossen.
-
-**Ergebnis:** Die zugeordnete IPv4-Adresse notieren und in Schritt 4 verwenden.
-Bleibt die Box unsichtbar, zuerst [Netzwerk und Start prüfen](TROUBLESHOOTING.md#keine-ip-adresse).
-Hintergrund: [offizielle Nmap-Anleitung zur Gerätesuche](https://nmap.org/book/man-host-discovery.html).
+Weiter mit [Schritt 4](#4-erstes-ssh-login-und-normalen-benutzer-einrichten).
+Falls die Box keine Adresse erhält, siehe [Netzwerk und Start prüfen](TROUBLESHOOTING.md#keine-ip-adresse).
 
 <a id="4-erstes-ssh-login-und-normalen-benutzer-einrichten"></a>
 
 ## 🔑 4. Erstes SSH-Login und normalen Benutzer einrichten
 
-**Auf dem Linux-PC, normaler Benutzer; `sudo` wo angegeben:**
+Wenn der Ubuntu-Finder den fertigen SSH-Befehl angezeigt hat, kannst du ihn
+direkt ausführen. Sonst kopiere den Block für dein System und gib die
+IPv4-Adresse der T95 aus Schritt 3 ein.
+
+**Ubuntu oder andere Linux-Shell:**
 
 ```bash
 read -r -p 'IP-Adresse der T95: ' T95_IP
+ssh "root@$T95_IP"
 ```
 
-Die in Schritt 3 per Router oder Netzwerksuche ermittelte Adresse eingeben und
-Enter drücken. Danach verbinden:
+**Windows PowerShell:**
 
-**Auf dem Linux-PC, normaler Benutzer; `sudo` wo angegeben:**
-
-```bash
+```powershell
+$T95_IP = Read-Host 'IP-Adresse der T95'
 ssh "root@$T95_IP"
 ```
 
@@ -266,25 +289,19 @@ Notiere dessen Namen für deine eigene Verwendung.
 die Root-Sitzung mit `exit`. Falls der Dialog die Sitzung bereits beendet hat,
 verbinde dich direkt erneut. Die nächsten Befehle laufen wieder auf dem PC:
 
-**Auf dem Linux-PC, normaler Benutzer; `sudo` wo angegeben:**
+**Ubuntu oder andere Linux-Shell:**
 
 ```bash
 read -r -p 'IP-Adresse der T95: ' T95_IP
-```
-
-Die Box-Adresse eingeben und Enter drücken. Danach nach deinem neuen Benutzer fragen:
-
-**Auf dem Linux-PC, normaler Benutzer; `sudo` wo angegeben:**
-
-```bash
 read -r -p 'Normaler Linux-Benutzer auf der T95: ' T95_LOGIN
+ssh "$T95_LOGIN@$T95_IP"
 ```
 
-Den im Erststartdialog angelegten Benutzernamen eingeben, dann verbinden:
+**Windows PowerShell:**
 
-**Auf dem Linux-PC, normaler Benutzer; `sudo` wo angegeben:**
-
-```bash
+```powershell
+$T95_IP = Read-Host 'IP-Adresse der T95'
+$T95_LOGIN = Read-Host 'Normaler Linux-Benutzer auf der T95'
 ssh "$T95_LOGIN@$T95_IP"
 ```
 

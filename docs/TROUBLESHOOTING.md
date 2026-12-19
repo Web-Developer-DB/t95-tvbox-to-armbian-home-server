@@ -80,9 +80,10 @@ wählen; nach jedem Einstecken kann sich der Gerätename ändern.
    durch ein Gastnetz oder Client-Isolation voneinander getrennt sein.
 4. Ein schwarzer HDMI-Bildschirm allein beweist keinen Bootfehler.
 
-Unter Ubuntu kannst du auch [das eigene Heimnetz nach der T95 durchsuchen](INSTALLATION.md#alternative-unter-ubuntu-die-t95-im-heimnetz-finden).
-Ein fehlender Scan-Eintrag allein beweist keinen Bootfehler; Netzwerkisolation
-oder die Auswahl eines falschen Netzbereichs kann die Box verbergen.
+Öffne unter [Windows den Router mit PowerShell](INSTALLATION.md#windows-router-oeffnen)
+oder starte unter [Ubuntu die automatische T95-Suche](INSTALLATION.md#ubuntu-t95-direkt-suchen).
+Ein fehlender Suchtreffer allein beweist keinen Bootfehler. Ein Gastnetz oder
+die Auswahl einer anderen Verbindung kann die Box verbergen.
 
 **Ergebnis:** Mit einer gefundenen Adresse zur
 [SSH-Anmeldung](INSTALLATION.md#4-erstes-ssh-login-und-normalen-benutzer-einrichten)

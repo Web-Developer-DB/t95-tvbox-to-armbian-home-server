@@ -80,6 +80,8 @@ SD backup needs additional space.
 
 **[→ Open the complete installation guide](docs/INSTALLATION.en.md)**
 
+**Box already running?** [Ubuntu: find the T95 IP with a copy-and-paste command or local script](docs/INSTALLATION.en.md#ubuntu-find-the-t95-directly) · [Windows: open the router with PowerShell](docs/INSTALLATION.en.md#windows-open-the-router)
+
 <a id="what-works"></a>
 ## ✅ What works?
 

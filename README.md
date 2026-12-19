@@ -82,6 +82,8 @@ für Windows mit WSL2. Ein vollständiges SD-Backup benötigt zusätzlichen Plat
 
 **[→ Zur vollständigen Installationsanleitung](docs/INSTALLATION.md)**
 
+**Schon gestartet?** [Ubuntu: T95-IP per Kopierbefehl oder lokalem Skript finden](docs/INSTALLATION.md#ubuntu-t95-direkt-suchen) · [Windows: Router per PowerShell öffnen](docs/INSTALLATION.md#windows-router-oeffnen)
+
 <a id="was-funktioniert"></a>
 ## ✅ Was funktioniert?
 

@@ -117,6 +117,44 @@ UART/FEL benötigen jeweils gesonderten USB-/Seriellzugriff; siehe
 > USB-Datenträger nach Möglichkeit ab. Prüfe Größe, Modell und Seriennummer
 > des Kartenlesers, bevor du den angezeigten Gerätenamen bestätigst.
 
+Wähle genau einen der beiden Wege passend zu deiner Box.
+
+<a id="4gb-preview"></a>
+
+### 4 GB RAM · Preview 1
+
+Der Hardwaretest für `H616-T95MAX-AXP313A-V3.0` steht noch aus. Bewahre
+deine funktionierende Karte auf und verwende eine separate microSD.
+Nach Veröffentlichung von `v1.0.2-4gib-preview.1` genügt auf dem Linux-PC
+als normaler Benutzer dieser Befehl.
+
+```bash
+t95_preview=$(curl -fsSL 'https://raw.githubusercontent.com/Web-Developer-DB/t95-tvbox-to-armbian-home-server/v1.0.2-4gib-preview.1/tools/install-t95-4gib-preview.sh') && bash -c "$t95_preview"
+```
+
+Der Installer prüft Download und Rohimage. Gib das Root-Passwort zweimal
+ein. Antworte mit **J** zum Schreiben und bestätige den **genauen Gerätepfad**
+der Testkarte. Enter ohne Gerätepfad bricht ab. Die persönliche Kopie unter
+`~/t95-4gb-preview/` bleibt privat. Bei einem zweiten Start kannst du sie wiederverwenden.
+
+Nach erfolgreicher Schreibprüfung direkt mit [Schritt 3](#3-box-starten-und-netzwerkadresse-finden)
+weitermachen. Bitte nach dem Kaltstart per SSH auf der Box diese beiden
+Ausgaben im Issue teilen. Dafür genügt ein normaler Benutzer.
+
+```sh
+grep '^MemTotal:' /proc/meminfo
+for reg in /sys/firmware/devicetree/base/memory*/reg; do
+  [ -r "$reg" ] || continue
+  od -An -v -tx1 "$reg"
+done
+```
+
+Falls die Box mit der Preview nicht startet, trenne sie vom Strom und
+setze die funktionierende Karte wieder ein. Melde im Issue, ob die Box
+über Ethernet erreichbar war.
+
+### 2 GB RAM · Stabile Version v1.0.1
+
 **Auf dem Linux-PC, normaler Benutzer; `sudo` wo angegeben:**
 
 ```bash

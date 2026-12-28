@@ -94,6 +94,41 @@ the TOC0 loader are documented in `docs/RELEASE.en.md`. The loader is based on
 U-Boot `v2024.04`/`25049ad560826f7dc1c4740883b0016014a59789` and TF-A
 `v2.10`/`b6c0948400594e3cc4dbb5a4ef04b815d2675808`.
 
+## 4 GiB preview for H616-T95MAX-AXP313A-V3.0
+
+The generic v1.0.1 image uses a TOC0 header without an eGON DRAM size
+field. In this case U-Boot v2024.04 probes at most 2 GiB. Patch 0004
+raises the probe ceiling to 4 GiB for H616 with TOC0 and AArch64. U-Boot
+passes the detected size to Linux. The signed SPL, TF-A, device trees, and
+Linux partition stay byte-identical. This build needs no private key.
+
+```bash
+bash build/build-t95-4gib-preview.sh
+```
+
+The script first reproduces the original loader byte for byte using v1.0.1
+components. Toolchain differences can cause this check to fail. The reference
+build uses Ubuntu 26.04, AArch64 GCC 15.2.0 and Binutils 2.46. It then
+checks the preview loader and filesystem and compares the decompressed
+image with the raw image. Outputs go to `release-assets/v1.0.2-4gib-preview.1/`.
+
+Before publication, run the preview installer from the repository root
+with local files. It asks for confirmation before writing.
+
+```bash
+bash tools/install-t95-4gib-preview.sh --local release-assets/v1.0.2-4gib-preview.1
+```
+
+For the GitHub pre-release, tag the preview branch as `v1.0.2-4gib-preview.1`,
+attach all four files from the output directory and use the
+[release notes](PREVIEW_RELEASE_NOTES.md). The [preview installer](../docs/INSTALLATION.en.md#4gb-preview)
+pins SHA-256 digests for the archive, raw image and both helper scripts.
+Check all four digests before tagging a rebuild.
+The stable installer still downloads v1.0.1. Use a spare microSD for the
+hardware test and check `MemTotal` and the device tree memory ranges after a
+cold boot. If the SPL itself initializes only 2 GiB, this change alone cannot
+reliably make the remaining memory available.
+
 <a id="private-signing-key"></a>
 
 ## 🔒 Private signing key

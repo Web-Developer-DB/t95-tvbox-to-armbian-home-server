@@ -94,6 +94,45 @@ des TOC0-Loaders sind in `docs/RELEASE.md` festgehalten. Der Loader basiert
 auf U-Boot `v2024.04`/`25049ad560826f7dc1c4740883b0016014a59789` und TF-A
 `v2.10`/`b6c0948400594e3cc4dbb5a4ef04b815d2675808`.
 
+## 4-GiB-Preview für H616-T95MAX-AXP313A-V3.0
+
+Der Preview-Build verwendet das generische v1.0.1-Image. Dessen TOC0-Header
+enthält keine eGON-Angabe zur RAM-Größe. In diesem Fall prüft U-Boot
+v2024.04 höchstens 2 GiB. Patch 0004 erhöht die Prüfgrenze für H616 mit
+TOC0 und AArch64 auf 4 GiB. U-Boot übergibt die erkannte Größe an Linux.
+Der signierte SPL, TF-A, die Device Trees und die Linux-Partition bleiben
+bytegleich. Für diesen Build ist kein privater Schlüssel erforderlich.
+
+```bash
+bash build/build-t95-4gib-preview.sh
+```
+
+Das Skript prüft zuerst, ob es mit den v1.0.1-Komponenten den ursprünglichen
+Loader bytegenau reproduzieren kann. Eine abweichende Toolchain kann zum
+Abbruch führen. Der Referenzbuild verwendet Ubuntu 26.04, AArch64 GCC
+15.2.0 und Binutils 2.46. Danach prüft das Skript den neuen Loader und
+das Dateisystem und vergleicht das wieder entpackte Image mit dem Rohimage.
+Die Ausgaben liegen unter `release-assets/v1.0.2-4gib-preview.1/`.
+
+Vor der Veröffentlichung kannst du den Preview-Installer im Projektordner
+mit den lokalen Dateien starten. Er fragt vor dem Schreiben nach dem Ziel.
+
+```bash
+bash tools/install-t95-4gib-preview.sh --local release-assets/v1.0.2-4gib-preview.1
+```
+
+Für das GitHub-Pre-Release den Tag `v1.0.2-4gib-preview.1` auf dem
+Preview-Branch anlegen, die vier Dateien aus diesem Ausgabeordner anhängen
+und die [Release-Beschreibung](PREVIEW_RELEASE_NOTES.md) übernehmen.
+Der [Preview-Installer](../docs/INSTALLATION.md#4gb-preview) prüft die
+eingebauten SHA-256-Werte für Archiv, Image und beide Hilfsskripte.
+Bei einem Neubau alle vier Werte vor dem Taggen vergleichen.
+Der stabile Installer bleibt auf v1.0.1. Für den Hardwaretest eine
+separate microSD verwenden und nach einem Kaltstart
+`MemTotal` und die Speicherbereiche im Device Tree prüfen. Falls schon
+der SPL nur 2 GiB initialisiert, kann diese Änderung die fehlenden 2 GiB
+nicht zuverlässig erschließen.
+
 <a id="privater-signaturschlüssel"></a>
 
 ## 🔒 Privater Signaturschlüssel

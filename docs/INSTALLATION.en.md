@@ -114,6 +114,44 @@ SSH client. UART/FEL require their own serial/USB access; see
 > storage where practical. Check size, model, and serial before confirming
 > the exact device path.
 
+Choose one installation path for your board.
+
+<a id="4gb-preview"></a>
+
+### 4 GB RAM · Preview 1
+
+Hardware testing on `H616-T95MAX-AXP313A-V3.0` is pending. Keep your
+working card and use a spare microSD. Once `v1.0.2-4gib-preview.1` is
+published, run this command as a regular user on your Linux PC.
+
+```bash
+t95_preview=$(curl -fsSL 'https://raw.githubusercontent.com/Web-Developer-DB/t95-tvbox-to-armbian-home-server/v1.0.2-4gib-preview.1/tools/install-t95-4gib-preview.sh') && bash -c "$t95_preview"
+```
+
+The installer checks the download and the extracted image. Enter your root
+password twice at the German password prompts. Answer **Y** to write, then
+confirm the **exact device path** of your spare card. Press Enter without a
+path to cancel. Keep the copy under `~/t95-4gb-preview/` private. You can
+reuse it on the next run.
+
+After successful write verification, go directly to
+[step 3](#3-boot-the-box-and-find-its-network-address). After a cold boot,
+run these commands on the box over SSH and share the output in the issue.
+No administrator privileges are required.
+
+```sh
+grep '^MemTotal:' /proc/meminfo
+for reg in /sys/firmware/devicetree/base/memory*/reg; do
+  [ -r "$reg" ] || continue
+  od -An -v -tx1 "$reg"
+done
+```
+
+If the preview fails to boot, unplug the box and reinsert your working
+card. Please mention whether the box was reachable over Ethernet.
+
+### 2 GB RAM · Stable v1.0.1
+
 **On the Linux PC, normal user; `sudo` where shown:**
 
 ```bash

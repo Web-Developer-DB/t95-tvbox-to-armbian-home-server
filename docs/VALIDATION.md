@@ -4,9 +4,9 @@
 
 **Deutsch** | [English](VALIDATION.en.md)
 
-Der finale Asset-Kanal ist `v1.0.1`. Historische Experiment-Assets bleiben
-im privaten Laborbestand dokumentiert und werden nicht als finaler Download
-beworben.
+Release `v1.0.2` nutzt das getestete Preview-Image für beide RAM-Varianten.
+Die [Ergebnisse zu RAM und Erststart](#ram-v102) trennen die Testumfänge.
+Die folgenden Hardware- und Modulprüfungen enthalten auch frühere Referenztests.
 
 Diese Zusammenfassung enthält nur generische Prüfergebnisse. Rohe UART-Logs,
 lokale IP- und MAC-Adressen, Routerdaten, SD-Backups und die Android-Forensik
@@ -49,6 +49,10 @@ bei 3,3-V-TTL und 115200 Baud/8N1.
 
 ## 🔒 Härtung des öffentlichen Images
 
+Der Abgleich mit den privaten Quelldaten in der Tabelle stammt aus dem Audit
+für v1.0.1. Die gesamte ext4-Partition von v1.0.2 stimmt bytegenau mit
+v1.0.1 überein. Das generische Image wurde erneut ohne private Quelle geprüft.
+
 | Offline-Prüfung | Ergebnis |
 |---|---|
 | Rootkonto | gesperrt; kein veröffentlichter Anfangshash |
@@ -70,14 +74,15 @@ Kopie ist kein Release-Asset.
 
 | Datei | SHA-256 |
 |---|---|
-| gehärtetes Rohimage, entpackt | `849ec697bca90c07537b4b71bad350c9a05854ac8287fc960483d3bf0d0b7cf4` |
-| T95-TOC0-Loader | `6c408cc237f7e7514ed4307f087f9305f3447f70f9893ae52e1f290f6613ed6a` |
+| gehärtetes Rohimage, entpackt | `d755d622c180c05e9cedbe6f98d16e47f6787bbb9eab8f69d46be80255545570` |
+| v1.0.2 (`.img.xz`) | `f46e0913f95f0c177a4a6f4f6009dd1cf78a5857dd45f53b57cb2baafcac2914` |
+| `install-t95-v1.0.2.sh` | `f4ca72c4c507045278a1b32a90672f38f1df20c17b2e922413f1a81bc45a8367` |
+| T95 TOC0 / U-Boot | `07e6b02e0ec82fb4bd13a279476f41dd9fa2c1418e032804f12ca3cba40c6ec8` |
 | T95/Tanix-6.18-DTB | `b4b0b19d8287663f79efc59e50fc0a7408f7a5a0900d2cc162bfb8a72834857e` |
 | Armbian-Quellimage, XZ | `f08a37afef45bca2b2a727b2d5e48d1d7521ff533f7ebc0ec03f52ada677870c` |
 
-Der Loader wurde bei Byte 8192 gegen die separate Loaderdatei verglichen. Das
-Release-Asset wurde mit `xz --check=sha256` komprimiert; seine sechs Dateien
-werden über `SHA256SUMS` geprüft.
+Der Loader beginnt bei Byte 8192. Die signierten ersten 40 KiB sind
+unverändert. `SHA256SUMS` prüft die übrigen sechs der sieben Upload-Dateien.
 
 <a id="dashboard-und-bluetooth"></a>
 
@@ -229,6 +234,40 @@ Implementierung übernimmt diese Bestätigung nicht. [Audit und Testgrenzen](SAM
 Der dokumentierte Grundstand darf für die geprüfte Platine als **stabil
 getesteter Home-Server-Release** bezeichnet werden. Die offenen Punkte sind
 Erweiterungen und keine bekannten Fehler im abgenommenen Funktionsumfang.
+
+<a id="ram-v102"></a>
+
+## Hardwaretests für v1.0.2
+
+Beide Tests verwendeten dasselbe Image wie das Release. U-Boot prüft bis zu 4 GiB.
+
+| Box | Linux `MemTotal` | RAM im Device Tree | `memtester` |
+| --- | --- | --- | --- |
+| 2 GB | 2.020.604 kB | 2 GiB | `1400M 3` bestanden |
+| 4 GB | 4.013.584 kB | 4 GiB | `3700M 3` bestanden |
+
+Der [Testbericht zur 4-GB-Box](https://github.com/Web-Developer-DB/t95-tvbox-to-armbian-home-server/issues/1#issuecomment-8164589784)
+bestätigt außerdem Kaltstart, Ethernet und SSH mit dem ursprünglichen
+Preview-Installer. Die neue Ländereinstellung wurde separat auf der 2-GB-Box getestet.
+
+## Manueller Erststart der 4-GB-Preview auf einer 2-GB-Box
+
+**29.12.2026 · Bestanden auf einer T95 mit 2 GB RAM.** Der Test verwendete
+den überarbeiteten [Preview-Installer](../tools/install-t95-4gib-preview.sh)
+aus dem lokalen Projektordner mit `--local` und dem unveränderten Archiv
+`v1.0.2-4gib-preview.1`. Die Werte zur 4-GB-Variante stammen aus dem separaten Test in Issue #1.
+
+| Prüfschritt | Beobachtung |
+| --- | --- |
+| microSD vorbereiten | Die englischen Eingabeaufforderungen führten durch Passwortvergabe und Kartenauswahl. Schreiben und vollständige Rückleseprüfung waren erfolgreich. |
+| Erstes SSH-Login | Die manuelle Auswahl begann ohne Frage zur automatischen Standortbestimmung. Deutschland, `Europe/Berlin` und `de_DE.UTF-8` ließen sich auswählen. Die Einrichtung endete ohne Hänger. |
+| Erneute Anmeldung nach Neustart | Der normale Benutzer konnte sich per SSH anmelden. `locale` zeigte `de_DE.UTF-8`, die Zeitzone blieb `Europe/Berlin` und `free -h` meldete 1,9 GiB RAM. |
+| Paketstatus | Die vor dem Neustart manuell gesetzten Sperren für `linux-image-current-sunxi64` und `linux-dtb-current-sunxi64` blieben erhalten. |
+
+**Zeitsynchronisation nach Neustart bestanden.** In der ersten Minute war
+NTP bereits aktiv. Bei der Nachkontrolle rund drei Minuten später meldete
+`timedatectl` sowohl `System clock synchronized: yes` als auch
+`NTP service: active`. Die Zeitzone blieb `Europe/Berlin`.
 
 <a id="abnahme-der-installationsanleitung"></a>
 

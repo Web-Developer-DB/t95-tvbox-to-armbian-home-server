@@ -1,99 +1,73 @@
 <a id="t95--armbian-home-server-v101"></a>
+<a id="t95--armbian-home-server-v102"></a>
 
-# 📦 T95 → Armbian Home-Server v1.0.1
+# T95 Armbian v1.0.2 – Ein Image für 2 und 4 GB RAM
 
-**Deutsch** | [English](GITHUB_RELEASE_NOTES.en.md)
+**Nur für die Allwinner-H616-Platine `H616-T95MAX-AXP313A-V3.0`.**
+U-Boot erkennt beim Start die Größe des Arbeitsspeichers. Beide Varianten
+verwenden dasselbe microSD-Image mit Armbian 26.8.4, Debian 13 Trixie und
+Linux `6.18.48-current-sunxi64`. Vergleiche vorab die [Platinenfotos](https://github.com/Web-Developer-DB/t95-tvbox-to-armbian-home-server/blob/v1.0.2/README.md#hardware-fotos).
+Die Beschriftung auf dem Gehäuse kann abweichen.
 
-Stabil getestetes, hardwaregebundenes SD-Release für die Platine
-**`H616-T95MAX-AXP313A-V3.0`**, Allwinner H616, 2 GiB DDR3L,
-Armbian 26.8.4 / Debian 13 Trixie / Kernel `6.18.48-current-sunxi64`.
-Andere als „T95“ verkaufte Boxen sind nicht automatisch kompatibel.
-
-> [!IMPORTANT]
-> **Vor dem Schreiben zwingend lokal personalisieren.** Das öffentliche
-> Image enthält kein Standardpasswort: Root ist gesperrt. Ein unverändert
-> geflashtes Image ermöglicht keinen Passwortzugang. Verwende den unten
-> verlinkten Installationsweg, um eine private Kopie mit eigenem Passwort
-> zu erstellen und anschließend geprüft auf SD zu schreiben.
-
-> [!CAUTION]
-> **Kernel und DTB dauerhaft sperren.** Die DTB beschreibt die Hardware der Platine.
-> Die Sperre nach der Ersteinrichtung und vor weiteren Installationen oder Updates
-> setzen. Ein Ersatz dieser angepassten Dateien kann den Start der Box verhindern.
-> [Pflichtschritt zum Schutz](https://github.com/Web-Developer-DB/t95-tvbox-to-armbian-home-server/blob/main/docs/INSTALLATION.md#5-kernel-und-dtb-vor-updates-schützen).
+[Deutsche Anleitung](https://github.com/Web-Developer-DB/t95-tvbox-to-armbian-home-server/blob/v1.0.2/docs/INSTALLATION.md) · [English guide](https://github.com/Web-Developer-DB/t95-tvbox-to-armbian-home-server/blob/v1.0.2/docs/INSTALLATION.en.md)
 
 <a id="installation"></a>
 
-## 🚀 Installation
+## Installation mit einem Befehl
 
-**[→ Vollständige Anleitung auf Deutsch](https://github.com/Web-Developer-DB/t95-tvbox-to-armbian-home-server/blob/main/docs/INSTALLATION.md)** ·
-**[English installation guide](https://github.com/Web-Developer-DB/t95-tvbox-to-armbian-home-server/blob/main/docs/INSTALLATION.en.md)**
+Öffne Bash auf einem Linux-PC als normaler Benutzer. Verwende einen
+USB-Kartenleser und prüfe die [benötigten Werkzeuge](https://github.com/Web-Developer-DB/t95-tvbox-to-armbian-home-server/blob/v1.0.2/docs/INSTALLATION.md).
+**Der Schreibvorgang löscht den gesamten ausgewählten USB-Datenträger.**
+Bewahre deine funktionierende Karte als Reserve auf. Die interne Android-eMMC bleibt unverändert.
 
-1. Exakte Platinenrevision prüfen; Linux-PC und USB-Kartenleser vorbereiten.
-2. Installer verwenden: Release laden, Prüfsumme kontrollieren und persönliche
-   Image-Kopie mit eigenem Root-Passwort erzeugen.
-3. SD anhand von Größe/Modell/Seriennummer auswählen. Schreiben löscht die
-   gesamte Zielkarte; das Werkzeug liest die Karte zurück und prüft sie.
-4. SD nur bei ausgeschalteter T95 einsetzen, Ethernet verbinden, starten und
-   die DHCP-Adresse im Router suchen. Per SSH als `root` mit dem in Schritt 2
-   gewählten Passwort anmelden; den Hostschlüssel der richtigen Box zuordnen.
-5. Armbian-Ersteinrichtung abschließen, als normaler Benutzer erneut anmelden,
-   Kernel-/DTB-Pakete vor Updates sperren. Ein privates SD-Backup ist ein optionaler Rückweg.
-6. Optional Samba installieren und Dateizugriff prüfen. Der empfohlene feste
-   Speicherpfad liegt ausdrücklich auf der System-SD; USB-Freigaben sind separat.
+```bash
+t95=$(curl -fsSL 'https://github.com/Web-Developer-DB/t95-tvbox-to-armbian-home-server/releases/download/v1.0.2/install-t95-v1.0.2.sh') && sha256sum -c <(echo 'f4ca72c4c507045278a1b32a90672f38f1df20c17b2e922413f1a81bc45a8367  -') <<< "$t95" && bash -c "$t95"
+```
 
-Die Anleitung verwendet das Basisimage und die Image-Werkzeuge von `v1.0.1`.
-Dashboard und Bluetooth sind optionale Zusatzmodule aus `main`. Ihre
-dokumentierten Schritte wurden vom Projektbetreiber am 17.10.2026 geprüft
-und als funktionsfähig bestätigt.
+1. Der Befehl prüft den englischen Installer. Dieser lädt das Image und
+   prüft die Datei. Das Rootkonto im öffentlichen Image ist gesperrt. Gib
+   zweimal dein Passwort ein. Halte die persönliche Kopie und ihr Manifest privat.
+2. Antworte mit **Y**. Prüfe Größe, Modell und Seriennummer, gib den exakten
+   Gerätepfad ein und warte auf `SD card written, read back and verified.`
+3. Setze die Karte bei ausgeschalteter T95 ein, verbinde Ethernet und
+   starte die Box. Die IP-Adresse findest du im Router. Prüfe den neuen
+   SSH-Hostschlüssel vor der Anmeldung als `root`. Richte das Konto ein und
+   wähle Land, Zeitzone und Sprache manuell. Die Standortabfrage entfällt.
+4. Melde dich als normaler Benutzer an. Sperre **vor dem ersten Update**
+   die Kernel- und Device-Tree-Pakete bis zur Prüfung einer neuen Version.
+
+```bash
+sudo apt-mark hold linux-image-current-sunxi64 linux-dtb-current-sunxi64
+apt-mark showhold
+free -h
+```
 
 <a id="änderung-in-v101-dram-stabilität"></a>
-
-## ⚡ Änderung in v1.0.1: DRAM-Stabilität
-
-Der Linux-DTB hält den AXP313A-Regler `dcdc3` mit Minimum und Maximum auf
-**1,36 V**. Das entspricht der SPL-Initialisierung und verhindert die vorherige
-Absenkung auf 1,20 V beim Kernelstart. Vollständige Kaltstarts bis zum Login
-wurden auf zwei Boxen der exakten Platinenrevision geprüft.
-
 <a id="was-geprüft-ist-und-welche-grenzen-gelten"></a>
 
-## ✅ Was geprüft ist und welche Grenzen gelten
+## Änderungen und Testergebnisse
 
-- microSD-Boot, Ethernet/DHCP, SSH, sauberes Herunterfahren und Dateizugriff
-  wurden auf der Zielplatine geprüft. Samba/USB/VLC wurden auf der
-  Referenzinstallation separat geprüft.
-- Die Zugangsdaten-Härtung ist offline geprüft: kein verwendbares
-  Root-Passwort, keine SSH-Hostschlüssel, leere Maschinenidentität. Eigene
-  Hostschlüssel entstehen vor dem ersten Start des SSH-Dienstes.
-- **Die Android-eMMC wird durch den SD-Installationsweg nicht bereinigt oder
-  beschrieben.** Eine spätere Nutzung als Datenlaufwerk erfordert eine eigene
-  Einrichtung. Armbian-Boot von eMMC ist nicht der unterstützte Weg.
-- WLAN, HDMI als Serverfunktion, Fernbedienung, zusätzliche Dauerlast- und
-  Langzeitmessungen gehören nicht zur Basisabnahme. `clk_ignore_unused nohz=off`
-  bleibt eine Diagnosekonfiguration.
-- Gezielte Kernel-/Bootloader-Updates benötigen Backup und erneute Hardwareprüfung.
-- Ein kompletter Durchlauf der neu geordneten Anleitung auf einer separaten SD
-  ist noch offen; vorhandene Hardwaretests sind davon getrennt.
+U-Boot prüft den RAM jetzt bis 4 GiB. Die signierte erste Bootstufe und
+die DRAM-Spannung von 1,36 V aus v1.0.1 bleiben erhalten. Das Image ist
+bytegleich mit Preview 1. Wer diese Preview bereits nutzt, hat dieselbe
+RAM-Erkennung. Das neue Erststartmenü gilt für frisch vorbereitete Karten.
 
-[Hilfe nach Symptomen](https://github.com/Web-Developer-DB/t95-tvbox-to-armbian-home-server/blob/main/docs/TROUBLESHOOTING.md) ·
-[Testmatrix](https://github.com/Web-Developer-DB/t95-tvbox-to-armbian-home-server/blob/main/docs/VALIDATION.md)
+- **2-GB-Box** — 1,9 GiB sichtbar. Der überarbeitete Installer, die manuelle
+  Ländereinstellung, SSH, Neustart und Zeitsynchronisation wurden geprüft.
+- **4-GB-Box** — 3,8 GiB sichtbar. Der [Testbericht in Issue #1](https://github.com/Web-Developer-DB/t95-tvbox-to-armbian-home-server/issues/1#issuecomment-8164589784)
+  bestätigt Kaltstart, Ethernet, SSH und drei erfolgreiche Durchläufe mit
+  `memtester 3700M` auf der Preview. Das neue Erststartmenü wurde auf der
+  2-GB-Box geprüft.
+
+[Testergebnisse](https://github.com/Web-Developer-DB/t95-tvbox-to-armbian-home-server/blob/v1.0.2/docs/VALIDATION.md#ram-v102) · [Fehlerhilfe](https://github.com/Web-Developer-DB/t95-tvbox-to-armbian-home-server/blob/v1.0.2/docs/TROUBLESHOOTING.md)
 
 <a id="download-dateien"></a>
 
-## 📦 Download-Dateien
+## Downloads
 
-Der empfohlene Installer lädt die benötigten Dateien automatisch. Für die
-manuelle Alternative genügen Image und zugehörige Image-Prüfsumme; der
-komplette Satz enthält zusätzlich Entwickler- und Nachweisdateien:
-
-| Datei | Zweck |
-| --- | --- |
-| `T95-H616-AXP313A-Armbian-26.8.4-6.18.48-v1.0.1.img.xz` | 💾 Systemimage |
-| `SHA256SUMS` | 🔎 Image-Prüfsumme |
-| `RELEASE-MANIFEST.txt` | 📋 Release-Nachweis |
-| `HARDENING-METADATA.txt` | 🔒 Härtungsnachweis |
-| `T95-H616-AXP313A-u-boot-sunxi-with-spl.bin` | 🛠️ Bootloader-Artefakt |
-| `T95-H616-AXP313A-tanix-6.18.dtb` | 🧩 Platinen-DTB-Artefakt |
-
-Persönliche Images, Passwortdaten, SSH-Schlüssel und SD-Backups bleiben privat.
+Für die Offline-Vorbereitung speichere `install-t95-v1.0.2.sh` und
+`T95-H616-AXP313A-Armbian-26.8.4-6.18.48-v1.0.2.img.xz` in einem Ordner.
+Folge der [Anleitung zur Offline-Prüfung](https://github.com/Web-Developer-DB/t95-tvbox-to-armbian-home-server/blob/v1.0.2/docs/INSTALLATION.md#2-persönliche-sd-karte-erstellen).
+`SHA256SUMS` enthält die Prüfsummen der sechs übrigen Dateien. Die beiden
+Metadatendateien, U-Boot und der DTB dienen der Prüfung und Entwicklung.
+Das Image enthält Bootloader und DTB bereits.

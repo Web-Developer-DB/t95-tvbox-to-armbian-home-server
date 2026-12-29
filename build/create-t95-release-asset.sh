@@ -9,12 +9,16 @@ umask 022
 
 project=$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)
 release_id=${1:-}
+# v1.0.2 promotes an audited, already compressed preview without recompression.
+if [[ "$release_id" == v1.0.2 ]]; then
+    exec bash "$project/build/package-t95-v1.0.2.sh"
+fi
 artifact=${T95_RELEASE_ARTIFACT:-}
 asset_prefix='T95-H616-AXP313A-Armbian-26.8.4-6.18.48'
 
 die() { printf 'ABBRUCH: %s\n' "$*" >&2; exit 1; }
 [[ "$release_id" =~ ^v[0-9]+\.[0-9]+\.[0-9]+(-[a-z0-9.-]+)?$ ]] \
-    || die 'Aufruf: T95_RELEASE_ARTIFACT=/pfad/zum/gehärteten_artefakt $0 vX.Y.Z[-kennzeichnung]'
+    || die "Usage: bash $0 v1.0.2 or T95_RELEASE_ARTIFACT=PATH bash $0 VERSION"
 [[ -n "$artifact" && -d "$artifact" && -f "$artifact/HARDENING-METADATA.txt" && -f "$artifact/SHA256SUMS" ]] \
     || die 'T95_RELEASE_ARTIFACT muss auf ein geprüftes Härtungsartefakt zeigen'
 for tool in awk basename cp head mkdir mv rm sed sha256sum stat xz; do

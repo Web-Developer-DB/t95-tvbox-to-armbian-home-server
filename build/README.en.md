@@ -54,6 +54,26 @@ Source commits and security boundaries are documented in
 
 ## 🛠️ Relevant build sequence
 
+### Package v1.0.2 for 2 GB and 4 GB boards
+
+Run from the repository root on Linux with Bash, GNU coreutils, xz, curl,
+awk and e2fsprogs. Leave room for the raw image and its ext4 partition.
+
+```bash
+bash build/create-t95-release-asset.sh v1.0.2
+(cd release-assets/v1.0.2 && sha256sum -c SHA256SUMS)
+```
+
+[The packager](package-t95-v1.0.2.sh) checks the exact public preview
+archive and hardening metadata in `release-assets/v1.0.2-4gib-preview.1/`.
+It downloads missing inputs, extracts the actual U-Boot and DTB from
+the verified image, and embeds the three pinned helpers into the English
+installer. Set `T95_ASSETS_DIR` to another empty directory to repeat the
+build. Compare all seven outputs before publishing.
+
+### Original v1.0.1 base build
+
+
 ```bash
 export REPO=/path/to/t95-h616-axp313a-project
 cd "$REPO"
@@ -93,6 +113,38 @@ Input hashes, exact artifacts, and the non-reproducible signature boundary of
 the TOC0 loader are documented in `docs/RELEASE.en.md`. The loader is based on
 U-Boot `v2024.04`/`25049ad560826f7dc1c4740883b0016014a59789` and TF-A
 `v2.10`/`b6c0948400594e3cc4dbb5a4ef04b815d2675808`.
+
+## 4 GiB preview for H616-T95MAX-AXP313A-V3.0
+
+The generic v1.0.1 image uses a TOC0 header without an eGON DRAM size
+field. In this case U-Boot v2024.04 probes at most 2 GiB. Patch 0004
+raises the probe ceiling to 4 GiB for H616 with TOC0 and AArch64. U-Boot
+passes the detected size to Linux. The signed SPL, TF-A, device trees, and
+Linux partition stay byte-identical. This build needs no private key.
+
+```bash
+bash build/build-t95-4gib-preview.sh
+```
+
+The script first reproduces the original loader byte for byte using v1.0.1
+components. Toolchain differences can cause this check to fail. The reference
+build uses Ubuntu 26.04, AArch64 GCC 15.2.0 and Binutils 2.46. It then
+checks the preview loader and filesystem and compares the decompressed
+image with the raw image. Outputs go to `release-assets/v1.0.2-4gib-preview.1/`.
+
+The preview command remains available to reproduce older tests. See
+[the current instructions](../docs/INSTALLATION.en.md) for v1.0.2.
+
+```bash
+bash tools/install-t95-4gib-preview.sh --local release-assets/v1.0.2-4gib-preview.1
+```
+
+After changing a helper, update its SHA-256 in `tools/install-t95-release.sh`
+and the launcher's digest in `tools/install-t95-4gib-preview.sh`. Rebuild the
+bundle and update its checksum in both languages of the installation guide,
+release notes and validation matrix. Run `python3 -m unittest discover -s tests -v`.
+For a new base, review how Armbian sources `/root/.not_logged_in_yet` before
+updating the expected first-login script digest in the provisioning tool.
 
 <a id="private-signing-key"></a>
 

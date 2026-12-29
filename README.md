@@ -2,6 +2,12 @@
 
 **Deutsch** | [English](README.en.md)
 
+> [!IMPORTANT]
+> **[v1.0.2](https://github.com/Web-Developer-DB/t95-tvbox-to-armbian-home-server/releases/tag/v1.0.2) · Ein Image für 2 und 4 GB RAM**
+> auf `H616-T95MAX-AXP313A-V3.0`. Der englische Installer erstellt eine
+> persönliche microSD. Land, Zeitzone und Sprache wählst du beim ersten Login.
+> [Installation mit einem Befehl](docs/INSTALLATION.md#2-persönliche-sd-karte-erstellen).
+
 Verwandle die geprüfte T95-TV-Box in einen kleinen Heimserver. Armbian startet
 von einer microSD-Karte und verbindet die Box über ein Ethernet-Kabel mit deinem
 Heimnetz. Vom PC aus verwaltest du den Server per SSH (Fernzugriff) und kannst
@@ -145,8 +151,8 @@ auswählen. Die Kernel-/DTB-Sperre bleibt dabei gesetzt.
 
 | Bestandteil | Verwendeter Stand |
 | --- | --- |
-| Basisimage | [Release `v1.0.1`](https://github.com/Web-Developer-DB/t95-tvbox-to-armbian-home-server/releases/tag/v1.0.1) |
-| Startskript für die SD-Vorbereitung | `main`; lädt die Image-Werkzeuge ausdrücklich vom Tag `v1.0.1` |
+| 2 und 4 GB RAM | [Release `v1.0.2`](https://github.com/Web-Developer-DB/t95-tvbox-to-armbian-home-server/releases/tag/v1.0.2) |
+| Englischer Installer | `install-t95-v1.0.2.sh` enthält die Hilfsskripte vom Tag `v1.0.2` |
 | Dokumentation und optionale Servermodule | `main` |
 | Lokaler Checkout für Servermodule auf der T95 | `main`; siehe [Setup-Anleitung](server/setup/README.md#lokaler-checkout) |
 

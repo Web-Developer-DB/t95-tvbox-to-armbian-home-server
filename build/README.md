@@ -53,6 +53,26 @@ Details, Quell-Commit-Hashes und Sicherheitsgrenzen stehen in
 
 ## 🛠️ Relevante Buildreihenfolge
 
+### v1.0.2 für Boxen mit 2 und 4 GB paketieren
+
+Im Projektordner unter Linux mit Bash, GNU coreutils, xz, curl, awk und
+e2fsprogs ausführen. Platz für Rohimage und ext4-Partition einplanen.
+
+```bash
+bash build/create-t95-release-asset.sh v1.0.2
+(cd release-assets/v1.0.2 && sha256sum -c SHA256SUMS)
+```
+
+[Das Skript](package-t95-v1.0.2.sh) prüft das öffentliche Preview-Archiv und
+die Härtungsmetadaten in `release-assets/v1.0.2-4gib-preview.1/`. Fehlende
+Eingaben lädt es nach. U-Boot und DTB stammen direkt aus dem geprüften Image.
+Der englische Installer enthält alle drei geprüften Hilfsskripte. Für eine
+Wiederholung `T95_ASSETS_DIR` auf einen anderen leeren Ordner setzen und
+alle sieben Ausgaben vor Veröffentlichung vergleichen.
+
+### Ursprünglicher Build des Basisimages v1.0.1
+
+
 ```bash
 export REPO=/pfad/zum/t95-h616-axp313a-projekt
 cd "$REPO"
@@ -93,6 +113,41 @@ Die Eingabehashes, exakten Artefakte und die nichtreproduzierbare Signaturgrenze
 des TOC0-Loaders sind in `docs/RELEASE.md` festgehalten. Der Loader basiert
 auf U-Boot `v2024.04`/`25049ad560826f7dc1c4740883b0016014a59789` und TF-A
 `v2.10`/`b6c0948400594e3cc4dbb5a4ef04b815d2675808`.
+
+## 4-GiB-Preview für H616-T95MAX-AXP313A-V3.0
+
+Der Preview-Build verwendet das generische v1.0.1-Image. Dessen TOC0-Header
+enthält keine eGON-Angabe zur RAM-Größe. In diesem Fall prüft U-Boot
+v2024.04 höchstens 2 GiB. Patch 0004 erhöht die Prüfgrenze für H616 mit
+TOC0 und AArch64 auf 4 GiB. U-Boot übergibt die erkannte Größe an Linux.
+Der signierte SPL, TF-A, die Device Trees und die Linux-Partition bleiben
+bytegleich. Für diesen Build ist kein privater Schlüssel erforderlich.
+
+```bash
+bash build/build-t95-4gib-preview.sh
+```
+
+Das Skript prüft zuerst, ob es mit den v1.0.1-Komponenten den ursprünglichen
+Loader bytegenau reproduzieren kann. Eine abweichende Toolchain kann zum
+Abbruch führen. Der Referenzbuild verwendet Ubuntu 26.04, AArch64 GCC
+15.2.0 und Binutils 2.46. Danach prüft das Skript den neuen Loader und
+das Dateisystem und vergleicht das wieder entpackte Image mit dem Rohimage.
+Die Ausgaben liegen unter `release-assets/v1.0.2-4gib-preview.1/`.
+
+Das Preview-Skript bleibt zur Wiederholung älterer Tests erhalten.
+Für v1.0.2 gilt die [aktuelle Anleitung](../docs/INSTALLATION.md).
+
+```bash
+bash tools/install-t95-4gib-preview.sh --local release-assets/v1.0.2-4gib-preview.1
+```
+
+Nach Änderungen die SHA-256 des Hilfsskripts in `tools/install-t95-release.sh`
+und anschließend dessen SHA-256 in `tools/install-t95-4gib-preview.sh` aktualisieren.
+Den Installer erneut paketieren und seinen Prüfwert in beiden Sprachfassungen
+der Installation, Release-Beschreibung und Testmatrix aktualisieren.
+Mit `python3 -m unittest discover -s tests -v` prüfen. Bei einer neuen Basis
+zuerst prüfen, wie Armbian `/root/.not_logged_in_yet` einliest, dann den
+Prüfwert des Erststartskripts im Personalisierungsskript anpassen.
 
 <a id="privater-signaturschlüssel"></a>
 

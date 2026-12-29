@@ -4,7 +4,7 @@
 
 **Deutsch** | [English](RELEASE.en.md)
 
-Stand: 2026-09-22. Dieser **stabil getestete, hardwaregebundene** SD-Release gilt ausschließlich für
+Stand: 2026-12-29. Dieser **stabil getestete, hardwaregebundene** SD-Release gilt ausschließlich für
 `H616-T95MAX-AXP313A-V3.0`. Er ist kein universelles T95-Image und verändert
 die Android-eMMC nicht. Fotos zur Boardzuordnung stehen in der
 [README](../README.md#hardware-fotos); individuelle Daten auf
@@ -19,13 +19,13 @@ Dieses Handbuch beschreibt Release-Artefakte und Wartung.
 
 | Eigenschaft | Wert |
 |---|---|
-| Releasekanal | `v1.0.1` (finaler, hardwaregebundener Release) |
+| Releasekanal | `v1.0.2` für beide RAM-Varianten |
 | Projektstatus | stabil getestet auf `H616-T95MAX-AXP313A-V3.0` |
 | System | Armbian 26.8.4 Trixie |
 | Kernel | `6.18.48-current-sunxi64` |
 | Bootmedium | microSD, eine Ext4-Partition ab Byte 4 MiB |
 | Bootloader | signierter T95-TOC0-Loader bei Byte 8192 |
-| DRAM / Ethernet | 2 GiB DDR3L, DCDC3 1,36 V / AC300 EPHY (`end0`, 100 Mbit/s) |
+| DRAM / Ethernet | 2 / 4 GiB, DCDC3 1,36 V / AC300 EPHY (`end0`, 100 Mbit/s) |
 | eMMC im Releaseweg | kein Lese- oder Schreibzugriff |
 
 Die eMMC funktioniert als interner Blockspeicher und kann außerhalb des
@@ -35,7 +35,7 @@ nachgewiesene und unterstützte Bootweg dieses Releases ist deshalb weiterhin
 die microSD-Karte.
 
 Das gehärtete generische Rohimage hat die SHA-256
-`849ec697bca90c07537b4b71bad350c9a05854ac8287fc960483d3bf0d0b7cf4`
+`d755d622c180c05e9cedbe6f98d16e47f6787bbb9eab8f69d46be80255545570`
 und ist 1.535.115.264 Byte groß. Es enthält kein verwendbares Root-Passwort,
 keine SSH-Hostschlüssel, keine `authorized_keys`, keine Benutzerverzeichnisse
 und keine `machine-id`.
@@ -45,7 +45,7 @@ erzeugt eine systemd-Abhängigkeit eigene Hostschlüssel **vor** `ssh.service`.
 Armbians spätere Hostkey-Neuerzeugung ist für dieses Image deaktiviert, damit
 die bereits eindeutigen Schlüssel erhalten bleiben.
 
-`v1.0.1` hält im Linux-DTB den AXP313A-Regler `dcdc3` auf 1,36 V. Der Wert
+Seit `v1.0.1` hält das Image im Linux-DTB den AXP313A-Regler `dcdc3` auf 1,36 V. Der Wert
 entspricht der SPL-DRAM-Initialisierung und wurde mit vollständigen Kaltstarts
 auf zwei Boxen der exakten Platinenrevision geprüft.
 
@@ -60,56 +60,44 @@ Adapter (115200 Baud/8N1) ist im separaten
 [UART-Adapterprojekt](https://github.com/Web-Developer-DB/rp2040-zero-uart-adapter)
 dokumentiert.
 
-Die neue Zugangsdaten-Härtung wurde vollständig offline geprüft: Rootkonto
-gesperrt, Hostkey-Dateien entfernt, Root-Hash und alle drei privaten
-Quellhostkey-Payloads im vollständigen Rohimage nicht auffindbar, Ext4
-prüfbar. Die Endanwender-Abnahme des personalisierten Systems wurde auf der
-Zielplatine bestanden: Start von microSD, sauberes Herunterfahren, SSH und
-Dateizugriff funktionierten ohne beobachtete Fehler. Der Status „stabil
-getestet“ bezieht sich ausschließlich auf diesen dokumentierten Aufbau; er
-ist keine Garantie für andere T95-Revisionen oder ungetestete
-Langzeit-/Peripheriefunktionen.
+Das Release verwendet das [auf beiden RAM-Varianten geprüfte Image](VALIDATION.md#ram-v102).
+Gegenüber v1.0.1 unterscheiden sich nur zwei Bytes in U-Boot. Die signierte
+erste Bootstufe, Partitionstabelle, DTB und ext4-Dateisystem sind identisch.
+Der Abgleich mit privaten Quelldaten stammt aus dem ursprünglichen Audit für
+v1.0.1. Das generische Image wurde für v1.0.2 ohne diese privaten Daten geprüft.
+Der englische Installer und die manuelle Sprachwahl wurden auf einer 2-GB-Box getestet.
 
-Nicht Bestandteil der Stabilitätszusage sind WLAN, Audio, Fernbedienung, HDMI
-als Serverfunktion, zusätzliche Langzeitmessungen und Kernel-/Bootloader-
-Aktualisierungen.
+Andere Platinenrevisionen, WLAN, HDMI, Fernbedienung, Dauerlast und künftige
+Kernel- oder Bootloader-Versionen erfordern eigene Tests.
 
 <a id="öffentliche-release-assets-erzeugen"></a>
 
 ## 📦 Öffentliche Release-Assets erzeugen
 
-Nur ein gehärtetes, anschließend gegen das private Quellartefakt geprüftes
-Image darf paketiert werden. Alle Schritte arbeiten ausschließlich auf
-Host-Dateien – kein Blockgerät, FEL oder eMMC wird geöffnet.
+Im Projektordner ausführen. Das Skript liest das Archiv und die
+Härtungsmetadaten der Preview 1 lokal oder lädt sie von GitHub. Es prüft
+beide Dateien, kontrolliert das Rohimage, extrahiert dessen Loader und DTB
+und bündelt alle drei Hilfsskripte im Installer. Der XZ-Datenstrom bleibt
+unverändert. Ein vorhandener Ausgabeordner bleibt erhalten.
 
 ```bash
-export REPO=/pfad/zum/t95-h616-axp313a-projekt
-export SOURCE_ARTIFACT="$REPO/build/artifacts/t95-tanix-6.18-ext4-image-20260914-101300"
-export HARDENED_ARTIFACT="$REPO/build/artifacts/t95-tanix-6.18-hardened-20260915-120000"
-
-bash "$REPO/build/audit-t95-generic-release-image.sh" \
-  "$HARDENED_ARTIFACT" "$SOURCE_ARTIFACT"
-T95_RELEASE_ARTIFACT="$HARDENED_ARTIFACT" \
-  bash "$REPO/build/create-t95-release-asset.sh" v1.0.1
+bash build/create-t95-release-asset.sh v1.0.2
+cd release-assets/v1.0.2
+sha256sum -c SHA256SUMS
+xz -t T95-H616-AXP313A-Armbian-26.8.4-6.18.48-v1.0.2.img.xz
+bash install-t95-v1.0.2.sh --version
 ```
 
-Der Release-Ordner enthält sechs Dateien:
+Genau diese sieben Dateien hochladen.
 
 ```text
-T95-H616-AXP313A-Armbian-26.8.4-6.18.48-v1.0.1.img.xz
+T95-H616-AXP313A-Armbian-26.8.4-6.18.48-v1.0.2.img.xz
+install-t95-v1.0.2.sh
 RELEASE-MANIFEST.txt
 HARDENING-METADATA.txt
 T95-H616-AXP313A-u-boot-sunxi-with-spl.bin
 T95-H616-AXP313A-tanix-6.18.dtb
 SHA256SUMS
-```
-
-Vor Upload immer prüfen:
-
-```bash
-cd "$REPO/release-assets/v1.0.1"
-sha256sum -c SHA256SUMS
-xz -t T95-H616-AXP313A-Armbian-26.8.4-6.18.48-v1.0.1.img.xz
 ```
 
 <a id="lokale-personalisierung-und-sd-schreibvorgang"></a>
@@ -123,13 +111,13 @@ private Kopie; Passwort und Hash erscheinen nicht im Begleitmanifest.
 
 Der maßgebliche Endanwenderweg steht in der [Installation](INSTALLATION.md).
 Die [manuelle Alternative](INSTALLATION.md#manuelle-alternative-zur-sd-vorbereitung)
-ersetzt ausschließlich deren SD-Vorbereitung. Beide Wege verwenden das Image
-und die Image-Werkzeuge vom Tag `v1.0.1`; die neuen Server-Zusatzmodule kommen
-separat aus `main`.
+ersetzt ausschließlich deren SD-Vorbereitung. Image und Werkzeuge stammen
+aus `v1.0.2`. Der Installer richtet die manuelle Zeitzonen- und Sprachwahl
+beim ersten Login in der persönlichen Kopie ein.
 
 Persönliche Images und `.t95-provisioned-manifest`-Dateien bleiben privat.
 Der Schreiber akzeptiert wechselbare USB-Karten, prüft Manifest und Rücklese-
-Hash und öffnet weder die T95-eMMC noch FEL. Nach `ERFOLG` die SD nur bei
+Hash und öffnet weder die T95-eMMC noch FEL. Nach der Prüfung die SD nur bei
 vollständig ausgeschalteter Box einsetzen. Erstes SSH-Login: `root` mit dem
 lokal gewählten Passwort, danach Armbian-Ersteinrichtung und normaler Benutzer.
 

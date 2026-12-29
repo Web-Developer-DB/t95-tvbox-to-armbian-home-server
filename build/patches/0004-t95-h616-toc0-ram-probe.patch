@@ -1,0 +1,40 @@
+diff --git a/board/sunxi/board.c b/board/sunxi/board.c
+--- a/board/sunxi/board.c
++++ b/board/sunxi/board.c
+@@ -277,14 +277,24 @@ int dram_init(void)
+ {
+-	struct boot_file_head *spl = get_spl_header(SPL_DRAM_HEADER_VERSION);
+-
+-	if (spl == INVALID_SPL_HEADER)
+-		gd->ram_size = get_ram_size((long *)PHYS_SDRAM_0,
+-					    PHYS_SDRAM_0_SIZE);
+-	else
+-		gd->ram_size = (phys_addr_t)spl->dram_size << 20;
+-
+-	if (gd->ram_size > CONFIG_SUNXI_DRAM_MAX_SIZE)
+-		gd->ram_size = CONFIG_SUNXI_DRAM_MAX_SIZE;
+-
+-	return 0;
++	struct boot_file_head *spl = get_spl_header(SPL_DRAM_HEADER_VERSION);
++
++	if (spl == INVALID_SPL_HEADER) {
++		long limit = PHYS_SDRAM_0_SIZE;
++
++		/* TOC0 lacks the eGON DRAM size field. Probe up to the
++		 * H616 limit on AArch64 instead of truncating at 2 GiB.
++		 */
++		if (IS_ENABLED(CONFIG_MACH_SUN50I_H616) &&
++		    IS_ENABLED(CONFIG_SPL_IMAGE_TYPE_SUNXI_TOC0) &&
++		    IS_ENABLED(CONFIG_ARM64))
++			limit = CONFIG_SUNXI_DRAM_MAX_SIZE;
++
++		gd->ram_size = get_ram_size((long *)PHYS_SDRAM_0, limit);
++	} else {
++		gd->ram_size = (phys_addr_t)spl->dram_size << 20;
++	}
++
++	if (gd->ram_size > CONFIG_SUNXI_DRAM_MAX_SIZE)
++		gd->ram_size = CONFIG_SUNXI_DRAM_MAX_SIZE;
++
++	return 0;
+ }

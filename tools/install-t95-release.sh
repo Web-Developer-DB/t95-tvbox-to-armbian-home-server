@@ -1,214 +1,154 @@
 #!/usr/bin/env bash
-# End-user quickstart: download, verify, personalize and optionally write the
-# stable T95 release to a removable SD card. No eMMC operation is performed.
-set -Eeuo pipefail
+# Prepare the stable or preview SD on a Linux PC. Only the SD writer needs sudo.
+set -euo pipefail
+export LC_ALL=C
+umask 077
 
-readonly REPO_URL="https://github.com/Web-Developer-DB/t95-tvbox-to-armbian-home-server.git"
-readonly RELEASE_BASE="https://github.com/Web-Developer-DB/t95-tvbox-to-armbian-home-server/releases/download/v1.0.1"
-readonly IMAGE_NAME="T95-H616-AXP313A-Armbian-26.8.4-6.18.48-v1.0.1.img"
-readonly IMAGE_XZ_NAME="${IMAGE_NAME}.xz"
-
-die() { printf 'ABBRUCH: %s\n' "$*" >&2; exit 1; }
-need() { command -v "$1" >/dev/null 2>&1 || die "Werkzeug fehlt: $1"; }
-lower() { printf '%s' "$1" | tr '[:upper:]' '[:lower:]'; }
-
-timestamp() { date +%Y%m%d-%H%M%S; }
-
-ask_existing_copy() {
-  local answer
-  while :; do
-    read -r -p 'Vorhandene persönliche Kopie verwenden? [W]iederverwenden/[N]eu mit Zeitstempel/[A]bbrechen (W): ' answer
-    case "$(lower "$answer")" in
-      ''|w|weiter|wiederverwenden|reuse) return 0 ;;
-      n|neu|new) return 1 ;;
-      a|abbrechen|q|quit) die 'Vom Benutzer abgebrochen' ;;
-      *) printf 'Bitte W, N oder A eingeben. Die vorhandene Datei wird nicht überschrieben.\n' >&2 ;;
-    esac
-  done
+readonly repo=Web-Developer-DB/t95-tvbox-to-armbian-home-server
+readonly provision=provision-t95-release-image.sh
+readonly first_login=t95-first-login.sh
+readonly writer=write-t95-provisioned-image-to-sd.sh
+die() { printf 'Error: %s\n' "$*" >&2; exit 1; }
+matches() {
+    [[ -f "$1" && ! -L "$1" && $(sha256sum < "$1" | awk '{print $1}') == "$2" ]]
 }
 
-ask_write_confirmation() {
-  local answer
-  while :; do
-    read -r -p 'Soll die persönliche Kopie jetzt auf eine SD-Karte geschrieben werden? [J]a/[N]ein (N): ' answer
-    case "$(lower "$answer")" in
-      j|ja|y|yes) return 0 ;;
-      ''|n|nein|no) return 1 ;;
-      *) printf 'Bitte J/Ja oder N/Nein eingeben. Die SD-Karte bleibt unverändert.\n' >&2 ;;
-    esac
-  done
-}
-
-choose_removable_sd() {
-  local -a candidates=()
-  local selection confirmation index
-
-  mapfile -t candidates < <(
-    lsblk -dnpo PATH,TRAN,RM,TYPE |
-      awk '$2 == "usb" && $3 == "1" && $4 == "disk" { print $1 }'
-  )
-  ((${#candidates[@]} > 0)) || die 'Keine wechselbare USB-SD-Karte erkannt. Karte oder Kartenleser einstecken und erneut starten.'
-
-  printf '\nErkannte wechselbare USB-Datenträger:\n'
-  for index in "${!candidates[@]}"; do
-    printf '  [%d] ' "$((index + 1))"
-    lsblk -dn -o PATH,SIZE,MODEL,SERIAL,TRAN,RM,TYPE "${candidates[$index]}"
-  done
-
-  if ((${#candidates[@]} == 1)); then
-    target="${candidates[0]}"
-    printf 'Es wurde genau ein mögliches Ziel gefunden: %s\n' "$target"
-  else
-    while :; do
-      read -r -p 'Nummer des gewünschten SD-Kartenlesers eingeben (leer = Abbruch): ' selection
-      [[ -n "$selection" ]] || die 'Vom Benutzer abgebrochen; keine SD-Karte wurde verändert'
-      if [[ "$selection" =~ ^[1-9][0-9]*$ ]]; then
-        selection=$((10#$selection))
-        if ((selection <= ${#candidates[@]})); then
-          target="${candidates[$((selection - 1))]}"
-          break
-        fi
-      fi
-      printf 'Bitte eine Nummer aus der angezeigten Liste eingeben.\n' >&2
-    done
-  fi
-
-  printf '\nAusgewähltes Ziel: %s\n' "$target"
-  printf '%s\n' 'Bitte kontrolliere Größe, Modell und Seriennummer oberhalb sorgfältig.'
-  read -r -p "Zur endgültigen Bestätigung exakt ${target} eingeben (leer = Abbruch): " confirmation
-  [[ "$confirmation" == "$target" ]] || die 'Ziel nicht bestätigt; keine SD-Karte wurde verändert'
-}
-
-checkout_release_tools() {
-  local candidate="$1"
-
-  git -C "$candidate" fetch --quiet --depth 1 origin \
-    'refs/tags/v1.0.1:refs/tags/v1.0.1' 2>/dev/null && \
-    git -C "$candidate" checkout --quiet --detach v1.0.1 2>/dev/null
-}
-
-prepare_release_tools() {
-  local fallback
-
-  if [[ ! -e "$REPO" ]]; then
-    git clone --branch v1.0.1 --depth 1 "$REPO_URL" "$REPO"
-    return
-  fi
-
-  if [[ -d "$REPO/.git" ]] && checkout_release_tools "$REPO"; then
-    return
-  fi
-
-  # Do not touch an existing checkout when it is read-only, has local changes,
-  # or otherwise cannot be switched to the release tag.  A separate directory
-  # keeps the first run and a later retry independent from each other.
-  fallback="${REPO}-v1.0.1"
-  printf '%s\n' 'Vorhandener Werkzeuge-Ordner kann nicht sicher auf v1.0.1 aktualisiert werden.' >&2
-  printf 'Verwende deshalb einen getrennten Release-Werkzeuge-Ordner: %s\n' "$fallback" >&2
-
-  if [[ ! -e "$fallback" ]]; then
-    git clone --branch v1.0.1 --depth 1 "$REPO_URL" "$fallback"
-  elif [[ -d "$fallback/.git" ]] && checkout_release_tools "$fallback"; then
-    :
-  else
-    die "Release-Werkzeuge können nicht vorbereitet werden: $fallback"
-  fi
-  REPO="$fallback"
-}
-
-for tool in awk bash curl date git mapfile mv sha256sum tr xz lsblk; do need "$tool"; done
-
-WORKDIR="${T95_WORKDIR:-$PWD/t95-t95-install}"
-REPO="$WORKDIR/t95-tvbox-to-armbian-home-server"
-PRIVATE="$WORKDIR/t95-private"
-IMAGE_XZ="$WORKDIR/$IMAGE_XZ_NAME"
-IMAGE="$WORKDIR/$IMAGE_NAME"
-MANIFEST="$WORKDIR/SHA256SUMS"
-RELEASE_MANIFEST="$WORKDIR/RELEASE-MANIFEST.txt"
-
-mkdir -p "$WORKDIR"
-cd "$WORKDIR"
-prepare_release_tools
-
-printf 'Lade Release-Metadaten und prüfe vorhandene Dateien ...\n'
-curl -fL --retry 3 -o "$MANIFEST" "$RELEASE_BASE/SHA256SUMS"
-curl -fL --retry 3 -o "$RELEASE_MANIFEST" "$RELEASE_BASE/RELEASE-MANIFEST.txt"
-expected_sha="$(awk -v name="$IMAGE_XZ_NAME" '$2 == name { print $1; exit }' "$MANIFEST")"
-expected_raw_sha="$(awk -F= '$1 == "image_uncompressed_sha256" { print $2; exit }' "$RELEASE_MANIFEST")"
-[[ "$expected_sha" =~ ^[0-9a-f]{64}$ && "$expected_raw_sha" =~ ^[0-9a-f]{64}$ ]] \
-  || die 'Release-Manifeste enthalten keine erwarteten Prüfsummen'
-
-if [[ -f "$IMAGE_XZ" ]]; then
-  actual_sha="$(sha256sum "$IMAGE_XZ" | awk '{ print $1 }')"
-  if [[ "$actual_sha" == "$expected_sha" ]]; then
-    printf 'Vorhandener Download wird weiterverwendet: %s\n' "$IMAGE_XZ_NAME"
-  else
-    invalid_xz="$IMAGE_XZ.invalid-$(timestamp)-$$"
-    mv -- "$IMAGE_XZ" "$invalid_xz"
-    printf 'Ungültigen Download nicht überschrieben, sondern verschoben nach: %s\n' "$invalid_xz" >&2
-  fi
+# The v1.0.2 archive and the hardware-tested preview are byte-identical.
+# The historical entry point keeps its own filenames and working directory.
+readonly tools_ref=v1.0.2
+readonly archive_sha=f46e0913f95f0c177a4a6f4f6009dd1cf78a5857dd45f53b57cb2baafcac2914
+readonly image_sha=d755d622c180c05e9cedbe6f98d16e47f6787bbb9eab8f69d46be80255545570
+if [[ ${1:-} == --preview ]]; then
+    shift
+    version=v1.0.2-4gib-preview.1
+    work="$HOME/t95-4gb-preview/$version"
+    private="$work"
+    printf 'T95 Max | 4 GB RAM preview | %s\n' "$version"
+    printf 'Experimental. Keep your working card and use a spare microSD.\n'
+else
+    version=v1.0.2
+    work="${T95_WORKDIR:-$HOME/t95-install/$version}"
+    private="$work/t95-private"
+    printf 'T95 Max | H616-T95MAX-AXP313A-V3.0 | 2 GB / 4 GB RAM | %s\n' "$version"
 fi
-if [[ ! -f "$IMAGE_XZ" ]]; then
-  printf 'Lade Release-Image ...\n'
-  curl -fL --retry 3 -o "$IMAGE_XZ" "$RELEASE_BASE/$IMAGE_XZ_NAME"
-fi
-actual_sha="$(sha256sum "$IMAGE_XZ" | awk '{ print $1 }')"
-[[ "$actual_sha" == "$expected_sha" ]] || die 'SHA-256-Prüfung des Release-Images fehlgeschlagen'
-printf '%s: OK\n' "$IMAGE_XZ_NAME"
-xz -t "$IMAGE_XZ"
+if [[ $# -eq 1 && $1 == --version ]]; then exit 0; fi
+readonly name="T95-H616-AXP313A-Armbian-26.8.4-6.18.48-$version.img"
 
-mkdir -p "$PRIVATE"
-PERSONAL_IMAGE="$PRIVATE/t95-personal.img"
-PERSONAL_MANIFEST="$PERSONAL_IMAGE.t95-provisioned-manifest"
-create_personal=1
-
-if [[ -f "$PERSONAL_IMAGE" && -f "$PERSONAL_MANIFEST" ]]; then
-  existing_generic_sha="$(awk -F= '$1 == "generic_image_sha256" { print $2; exit }' "$PERSONAL_MANIFEST")"
-  if [[ "$existing_generic_sha" == "$expected_raw_sha" ]] && ask_existing_copy; then
-    create_personal=0
-    printf 'Vorhandene persönliche Kopie wird verwendet: %s\n' "$PERSONAL_IMAGE"
-  else
-    PERSONAL_IMAGE="$PRIVATE/t95-personal-$(timestamp)-$$.img"
-    PERSONAL_MANIFEST="$PERSONAL_IMAGE.t95-provisioned-manifest"
-    printf 'Neue persönliche Kopie wird erzeugt: %s\n' "$PERSONAL_IMAGE"
-  fi
-elif [[ -e "$PERSONAL_IMAGE" || -e "$PERSONAL_MANIFEST" ]]; then
-  PERSONAL_IMAGE="$PRIVATE/t95-personal-$(timestamp)-$$.img"
-  PERSONAL_MANIFEST="$PERSONAL_IMAGE.t95-provisioned-manifest"
-  printf 'Unvollständige alte Personalisierung bleibt erhalten; neue Kopie: %s\n' "$PERSONAL_IMAGE" >&2
+local_assets=
+if [[ $# -eq 2 && $1 == --local && -d $2 ]]; then
+    local_assets=$(cd "$2" && pwd)
+elif [[ $# -ne 0 ]]; then
+    die 'Usage: bash install-t95-release.sh [--preview] [--local ASSET_DIR | --version]'
 fi
 
-if (( create_personal )); then
-  if [[ -f "$IMAGE" ]]; then
-    actual_raw_sha="$(sha256sum "$IMAGE" | awk '{ print $1 }')"
-    if [[ "$actual_raw_sha" != "$expected_raw_sha" ]]; then
-      invalid_image="$IMAGE.invalid-$(timestamp)-$$"
-      mv -- "$IMAGE" "$invalid_image"
-      printf 'Ungültiges entpacktes Image nicht überschrieben, sondern verschoben nach: %s\n' "$invalid_image" >&2
+[[ -t 0 ]] || die 'Run in an interactive terminal.'
+(( EUID != 0 )) || die 'Run as a regular user without sudo.'
+for tool in awk bash chmod cmp cp dd debugfs e2fsck findmnt grep head lsblk mktemp mv openssl \
+            partprobe sed sha256sum stat sudo sync udevadm umount xz; do
+    command -v "$tool" >/dev/null || die "Missing tool: $tool"
+done
+
+mkdir -p -- "$private"
+tmp=$(mktemp -d "$work/.prepare.XXXXXX")
+trap 'rm -rf -- "$tmp"' EXIT
+
+# Use adjacent helpers in a checkout, embedded copies in the release asset,
+# or checksum-pinned copies from the release tag for a standalone source file.
+tools=
+if [[ -f ${BASH_SOURCE[0]:-} ]]; then
+    dir=$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)
+    if [[ -f "$dir/$provision" && -f "$dir/$writer" && -f "$dir/$first_login" ]]; then tools=$dir; fi
+fi
+# T95_EMBED_HELPERS
+if [[ -n "$local_assets" ]]; then
+    [[ -n "$tools" ]] || die 'Offline mode requires the bundled installer or a complete checkout.'
+else
+    command -v curl >/dev/null || die 'Missing tool: curl'
+fi
+
+helper() {
+    local file=$1 digest=$2
+    if [[ -n "$tools" ]]; then
+        cp -- "$tools/$file" "$tmp/$file"
+    else
+        curl -fsSL --retry 3 -o "$tmp/$file" \
+            "https://raw.githubusercontent.com/$repo/$tools_ref/tools/$file"
     fi
-  fi
-  if [[ ! -f "$IMAGE" ]]; then
-    printf 'Entpacke das geprüfte Release-Image ...\n'
-    xz -dk --keep "$IMAGE_XZ"
-  fi
-  printf '%s\n' 'Jetzt wird ein lokales Root-Passwort abgefragt.'
-  bash "$REPO/tools/provision-t95-release-image.sh" \
-    "$IMAGE" "$PERSONAL_IMAGE" PROVISION-T95-ROOT-PASSWORD
+    matches "$tmp/$file" "$digest" || die "Checksum failed for $file. Download the matching installer and tools again."
+}
+helper "$provision" a296b9304979aa99ba3a89baadc5ce7a18a90a9d55b6b298bc83feb45e2707f0
+helper "$first_login" 9b65afd2febe335988b626628776fb776bff978aecd7c82efc561aed6d75a8da
+helper "$writer" b47ff645be1f5477b324a5cbf812e4df2b0e3f26b75e4393b9bc51101f6cc6ba
+
+archive="$work/$name.xz"
+if [[ -n "$local_assets" ]]; then
+    archive="$local_assets/$name.xz"
+    matches "$archive" "$archive_sha" || die "Missing or invalid file: $archive"
+elif ! matches "$archive" "$archive_sha"; then
+    printf 'Downloading %s ...\n' "$version"
+    curl -fL --retry 3 -o "$tmp/$name.xz" \
+        "https://github.com/$repo/releases/download/$version/$name.xz" ||
+        die "Could not download $version."
+    matches "$tmp/$name.xz" "$archive_sha" || die 'The downloaded image failed verification.'
+    if [[ -e "$archive" || -L "$archive" ]]; then
+        backup=$(mktemp -d "$work/invalid.XXXXXX")
+        mv -T -- "$archive" "$backup/$name.xz"
+        printf 'Saved the previous download in %s.\n' "$backup"
+    fi
+    mv -T -- "$tmp/$name.xz" "$archive"
 fi
+printf 'Verified %s.xz\n' "$name"
 
-printf '\nLokale Image-Kopie bereit: %s\n' "$PERSONAL_IMAGE"
-printf '\nDie folgende Aktion überschreibt das ausgewählte Wechselmedium vollständig.\n'
-if ! ask_write_confirmation; then
-  printf 'Vorbereitung beendet. Die SD-Karte wurde nicht verändert.\n'
-  exit 0
+# Keep old copies intact. Only offer reuse for this release, setup and hash.
+personal="$private/t95-personal.img"
+manifest="$personal.t95-provisioned-manifest"
+if [[ -e "$personal" || -e "$manifest" ]] && ! grep -Fxq 'first_login=manual-region-v1' "$manifest" 2>/dev/null; then
+    printf 'Keeping the older copy separate because it lacks manual regional setup.\n'
+    personal="$private/t95-personal-manual.img"
+    manifest="$personal.t95-provisioned-manifest"
 fi
+reuse=no
+if [[ -f "$manifest" && ! -L "$manifest" ]] &&
+   grep -Fxq 'first_login=manual-region-v1' "$manifest" &&
+   grep -Fxq "generic_image_sha256=$image_sha" "$manifest" &&
+   matches "$personal" "$(sed -n 's/^personalized_image_sha256=//p' "$manifest")"; then
+    read -r -p 'Reuse your private copy with its existing password? [Y/n] ' answer
+    case "${answer,,}" in
+        ''|y|yes) reuse=yes ;;
+        n|no) ;;
+        *) die 'Cancelled.' ;;
+    esac
+fi
+if [[ "$reuse" == no ]]; then
+    printf 'Extracting and verifying the image ...\n'
+    xz -dc -- "$archive" > "$tmp/$name"
+    matches "$tmp/$name" "$image_sha" || die 'The extracted image failed verification.'
+    if [[ -e "$personal" || -L "$personal" || -e "$manifest" || -L "$manifest" ]]; then
+        personal="$(mktemp -d "$private/private.XXXXXX")/t95-personal.img"
+        manifest="$personal.t95-provisioned-manifest"
+    fi
+    bash "$tmp/$provision" "$tmp/$name" "$personal" PROVISION-T95-ROOT-PASSWORD
+fi
+printf 'Private copy: %s\n' "$personal"
+printf 'At first login, select your country, time zone and language manually.\n'
 
-choose_removable_sd
+printf 'Writing will erase the entire selected USB drive.\n'
+read -r -p 'Write the microSD now? [y/N] ' answer
+case "${answer,,}" in
+    y|yes) ;;
+    *) printf 'Preparation complete. No card written.\n'; exit 0 ;;
+esac
 
-bash "$REPO/tools/write-t95-provisioned-image-to-sd.sh" \
-  "$target" \
-  "$PERSONAL_IMAGE" \
-  "$PERSONAL_MANIFEST" \
-  WRITE-T95-PROVISIONED-TO-SDX
-
-printf '\nERFOLG: SD-Karte ist vorbereitet. Erst bei ausgeschalteter T95 einsetzen.\n'
+mapfile -t disks < <(lsblk -dnpo PATH,TRAN,RM,TYPE |
+    awk '$1 ~ /^\/dev\/sd[a-z]+$/ && $2 == "usb" && $3 == 1 && $4 == "disk" {print $1}')
+(( ${#disks[@]} )) || die 'No removable USB disk found. Connect a USB card reader and try again.'
+lsblk -dn -o PATH,SIZE,MODEL,SERIAL,TRAN,RM,TYPE "${disks[@]}"
+printf 'Check the size, model and serial number. All data on the selected disk will be lost.\n'
+read -r -p 'Type the exact device path to erase it (Enter cancels): ' target
+for disk in "${disks[@]}"; do
+    if [[ "$target" == "$disk" ]]; then
+        bash "$tmp/$writer" "$target" "$personal" "$manifest" WRITE-T95-PROVISIONED-TO-SDX
+        exit 0
+    fi
+done
+die 'No matching target confirmed. No card written.'

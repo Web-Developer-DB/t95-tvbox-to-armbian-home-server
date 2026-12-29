@@ -115,7 +115,7 @@ zuerst mit `lsblk` prüfen:
 sudo umount "${SD_DEVICE}1"
 ```
 
-Das Release `v1.0.1` hat eine Partition. Eine Meldung wie „nicht eingehängt“
+Das Release `v1.0.2` hat eine Partition. Eine Meldung wie „nicht eingehängt“
 ist unkritisch. Falls deine Karte weitere Partitionen zeigt, diese ebenfalls
 aushängen; das Gerät selbst wird nicht gemountet.
 

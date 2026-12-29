@@ -82,7 +82,7 @@ export SD_DEVICE=/dev/sdX
 
 ## ⏏️ 3. Unmount partitions
 
-Release `v1.0.1` has one ext4 partition. Check your card's layout first.
+Release `v1.0.2` has one ext4 partition. Check your card's layout first.
 
 **On the Linux PC, normal user with `sudo`:**
 

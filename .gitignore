@@ -89,13 +89,16 @@ build/*
 !build/README.md
 !build/prepare-t95-tanix-6.18-source.sh
 !build/create-t95-release-asset.sh
+!build/package-t95-v1.0.2.sh
 !build/harden-t95-release-image.sh
 !build/audit-t95-generic-release-image.sh
 !build/build-t95-ac300-ext4boot.sh
+!build/build-t95-4gib-preview.sh
 !build/build-t95-tanix-6.18-dtb.sh
 !build/assemble-t95-tanix-6.18-ext4-image.sh
 !build/PORTING_SOURCES.md
 !build/README.en.md
+!build/PREVIEW_RELEASE_NOTES.md
 !build/PORTING_SOURCES.en.md
 !build/setup-h616-porting-host.sh
 !build/fetch-h616-porting-sources.sh
@@ -107,8 +110,10 @@ tools/*
 !tools/find-t95.sh
 !tools/write-t95-release-image-to-sd.sh
 !tools/provision-t95-release-image.sh
+!tools/t95-first-login.sh
 !tools/write-t95-provisioned-image-to-sd.sh
 !tools/install-t95-release.sh
+!tools/install-t95-4gib-preview.sh
 !tools/restore-ssh-dashboard.py
 !tools/t95-setup.sh
 !tools/install-t95-dashboard.sh

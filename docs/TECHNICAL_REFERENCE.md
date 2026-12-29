@@ -82,6 +82,11 @@ festgehalten.
 
 ## 🔎 Geprüfte Hardware und Software
 
+Die folgenden Messungen beziehen sich auf die 2-GB-Referenzplatine.
+Release v1.0.2 unterstützt auch die 4-GB-Variante derselben Platine.
+Siehe [RAM-Testergebnisse](VALIDATION.md#ram-v102).
+
+
 | Bereich | Nachgewiesene Konfiguration |
 | --- | --- |
 | Platine | `H616-T95MAX-AXP313A-V3.0` |

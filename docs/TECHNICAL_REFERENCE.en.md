@@ -45,6 +45,10 @@ Early loader/RAM faults cannot be repaired by changing Samba or the rootfs.
 
 ## 🔎 Tested hardware and software
 
+The measurements below describe the 2 GB reference board. Release v1.0.2
+also supports the 4 GB variant of the same PCB. See the [RAM test results](VALIDATION.en.md#ram-v102).
+
+
 | Area | Reference |
 | --- | --- |
 | PCB | `H616-T95MAX-AXP313A-V3.0` |

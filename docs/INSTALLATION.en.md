@@ -114,73 +114,45 @@ SSH client. UART/FEL require their own serial/USB access; see
 > storage where practical. Check size, model, and serial before confirming
 > the exact device path.
 
-Choose one installation path for your board.
-
 <a id="4gb-preview"></a>
 
-### 4 GB RAM · Preview 1
+### v1.0.2 · One installer for 2 GB and 4 GB RAM
 
-Hardware testing on `H616-T95MAX-AXP313A-V3.0` is pending. Keep your
-working card and use a spare microSD. Once `v1.0.2-4gib-preview.1` is
-published, run this command as a regular user on your Linux PC.
+Use the same image for both variants of `H616-T95MAX-AXP313A-V3.0`.
+U-Boot detects the available RAM. Keep your working card as a backup.
+The generic image has a locked root account. Use the installer to create
+a private copy before writing the card.
 
-```bash
-t95_preview=$(curl -fsSL 'https://raw.githubusercontent.com/Web-Developer-DB/t95-tvbox-to-armbian-home-server/v1.0.2-4gib-preview.1/tools/install-t95-4gib-preview.sh') && bash -c "$t95_preview"
-```
-
-The installer checks the download and the extracted image. Enter your root
-password twice at the German password prompts. Answer **Y** to write, then
-confirm the **exact device path** of your spare card. Press Enter without a
-path to cancel. Keep the copy under `~/t95-4gb-preview/` private. You can
-reuse it on the next run.
-
-After successful write verification, go directly to
-[step 3](#3-boot-the-box-and-find-its-network-address). After a cold boot,
-run these commands on the box over SSH and share the output in the issue.
-No administrator privileges are required.
-
-```sh
-grep '^MemTotal:' /proc/meminfo
-for reg in /sys/firmware/devicetree/base/memory*/reg; do
-  [ -r "$reg" ] || continue
-  od -An -v -tx1 "$reg"
-done
-```
-
-If the preview fails to boot, unplug the box and reinsert your working
-card. Please mention whether the box was reachable over Ethernet.
-
-### 2 GB RAM · Stable v1.0.1
-
-**On the Linux PC, normal user; `sudo` where shown:**
+**On the Linux PC, open Bash as a regular user.** This command checks the
+installer's SHA-256 digest before running it.
 
 ```bash
-mkdir -p "$HOME/t95-install"
-cd "$HOME/t95-install"
-export T95_WORKDIR="$PWD"
-bash <(curl -fsSL https://raw.githubusercontent.com/Web-Developer-DB/t95-tvbox-to-armbian-home-server/main/tools/install-t95-release.sh)
+t95=$(curl -fsSL 'https://github.com/Web-Developer-DB/t95-tvbox-to-armbian-home-server/releases/download/v1.0.2/install-t95-v1.0.2.sh') && sha256sum -c <(echo 'f4ca72c4c507045278a1b32a90672f38f1df20c17b2e922413f1a81bc45a8367  -') <<< "$t95" && bash -c "$t95"
 ```
 
-The launcher is downloaded from `main`; it downloads base image **`v1.0.1`**
-and explicitly obtains its image tools from **tag `v1.0.1`**. Optional server
-modules are obtained separately from `main`; see [source versions](../README.en.md#source-versions).
+1. The installer verifies the download and the extracted image. Enter your
+   initial root password twice. The terminal hides your input.
+2. At `Write the microSD now? [y/N]` press **Y** to list removable USB disks.
+   **Enter** prepares the file only. A second run can reuse the verified
+   private copy and its password.
+3. Check size, model and serial number. Type the exact whole-disk path to
+   erase the selected card. Press **Enter** without a path to cancel.
+4. Use your Linux PC password if `sudo` asks. Wait for
+   `SD card written, read back and verified.` before removing the card.
 
-The installer downloads/verifies the image, asks twice for your own **initial
-root password** with hidden input, and creates a personal copy. Answer `Y` to
-the SD-writing question, then enter the exact displayed device path. Without
-confirmation, it only prepares the personal image file.
+Keep `~/t95-install/v1.0.2/t95-private/` private. The installer preserves
+older copies without manual regional setup. Continue with
+[step 3](#3-boot-the-box-and-find-its-network-address).
 
-**Expected:** after writing, `ERFOLG: SD-Karte ist vorbereitet.` confirms that
-the card was read back and checked. Remove it safely only afterward. On
-failure, use [the matching troubleshooting entry](TROUBLESHOOTING.en.md).
+**Offline installation.** Download `install-t95-v1.0.2.sh` and the `.img.xz`
+from [v1.0.2](https://github.com/Web-Developer-DB/t95-tvbox-to-armbian-home-server/releases/tag/v1.0.2) into an empty folder.
+Open Bash there. The installer includes all three helpers and verifies
+the image before use. The PC must already have the tools from step 1.
 
-On another run, reuse a matching personal copy or create a timestamped new
-copy. Reusing a copy preserves its password; a new directory is unnecessary.
-
-> [!IMPORTANT]
-> The public image has **no default password** and password login is disabled
-> before personalization. Do not flash the unchanged `.img.xz` with a generic
-> flashing program. Keep personal `.img` and `.t95-provisioned-manifest` files private.
+```bash
+echo 'f4ca72c4c507045278a1b32a90672f38f1df20c17b2e922413f1a81bc45a8367  install-t95-v1.0.2.sh' | sha256sum -c - &&
+  bash install-t95-v1.0.2.sh --local .
+```
 
 <a id="3-boot-the-box-and-find-its-network-address"></a>
 
@@ -314,6 +286,16 @@ Use the root password chosen during step 2. Password entry shows no
 characters. Finish Armbian's first-run dialog, including password changes
 and creation of a normal user; retain that username privately.
 
+After account creation, choose your **time zone manually**. Enter the numbers
+for your continent, country and region as prompted. Confirm the displayed
+time zone, then choose your **language and region** (for example `en_GB.UTF-8`).
+Select `Other languages and regions` for the full list. Setup uses Ethernet
+and skips both the location lookup and the old optional Wi-Fi prompt.
+
+Leave the box powered on while it generates the language files. If a
+setting fails, finish signing in and run `sudo dpkg-reconfigure tzdata`
+for the time zone or `sudo dpkg-reconfigure locales` for the language.
+
 **Expected:** a normal user with `sudo` exists. Exit the root session with
 `exit` if necessary. If the dialog already ended the session, reconnect
 directly. Run the next block on the PC:
@@ -350,6 +332,10 @@ user's Linux password. For problems, [check access](TROUBLESHOOTING.en.md#ssh-lo
 | SSH as normal user | That user's Linux password |
 | `sudo` as normal user | The same Linux password |
 | Samba file shares | Separate Samba password, set during Samba setup |
+
+**Check the RAM after login** with `free -h` and `grep '^MemTotal:' /proc/meminfo`.
+The tested boxes reported about 1.9 GiB and 3.8 GiB respectively.
+[Hardware test results](VALIDATION.en.md#ram-v102).
 
 <a id="5-protect-the-kernel-and-dtb-before-updates"></a>
 
@@ -462,11 +448,11 @@ run. Step 1 hardware and PC requirements still apply.
 ```bash
 mkdir -p "$HOME/t95-install"
 cd "$HOME/t95-install"
-git clone --branch v1.0.1 --depth 1 \
+git clone --branch v1.0.2 --depth 1 \
   https://github.com/Web-Developer-DB/t95-tvbox-to-armbian-home-server.git t95-release-tools
-curl -fL --retry 3 -O https://github.com/Web-Developer-DB/t95-tvbox-to-armbian-home-server/releases/download/v1.0.1/T95-H616-AXP313A-Armbian-26.8.4-6.18.48-v1.0.1.img.xz
-curl -fL --retry 3 -O https://github.com/Web-Developer-DB/t95-tvbox-to-armbian-home-server/releases/download/v1.0.1/SHA256SUMS
-grep -F '  T95-H616-AXP313A-Armbian-26.8.4-6.18.48-v1.0.1.img.xz' SHA256SUMS | sha256sum -c -
+curl -fL --retry 3 -O https://github.com/Web-Developer-DB/t95-tvbox-to-armbian-home-server/releases/download/v1.0.2/T95-H616-AXP313A-Armbian-26.8.4-6.18.48-v1.0.2.img.xz
+curl -fL --retry 3 -O https://github.com/Web-Developer-DB/t95-tvbox-to-armbian-home-server/releases/download/v1.0.2/SHA256SUMS
+grep -F '  T95-H616-AXP313A-Armbian-26.8.4-6.18.48-v1.0.2.img.xz' SHA256SUMS | sha256sum -c -
 ```
 
 **Expected:** image verification prints `OK`. The checksum list also contains
@@ -482,15 +468,15 @@ In the same PC terminal:
 
 ```bash
 cd "$HOME/t95-install"
-xz -dk --keep T95-H616-AXP313A-Armbian-26.8.4-6.18.48-v1.0.1.img.xz
+xz -dk --keep T95-H616-AXP313A-Armbian-26.8.4-6.18.48-v1.0.2.img.xz
 mkdir -p t95-private
 bash t95-release-tools/tools/provision-t95-release-image.sh \
-  T95-H616-AXP313A-Armbian-26.8.4-6.18.48-v1.0.1.img \
+  T95-H616-AXP313A-Armbian-26.8.4-6.18.48-v1.0.2.img \
   t95-private/t95-personal.img PROVISION-T95-ROOT-PASSWORD
 ```
 
-**Expected:** after entering your password twice,
-`ERFOLG: persönliche lokale Image-Kopie erzeugt.`. The fixed confirmation
+After you enter your password twice, the installer displays
+`Private image created and verified.` The fixed confirmation
 token `PROVISION-T95-ROOT-PASSWORD` stays unchanged. For existing files, choose
 new names or reuse them through the recommended installer; this manual path
 does not overwrite a personal image.
@@ -523,7 +509,7 @@ bash "$HOME/t95-install/t95-release-tools/tools/write-t95-provisioned-image-to-s
   WRITE-T95-PROVISIONED-TO-SDX
 ```
 
-**Expected:** `ERFOLG: Personalisierte SD wurde vollständig zurückgelesen und geprüft.`
+**Expected:** `SD card written, read back and verified.`
 Keep `WRITE-T95-PROVISIONED-TO-SDX` unchanged; the prompted device path
 identifies your card. Continue with [step 3](#3-boot-the-box-and-find-its-network-address).
 This PC writing path does not access eMMC.

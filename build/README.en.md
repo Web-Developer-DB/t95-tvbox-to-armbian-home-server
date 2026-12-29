@@ -54,6 +54,26 @@ Source commits and security boundaries are documented in
 
 ## 🛠️ Relevant build sequence
 
+### Package v1.0.2 for 2 GB and 4 GB boards
+
+Run from the repository root on Linux with Bash, GNU coreutils, xz, curl,
+awk and e2fsprogs. Leave room for the raw image and its ext4 partition.
+
+```bash
+bash build/create-t95-release-asset.sh v1.0.2
+(cd release-assets/v1.0.2 && sha256sum -c SHA256SUMS)
+```
+
+[The packager](package-t95-v1.0.2.sh) checks the exact public preview
+archive and hardening metadata in `release-assets/v1.0.2-4gib-preview.1/`.
+It downloads missing inputs, extracts the actual U-Boot and DTB from
+the verified image, and embeds the three pinned helpers into the English
+installer. Set `T95_ASSETS_DIR` to another empty directory to repeat the
+build. Compare all seven outputs before publishing.
+
+### Original v1.0.1 base build
+
+
 ```bash
 export REPO=/path/to/t95-h616-axp313a-project
 cd "$REPO"
@@ -112,22 +132,19 @@ build uses Ubuntu 26.04, AArch64 GCC 15.2.0 and Binutils 2.46. It then
 checks the preview loader and filesystem and compares the decompressed
 image with the raw image. Outputs go to `release-assets/v1.0.2-4gib-preview.1/`.
 
-Before publication, run the preview installer from the repository root
-with local files. It asks for confirmation before writing.
+The preview command remains available to reproduce older tests. See
+[the current instructions](../docs/INSTALLATION.en.md) for v1.0.2.
 
 ```bash
 bash tools/install-t95-4gib-preview.sh --local release-assets/v1.0.2-4gib-preview.1
 ```
 
-For the GitHub pre-release, tag the preview branch as `v1.0.2-4gib-preview.1`,
-attach all four files from the output directory and use the
-[release notes](PREVIEW_RELEASE_NOTES.md). The [preview installer](../docs/INSTALLATION.en.md#4gb-preview)
-pins SHA-256 digests for the archive, raw image and both helper scripts.
-Check all four digests before tagging a rebuild.
-The stable installer still downloads v1.0.1. Use a spare microSD for the
-hardware test and check `MemTotal` and the device tree memory ranges after a
-cold boot. If the SPL itself initializes only 2 GiB, this change alone cannot
-reliably make the remaining memory available.
+After changing a helper, update its SHA-256 in `tools/install-t95-release.sh`
+and the launcher's digest in `tools/install-t95-4gib-preview.sh`. Rebuild the
+bundle and update its checksum in both languages of the installation guide,
+release notes and validation matrix. Run `python3 -m unittest discover -s tests -v`.
+For a new base, review how Armbian sources `/root/.not_logged_in_yet` before
+updating the expected first-login script digest in the provisioning tool.
 
 <a id="private-signing-key"></a>
 

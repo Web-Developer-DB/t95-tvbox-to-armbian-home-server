@@ -53,6 +53,26 @@ Details, Quell-Commit-Hashes und Sicherheitsgrenzen stehen in
 
 ## 🛠️ Relevante Buildreihenfolge
 
+### v1.0.2 für Boxen mit 2 und 4 GB paketieren
+
+Im Projektordner unter Linux mit Bash, GNU coreutils, xz, curl, awk und
+e2fsprogs ausführen. Platz für Rohimage und ext4-Partition einplanen.
+
+```bash
+bash build/create-t95-release-asset.sh v1.0.2
+(cd release-assets/v1.0.2 && sha256sum -c SHA256SUMS)
+```
+
+[Das Skript](package-t95-v1.0.2.sh) prüft das öffentliche Preview-Archiv und
+die Härtungsmetadaten in `release-assets/v1.0.2-4gib-preview.1/`. Fehlende
+Eingaben lädt es nach. U-Boot und DTB stammen direkt aus dem geprüften Image.
+Der englische Installer enthält alle drei geprüften Hilfsskripte. Für eine
+Wiederholung `T95_ASSETS_DIR` auf einen anderen leeren Ordner setzen und
+alle sieben Ausgaben vor Veröffentlichung vergleichen.
+
+### Ursprünglicher Build des Basisimages v1.0.1
+
+
 ```bash
 export REPO=/pfad/zum/t95-h616-axp313a-projekt
 cd "$REPO"
@@ -114,24 +134,20 @@ Abbruch führen. Der Referenzbuild verwendet Ubuntu 26.04, AArch64 GCC
 das Dateisystem und vergleicht das wieder entpackte Image mit dem Rohimage.
 Die Ausgaben liegen unter `release-assets/v1.0.2-4gib-preview.1/`.
 
-Vor der Veröffentlichung kannst du den Preview-Installer im Projektordner
-mit den lokalen Dateien starten. Er fragt vor dem Schreiben nach dem Ziel.
+Das Preview-Skript bleibt zur Wiederholung älterer Tests erhalten.
+Für v1.0.2 gilt die [aktuelle Anleitung](../docs/INSTALLATION.md).
 
 ```bash
 bash tools/install-t95-4gib-preview.sh --local release-assets/v1.0.2-4gib-preview.1
 ```
 
-Für das GitHub-Pre-Release den Tag `v1.0.2-4gib-preview.1` auf dem
-Preview-Branch anlegen, die vier Dateien aus diesem Ausgabeordner anhängen
-und die [Release-Beschreibung](PREVIEW_RELEASE_NOTES.md) übernehmen.
-Der [Preview-Installer](../docs/INSTALLATION.md#4gb-preview) prüft die
-eingebauten SHA-256-Werte für Archiv, Image und beide Hilfsskripte.
-Bei einem Neubau alle vier Werte vor dem Taggen vergleichen.
-Der stabile Installer bleibt auf v1.0.1. Für den Hardwaretest eine
-separate microSD verwenden und nach einem Kaltstart
-`MemTotal` und die Speicherbereiche im Device Tree prüfen. Falls schon
-der SPL nur 2 GiB initialisiert, kann diese Änderung die fehlenden 2 GiB
-nicht zuverlässig erschließen.
+Nach Änderungen die SHA-256 des Hilfsskripts in `tools/install-t95-release.sh`
+und anschließend dessen SHA-256 in `tools/install-t95-4gib-preview.sh` aktualisieren.
+Den Installer erneut paketieren und seinen Prüfwert in beiden Sprachfassungen
+der Installation, Release-Beschreibung und Testmatrix aktualisieren.
+Mit `python3 -m unittest discover -s tests -v` prüfen. Bei einer neuen Basis
+zuerst prüfen, wie Armbian `/root/.not_logged_in_yet` einliest, dann den
+Prüfwert des Erststartskripts im Personalisierungsskript anpassen.
 
 <a id="privater-signaturschlüssel"></a>
 

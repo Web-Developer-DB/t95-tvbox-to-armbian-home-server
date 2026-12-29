@@ -4,8 +4,9 @@
 
 [Deutsch](VALIDATION.md) | **English**
 
-The final asset channel is `v1.0.1`. Historical experimental assets are kept
-in the private laboratory collection and are not promoted as final downloads.
+The `v1.0.2` release uses the tested preview image for both RAM variants.
+See [RAM and first-login results](#ram-v102) for the scope of each test.
+The hardware and module checks below include earlier baseline tests.
 
 This summary contains generic results only. Raw UART logs, local IP and MAC
 addresses, router data, SD backups, and Android forensics stay outside the
@@ -48,6 +49,10 @@ at 3.3 V TTL and 115200 baud/8N1.
 
 ## 🔒 Hardening the public image
 
+The comparison with private source credentials below was part of the original
+v1.0.1 audit. For v1.0.2, the entire ext4 partition matched v1.0.1 byte for
+byte. The generic-image checks were repeated without the private source.
+
 | Offline check | Result |
 |---|---|
 | Root account | locked; no published initial hash |
@@ -69,14 +74,15 @@ asset.
 
 | File | SHA-256 |
 |---|---|
-| hardened raw image, extracted | `849ec697bca90c07537b4b71bad350c9a05854ac8287fc960483d3bf0d0b7cf4` |
-| T95 TOC0 loader | `6c408cc237f7e7514ed4307f087f9305f3447f70f9893ae52e1f290f6613ed6a` |
+| hardened raw image, extracted | `d755d622c180c05e9cedbe6f98d16e47f6787bbb9eab8f69d46be80255545570` |
+| v1.0.2 (`.img.xz`) | `f46e0913f95f0c177a4a6f4f6009dd1cf78a5857dd45f53b57cb2baafcac2914` |
+| `install-t95-v1.0.2.sh` | `f4ca72c4c507045278a1b32a90672f38f1df20c17b2e922413f1a81bc45a8367` |
+| T95 TOC0 / U-Boot | `07e6b02e0ec82fb4bd13a279476f41dd9fa2c1418e032804f12ca3cba40c6ec8` |
 | T95/Tanix 6.18 DTB | `b4b0b19d8287663f79efc59e50fc0a7408f7a5a0900d2cc162bfb8a72834857e` |
 | Armbian source image, XZ | `f08a37afef45bca2b2a727b2d5e48d1d7521ff533f7ebc0ec03f52ada677870c` |
 
-The loader was compared at byte 8192 with the separate loader file. The
-release asset was compressed with `xz --check=sha256`; its six files are
-verified through `SHA256SUMS`.
+The loader starts at byte 8192. The signed first 40 KiB are unchanged.
+`SHA256SUMS` covers the other six files in the seven-file upload set.
 
 <a id="dashboard-and-bluetooth"></a>
 
@@ -221,6 +227,40 @@ confirm the new implementation. [Audit and limits](SAMBA_USB_AUDIT.en.md) ·
 The documented baseline may be described as a **stable tested home-server
 release** for the verified board. The open items are extensions, not known bugs
 in the accepted functional scope.
+
+<a id="ram-v102"></a>
+
+## v1.0.2 hardware results
+
+Both tests used the same image as the release. U-Boot probes up to 4 GiB.
+
+| Board | Linux `MemTotal` | Device tree RAM | `memtester` |
+| --- | --- | --- | --- |
+| 2 GB | 2,020,604 kB | 2 GiB | `1400M 3` passed |
+| 4 GB | 4,013,584 kB | 4 GiB | `3700M 3` passed |
+
+The [4 GB community report](https://github.com/Web-Developer-DB/t95-tvbox-to-armbian-home-server/issues/1#issuecomment-8164589784)
+also confirms cold boot, Ethernet and SSH using the original preview installer.
+The revised regional setup was tested separately on the 2 GB box.
+
+## Manual first login with the 4 GB preview on a 2 GB box
+
+**2026-12-29 · Passed on a T95 with 2 GB of RAM.** The test used the revised
+[preview installer](../tools/install-t95-4gib-preview.sh) from the local
+checkout with `--local` and the unchanged `v1.0.2-4gib-preview.1` archive.
+The 4 GB memory results above come from a separate community test.
+
+| Check | Observation |
+| --- | --- |
+| Prepare the microSD | English prompts guided password entry and card selection. Writing and full read-back verification succeeded. |
+| First SSH login | Manual selection started without a prompt for automatic location detection. The tester chose Germany, `Europe/Berlin` and `de_DE.UTF-8`. Setup completed without hanging. |
+| Log in again after reboot | SSH login as a regular user succeeded. `locale` showed `de_DE.UTF-8`, the time zone remained `Europe/Berlin` and `free -h` reported 1.9 GiB of RAM. |
+| Package status | The manual holds on `linux-image-current-sunxi64` and `linux-dtb-current-sunxi64` persisted across the reboot. |
+
+**Clock synchronization after reboot passed.** NTP was active in the first
+minute. At the follow-up check about three minutes later, `timedatectl`
+reported both `System clock synchronized: yes` and `NTP service: active`.
+The time zone remained `Europe/Berlin`.
 
 <a id="installation-guide-acceptance"></a>
 

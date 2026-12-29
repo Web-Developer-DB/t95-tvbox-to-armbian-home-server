@@ -11,7 +11,7 @@ private artifacts, and personalized system states.
 | --- | --- |
 | 🔎 [Review sources](#public-source-set) | Approved files only; private images and keys remain local |
 | 📦 [Check release assets](#approve-a-release-asset) | Hardening, hashes, and documented hardware acceptance |
-| 🌐 [Publish](#publish-documentation-and-release-description-together) | Merge → check public links → apply release text |
+| 🌐 [Publish](#publish-documentation-and-release-description-together) | Merge → tag → draft → publish → check downloads |
 
 **Run on:** the Linux PC, in the local repository copy; for maintainers. Adapt paths and private inputs before running examples.
 
@@ -26,7 +26,7 @@ A new, clean repository should contain:
 - `docs/BACKUP.en.md` without a personal backup image;
 - four sanitized photos under `docs/images/`;
 - a license selected by the maintainer;
-- the six files in a freshly generated `release-assets/v1.0.1/` directory as
+- the seven files in a freshly generated `release-assets/v1.0.2/` directory as
   GitHub **release assets**, not Git commits.
 
 Before the first push, check a fresh copy:
@@ -61,63 +61,43 @@ files.
 
 ## ✅ Approve a release asset
 
-1. Audit the hardened artifact against the private source artifact:
+Use the [v1.0.2 packaging procedure](RELEASE.en.md#create-public-release-assets)
+to reproduce the seven files. A clean checkout needs the pinned Preview 1
+archive and metadata, locally or through GitHub. The package builder preserves
+the XZ stream and checks the loader, DTB, raw image and generic filesystem.
+For a new base filesystem, repeat the full hardening audit against the
+private source as described in the [build guide](../build/README.en.md).
 
-   ```bash
-   export REPO=/path/to/t95-h616-axp313a-project
-   export SOURCE_ARTIFACT="$REPO/build/artifacts/t95-tanix-6.18-ext4-image-20260914-101300"
-   export HARDENED_ARTIFACT="$REPO/build/artifacts/t95-tanix-6.18-hardened-20260915-120000"
-   bash "$REPO/build/audit-t95-generic-release-image.sh" \
-     "$HARDENED_ARTIFACT" "$SOURCE_ARTIFACT"
-   ```
+Run these checks from the repository root before uploading.
 
-2. Create the package and verify the six files:
+```bash
+python3 -m unittest discover -s tests -v
+cd release-assets/v1.0.2
+sha256sum -c SHA256SUMS
+xz -t *.img.xz
+bash install-t95-v1.0.2.sh --version
+```
 
-   ```bash
-   T95_RELEASE_ARTIFACT="$HARDENED_ARTIFACT" \
-     bash "$REPO/build/create-t95-release-asset.sh" v1.0.1
-   cd "$REPO/release-assets/v1.0.1"
-   sha256sum -c SHA256SUMS
-   xz -t *.img.xz
-   ```
-
-3. State the exact board revision, SD-only operation, stable hardware-specific
-   status, untouched eMMC, required local password personalization, new SSH
-   fingerprint verification, and open tests in the release description.
-   [GITHUB_RELEASE_NOTES.en.md](GITHUB_RELEASE_NOTES.en.md) is the text draft.
-
-4. Record end-user acceptance—boot, clean shutdown, SSH, and file access—with
-   a locally personalized SD in a private journal. Further long-term and
-   peripheral tests are optional follow-up work, not requirements for the
-   stable tested baseline.
+For an offline test, run `bash install-t95-v1.0.2.sh --local .` and press
+Enter at the write prompt. Keep all personal copies outside the upload folder.
 
 <a id="publish-documentation-and-release-description-together"></a>
 
 ## 🌐 Publish documentation and release description together
 
-The documentation update is delivered on its existing working branch.
-Merging and editing the public release description are separate publication steps.
-Use this order:
-
-1. **Before merge:** check both languages, previous section anchors, images,
-   executable examples, and module manifests. Keep the mandatory personalization,
-   exact PCB, kernel holds, and SD-erasure notices in
-   [the release text](GITHUB_RELEASE_NOTES.en.md) and its [German counterpart](GITHUB_RELEASE_NOTES.md).
-2. **Merge to `main`.** Until then, new absolute `main` links can return 404;
-   checking their repository-relative source targets is the pre-merge check.
-3. **After merge, open the public targets:** both installation guides, everyday
-   use, troubleshooting, validation, and all five shared/module launchers.
-   Confirm successful responses and a consistent `main` source ref; do not run
-   installation commands on the development PC for this check.
-4. **Then update the public release description** using the prepared text.
-   Keep the password-personalization warning, installation link, and kernel
-   protection before download assets. Include both language-guide links.
-5. Open the release page as a reader and follow its installation/help links.
-   Do not mark publication complete until the actual page is updated.
-
-Image assets, release versions, and image hashes are unchanged by this
-documentation update. Keep the maintainer's confirmed module results and
-separately tracked hardware checks distinct in the validation matrix.
+1. Review the [test scope](VALIDATION.en.md#ram-v102), licenses and
+   [English](GITHUB_RELEASE_NOTES.en.md) and [German](GITHUB_RELEASE_NOTES.md)
+   release text. Check that the installer SHA-256 matches each command.
+2. Merge the reviewed release branch into `main`. Use the reviewed commit
+   for the new tag `v1.0.2`. Keep the existing preview tag and release intact.
+3. Create a GitHub release draft for `v1.0.2`. Use the English heading as the
+   title and the following text as the description. Attach **all seven files**
+   listed in the [release guide](RELEASE.en.md#create-public-release-assets)
+   directly from `release-assets/v1.0.2/`. This is a regular release.
+4. After publication, download the assets into an empty folder and verify
+   `SHA256SUMS`. Test the public command as a regular user and stop before
+   writing a card. Check both guide links, the board photos and the test report.
+   The public download links only work after the release goes live.
 
 <a id="license-and-upstream-review"></a>
 

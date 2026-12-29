@@ -89,6 +89,7 @@ build/*
 !build/README.md
 !build/prepare-t95-tanix-6.18-source.sh
 !build/create-t95-release-asset.sh
+!build/package-t95-v1.0.2.sh
 !build/harden-t95-release-image.sh
 !build/audit-t95-generic-release-image.sh
 !build/build-t95-ac300-ext4boot.sh
@@ -109,6 +110,7 @@ tools/*
 !tools/find-t95.sh
 !tools/write-t95-release-image-to-sd.sh
 !tools/provision-t95-release-image.sh
+!tools/t95-first-login.sh
 !tools/write-t95-provisioned-image-to-sd.sh
 !tools/install-t95-release.sh
 !tools/install-t95-4gib-preview.sh

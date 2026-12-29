@@ -1,13 +1,16 @@
 # T95 Max · 4 GB RAM · Preview 1
 
+> **Archived preview.** For new installations on either RAM variant, use the
+> [v1.0.2 installer](../docs/INSTALLATION.en.md#2-create-your-personal-sd-card).
+> The steps below use the updated tools to reproduce the preview test.
+
 This is a full microSD image for a fresh installation on the **4 GB RAM**
 variant of the T95 Max (`H616-T95MAX-AXP313A-V3.0`). U-Boot now checks for
 up to 4 GiB of RAM. The signed first-stage loader, Armbian 26.8.4 and Linux
 6.18.48 are unchanged from v1.0.1.
 
-**Experimental.** A cold boot on the 4 GB board is still pending. Use a
-spare microSD and keep your working card. For **2 GB RAM** boxes, use
-[stable v1.0.1](https://github.com/Web-Developer-DB/t95-tvbox-to-armbian-home-server/releases/tag/v1.0.1).
+**Experimental.** Use a spare microSD and keep your working card. For **2 GB RAM** boxes, use
+[stable v1.0.2](https://github.com/Web-Developer-DB/t95-tvbox-to-armbian-home-server/releases/tag/v1.0.2).
 
 ## One-command installation
 
@@ -15,17 +18,22 @@ Check the [PC and card reader requirements](https://github.com/Web-Developer-DB/
 Run the following command as a regular user on your Linux PC.
 
 ```bash
-t95_preview=$(curl -fsSL 'https://raw.githubusercontent.com/Web-Developer-DB/t95-tvbox-to-armbian-home-server/v1.0.2-4gib-preview.1/tools/install-t95-4gib-preview.sh') && bash -c "$t95_preview"
+t95_preview=$(curl -fsSL 'https://raw.githubusercontent.com/Web-Developer-DB/t95-tvbox-to-armbian-home-server/v1.0.2/tools/install-t95-4gib-preview.sh') && bash -c "$t95_preview"
 ```
 
 The installer downloads and verifies the 4 GB preview. Enter your new root
-password twice at the German prompts. The copy under `~/t95-4gb-preview/`
+password twice. Input is hidden. The copy under `~/t95-4gb-preview/`
 is private. **The selected USB drive will be erased.** Answer **Y** to
 write, check the size, model and serial number, then type the exact device
 path of your spare card. Press Enter without a path to cancel.
 
 After verification, insert the card while the box is powered off and
 follow the [boot and SSH instructions](https://github.com/Web-Developer-DB/t95-tvbox-to-armbian-home-server/blob/main/docs/INSTALLATION.en.md#3-boot-the-box-and-find-its-network-address).
+
+The installer uses English throughout. After creating your account on the
+box, select the country and time zone manually, then choose the language
+and region. No IP location lookup is needed. Leave the box powered on
+while it generates the language files.
 
 <details>
 <summary>Alternative manual installation</summary>
@@ -39,11 +47,11 @@ grep -F "  $image.xz" SHA256SUMS | sha256sum -c -
 ```
 
 Continue only if the preview image reports `OK`. The generic image has a
-locked root account. Use the v1.0.1 tools to set your password locally in
+locked root account. Use the v1.0.2 tools to set your password locally in
 a private copy. Keep the copy and its manifest private.
 
 ```bash
-git clone --branch v1.0.1 --depth 1 \
+git clone --branch v1.0.2 --depth 1 \
   https://github.com/Web-Developer-DB/t95-tvbox-to-armbian-home-server.git t95-release-tools
 xz -dk "$image.xz"
 mkdir -m 700 t95-private

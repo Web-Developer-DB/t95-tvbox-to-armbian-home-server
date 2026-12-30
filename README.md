@@ -2,25 +2,61 @@
 
 **Deutsch** · [English](README.en.md) · [v1.0.2](https://github.com/Web-Developer-DB/t95-tvbox-to-armbian-home-server/releases/tag/v1.0.2)
 
-Armbian startet von microSD. Verbinde die T95 per LAN-Kabel mit dem Router. Über SSH steuerst du sie vom PC aus.
+Armbian startet von microSD. Vom PC aus verwaltest du die T95 per SSH im Heimnetz. Optional teilst du Dateien über Samba und spielst Musik über Bluetooth ab.
 
 > [!IMPORTANT]
 > **Passt deine Box?** Vor dem Öffnen den Strom trennen. Vergleiche den Aufdruck mit dem [Platinenfoto](#hardware-fotos).
 > Geprüft ist nur `H616-T95MAX-AXP313A-V3.0` mit 2 oder 4 GB RAM.
-> Bei anderem oder unklarem Aufdruck anhalten und die [Hardware bestimmen](docs/HARDWARE_IDENTIFICATION.md).
+> Bei abweichendem oder unklarem Aufdruck [hier anhalten](docs/HARDWARE_IDENTIFICATION.md).
+> **Beim Schreiben wird das gewählte USB-Medium gelöscht.**
 
 **[🚀 Grundsystem in 5 Schritten einrichten](docs/INSTALLATION.md)**
 
-Du brauchst einen Linux-PC mit Internet und mindestens 6 GB freiem Speicher, einen USB-Kartenleser und eine microSD.
-**Das gewählte USB-Medium wird gelöscht.** Die interne eMMC bleibt unverändert.
+[Voraussetzungen und Ablauf](#home-server-installieren) · [Erweiterungen](#optionale-erweiterungen) · [Alltag](docs/DAILY_USE.md) · [Hilfe](docs/TROUBLESHOOTING.md) · [Technik](docs/TECHNICAL_REFERENCE.md) · [Testergebnisse](docs/VALIDATION.md#ram-v102)
 
-[Alltag](docs/DAILY_USE.md) · [Hilfe](docs/TROUBLESHOOTING.md) · [Technik](docs/TECHNICAL_REFERENCE.md) · [Testergebnisse](docs/VALIDATION.md#ram-v102)
+<a id="-einblick-in-das-ssh-dashboard"></a>
+
+## 🖥️ Die T95 im Betrieb
+
+<p align="center">
+  <a href="docs/images/t95-sd-dashboard-example.png"><img src="docs/images/t95-sd-dashboard-example.png" alt="SSH-Dashboard beim Neustarttest mit SD-Schreibmenge, Fehlerzählern, Laufwerken und USB-Hilfe" width="720"></a>
+</p>
+
+Das optionale [SSH-Dashboard](docs/SSH_DASHBOARD.md) zeigt beim Anmelden die CPU-Temperatur, den freien Platz und die Schreibmenge der microSD. Das Beispiel stammt aus dem Neustarttest mit USB-Kurzhilfe. **Zum Vergrößern auf ein Bild klicken.**
+
+<details>
+<summary>Was bedeuten die SD-Werte und die USB-Hinweise?</summary>
+
+Bei jeder SSH-Anmeldung zeigt `SD-Writes` die Schreibmenge der System-microSD
+seit dem Start. `SD-Total` zeigt die erfasste Schreibmenge der ext4-Systempartition
+über Neustarts hinweg. Beide Werte erscheinen automatisch in MB, GB oder TB.
+Das Dashboard zeigt auch protokollierte SD-Fehler und freien Laufwerksplatz.
+Mit der Samba-/USB-Erweiterung stehen unter **Tips** die Befehle
+`sudo usb-eject --status` für die Freigaben und `sudo usb-eject "NAME"` zum Auswerfen.
+
+[Dashboard einrichten](docs/SSH_DASHBOARD.md)
+
+</details>
+
+### Dateien teilen und Musik hören
+
+Über [Samba](server/samba-usb/README.md) greifst du vom PC oder Handy auf USB-Laufwerke zu. Die T95 zeigt dir, wann du sie sicher abziehen kannst. Der [Bluetooth-Player](server/bluetooth/README.md) spielt deine Musik über Kopfhörer oder Lautsprecher ab.
+
+<p align="center">
+  <a href="docs/images/t95-samba-usb-demo.png"><img src="docs/images/t95-samba-usb-demo.png" alt="Testausgabe von usb-eject mit der exFAT-Freigabe MEDIA und der Bestätigung zum sicheren Abziehen" width="398"></a>
+  <a href="docs/images/t95-bluetooth-demo.png"><img src="docs/images/t95-bluetooth-demo.png" alt="Testausgabe des Bluetooth-Players mit aktivem Musikdienst und Kopfhörern als MPD-Ausgang" width="398"></a>
+</p>
+
+*Die beiden Demos zeigen gekürzte Terminalausgaben aus Tests mit simulierten Geräten. Freigabename und Bluetooth-Adresse sind Beispiele.*
 
 <a id="home-server-installieren"></a>
 
 <a id="-so-richtest-du-den-server-ein"></a>
 
 ## 🚀 Server einrichten
+
+Du brauchst einen Linux-PC mit Internet und mindestens 6 GB freiem Speicher, einen USB-Kartenleser, eine microSD und ein LAN-Kabel zum Router.
+**Das gewählte USB-Medium wird gelöscht.** Die interne eMMC bleibt unverändert.
 
 1. [Platine, Kartenleser und PC prüfen](docs/INSTALLATION.md#1-hardware-und-pc-vorbereiten)
 2. [Persönliche microSD erstellen](docs/INSTALLATION.md#2-persönliche-sd-karte-erstellen)
@@ -48,12 +84,14 @@ Unter Windows muss der Leser in WSL2 so erscheinen. Der Installer erstellt eine 
 
 </details>
 
-<details>
-<summary>Wie hängen Box, Router und PC zusammen?</summary>
+### Die T95 im Heimnetz
 
-![Die T95 startet von microSD und hängt per Ethernet am Router. SSH dient zur Verwaltung. USB-Speicher und Samba sind optional.](docs/images/t95-network-overview-de.svg)
+Verbinde die Box per LAN-Kabel mit dem Router. Für die [Anmeldung per SSH](docs/INSTALLATION.md#4-erstes-ssh-login-und-normalen-benutzer-einrichten) brauchst du die IP-Adresse der T95. Die [Aufnahme einer SSH-Sitzung](docs/TECHNICAL_REFERENCE.md#beispiel-einer-erfolgreichen-ssh-sitzung) zeigt Armbian mit anonymisierten Netzwerkdaten.
 
-</details>
+<p align="center">
+  <a href="docs/images/t95-network-overview-de.svg"><img src="docs/images/t95-network-overview-de.svg" alt="Die T95 bootet von microSD und ist per Ethernet mit dem Router verbunden. PC und Mobilgerät nutzen SSH und Samba. USB-Speicher ist optional." width="380"></a>
+  <a href="docs/images/t95-ssh-status-redacted.png"><img src="docs/images/t95-ssh-status-redacted.png" alt="Anonymisierte Armbian-Anmeldung mit Kernelversion, Netzwerk, Temperatur und Speicherauslastung" width="415"></a>
+</p>
 
 <a id="hardware-fotos"></a>
 
@@ -112,25 +150,6 @@ Nach Schritt 5 kannst du frei wählen.
 <a id="weitere-anwendungen-installieren"></a>
 
 Zusätzliche ARM64-Anwendungen findest du im [Armbian-Software-Katalog](https://docs.armbian.com/software/). Über [`armbian-config`](https://docs.armbian.com/config/) wählst du weitere Software aus. Die Kernel- und DTB-Sperren bleiben aktiv.
-
-<details>
-<summary>Beispiel ansehen – SSH-Dashboard mit SD-Werten und USB-Hilfe</summary>
-
-## 📊 Einblick in das SSH-Dashboard
-
-Bei jeder SSH-Anmeldung zeigt `SD-Writes` die Schreibmenge der System-microSD
-seit dem Start. `SD-Total` zeigt die erfasste Schreibmenge der ext4-Systempartition
-über Neustarts hinweg. Beide Werte erscheinen automatisch in MB, GB oder TB.
-Das Dashboard zeigt auch protokollierte SD-Fehler und freien Laufwerksplatz.
-Mit der Samba-/USB-Erweiterung stehen unter **Tips** die Befehle
-`sudo usb-eject --status` für die Freigaben und `sudo usb-eject "NAME"` zum Auswerfen.
-
-[![SSH-Dashboard mit USB-Kurzhilfe, 2,22 MB seit dem Start und 255,93 GB insgesamt](docs/images/t95-sd-dashboard-example.png)](docs/images/t95-sd-dashboard-example.png)
-
-*SD-Werte aus dem Neustarttest mit eingeblendeter USB-Kurzhilfe. Zum Vergrößern anklicken.*
-[Dashboard einrichten](docs/SSH_DASHBOARD.md)
-
-</details>
 
 <a id="was-funktioniert"></a>
 ## ✅ Was funktioniert?

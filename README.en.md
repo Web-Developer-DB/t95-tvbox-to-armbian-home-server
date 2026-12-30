@@ -2,25 +2,60 @@
 
 [Deutsch](README.md) · **English** · [v1.0.2](https://github.com/Web-Developer-DB/t95-tvbox-to-armbian-home-server/releases/tag/v1.0.2)
 
-Armbian boots from microSD. Connect the T95 to your router with an Ethernet
-cable and manage it over SSH from your PC.
+Armbian boots from microSD. Manage the T95 over SSH from your PC, share files on your home network with Samba or play music over Bluetooth.
 
 > [!IMPORTANT]
 > **Is your board supported?** Disconnect power before opening the box.
 > Compare the marking with the [board photos](#hardware-photos).
 > Only `H616-T95MAX-AXP313A-V3.0` with 2 or 4 GB of RAM has been tested.
 > If the marking differs or is unclear, [stop here](docs/HARDWARE_IDENTIFICATION.en.md).
+> **Writing the image erases the selected USB drive.**
 
 **[🚀 Set up the base system in 5 steps](docs/INSTALLATION.en.md)**
 
-You need a Linux PC with internet access and at least 6 GB free, a USB card reader and a microSD card.
-**The selected USB drive will be erased.** The internal eMMC stays unchanged.
+[Requirements and steps](#install-the-home-server) · [Add-ons](#optional-extensions) · [Daily use](docs/DAILY_USE.en.md) · [Help](docs/TROUBLESHOOTING.en.md) · [Technical reference](docs/TECHNICAL_REFERENCE.en.md) · [Test results](docs/VALIDATION.en.md#ram-v102)
 
-[Daily use](docs/DAILY_USE.en.md) · [Help](docs/TROUBLESHOOTING.en.md) · [Technical reference](docs/TECHNICAL_REFERENCE.en.md) · [Test results](docs/VALIDATION.en.md#ram-v102)
+<a id="-the-ssh-dashboard"></a>
+
+## 🖥️ The T95 in action
+
+<p align="center">
+  <a href="docs/images/t95-sd-dashboard-example.png"><img src="docs/images/t95-sd-dashboard-example.png" alt="SSH dashboard from the reboot test showing SD writes, error counts, drives and USB tips" width="720"></a>
+</p>
+
+The optional [SSH dashboard](docs/SSH_DASHBOARD.en.md) shows CPU temperature, free space and microSD writes at login. This example comes from the reboot test with USB tips enabled. **Click any image to enlarge it.**
+
+<details>
+<summary>What do the SD figures and USB tips mean?</summary>
+
+At each SSH login, `SD-Writes` shows how much has been written to the system
+microSD since boot. `SD-Total` shows writes tracked for the ext4 system partition
+across reboots. Both values automatically use MB, GB, or TB. The dashboard also
+shows logged SD errors and free disk space. With the Samba/USB extension,
+**Tips** shows `sudo usb-eject --status` to list shares and
+`sudo usb-eject "NAME"` to eject a drive.
+
+[Set up the dashboard](docs/SSH_DASHBOARD.en.md)
+
+</details>
+
+### Share files and play music
+
+Use [Samba](server/samba-usb/README.en.md) to access USB drives from your PC or phone. The T95 tells you when you can safely unplug them. The [Bluetooth player](server/bluetooth/README.en.md) plays your music through headphones or speakers.
+
+<p align="center">
+  <a href="docs/images/t95-samba-usb-demo.png"><img src="docs/images/t95-samba-usb-demo.png" alt="Test output from usb-eject showing the MEDIA exFAT share and confirmation that the drive can be unplugged" width="398"></a>
+  <a href="docs/images/t95-bluetooth-demo.png"><img src="docs/images/t95-bluetooth-demo.png" alt="Bluetooth player test output with an active music service and headphones selected as MPD output" width="398"></a>
+</p>
+
+*Both demos show excerpts from tests with simulated devices. The tools print in German. The share name and Bluetooth address are examples.*
 
 <a id="install-the-home-server"></a>
 
 ## 🚀 Set up the server
+
+You need a Linux PC with internet access and at least 6 GB free, a USB card reader, a microSD card and an Ethernet cable to your router.
+**The selected USB drive will be erased.** The internal eMMC stays unchanged.
 
 1. [Check the board, card reader and PC](docs/INSTALLATION.en.md#1-prepare-the-hardware-and-pc)
 2. [Create your personal microSD](docs/INSTALLATION.en.md#2-create-your-personal-sd-card)
@@ -48,12 +83,14 @@ must appear this way in WSL2. The installer writes a private copy with your pass
 
 </details>
 
-<details>
-<summary>How do the box, router and PC connect?</summary>
+### The T95 on your home network
 
-![The T95 boots from microSD and connects to the router over Ethernet. SSH is used for administration. USB storage and Samba are optional.](docs/images/t95-network-overview-en.svg)
+Connect the T95 to your router with an Ethernet cable. Use the T95’s IP address to [sign in over SSH](docs/INSTALLATION.en.md#4-first-ssh-login-and-normal-user). The [SSH screenshot](docs/TECHNICAL_REFERENCE.en.md#example-ssh-session) shows Armbian with network addresses redacted.
 
-</details>
+<p align="center">
+  <a href="docs/images/t95-network-overview-en.svg"><img src="docs/images/t95-network-overview-en.svg" alt="The T95 boots from microSD and connects to the router over Ethernet. PCs and mobile devices use SSH and Samba. USB storage is optional." width="380"></a>
+  <a href="docs/images/t95-ssh-status-redacted.png"><img src="docs/images/t95-ssh-status-redacted.png" alt="Redacted Armbian login showing the kernel, network, temperature and memory usage" width="415"></a>
+</p>
 
 <a id="hardware-photos"></a>
 
@@ -111,25 +148,6 @@ Choose any of these after step 5.
 <a id="install-other-applications"></a>
 
 Find more ARM64 applications in the [Armbian software catalogue](https://docs.armbian.com/software/). Select software in [`armbian-config`](https://docs.armbian.com/config/). Keep the kernel and DTB holds in place.
-
-<details>
-<summary>See the SSH dashboard with SD figures and USB tips</summary>
-
-## 📊 The SSH dashboard
-
-At each SSH login, `SD-Writes` shows how much has been written to the system
-microSD since boot. `SD-Total` shows writes tracked for the ext4 system partition
-across reboots. Both values automatically use MB, GB, or TB. The dashboard also
-shows logged SD errors and free disk space. With the Samba/USB extension,
-**Tips** shows `sudo usb-eject --status` to list shares and
-`sudo usb-eject "NAME"` to eject a drive.
-
-[![SSH dashboard with USB quick help, 2.22 MB written since boot, and 255.93 GB in total](docs/images/t95-sd-dashboard-example.png)](docs/images/t95-sd-dashboard-example.png)
-
-*SD figures from the reboot test, with USB quick help shown. Click to enlarge.*
-[Set up the dashboard](docs/SSH_DASHBOARD.en.md)
-
-</details>
 
 <a id="what-works"></a>
 ## ✅ What works?

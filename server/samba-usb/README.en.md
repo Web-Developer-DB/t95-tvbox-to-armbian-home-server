@@ -13,10 +13,8 @@ the `t95-usb-share` script. When you connect a USB drive, `udiskie` automaticall
 mounts supported filesystems. The script creates a separate Samba share on the
 home network for each mounted filesystem.
 
-**Where do you want to start?**
+**New setup or update?** Start with the [requirements](#requirements) and [clone the repository](#prepare-the-repository). Then choose the right mode.
 
-- **New file server** – [Check requirements](#requirements) → [set up](#set-up-file-sharing) → [verify access](#verify-after-installation).
-- **Samba already configured** – [Update without replacing your configuration](#update-an-existing-setup).
 - **Daily use** – [Open files on PCs, phones or VLC](#client-and-vlc-access) · [Safely eject a drive](#safely-eject-usb-storage) · [Get help](docs/TROUBLESHOOTING.en.md).
 
 The recommended setup places the fixed `T95-DATA` share on the system SD at
@@ -41,33 +39,52 @@ The recommended setup places the fixed `T95-DATA` share on the system SD at
 An [SD backup](../../docs/BACKUP.en.md) is optional. Internal eMMC is not prepared
 or formatted by this module.
 
+<a id="prepare-the-repository"></a>
+<a id="1-get-the-module-and-verify-its-manifest"></a>
+
+## 1. Clone and verify the repository
+
+This step applies to **new installations and updates**. Run the following
+block in Bash on the T95 as your regular SSH user. Each run clones a fresh
+copy of `main` into a new folder in your home directory.
+
+```bash
+sudo apt update &&
+sudo apt install -y git &&
+samba_checkout=$(mktemp -d "$HOME/t95-samba-usb.XXXXXXXX") &&
+git clone --branch main --depth 1 \
+  https://github.com/Web-Developer-DB/t95-tvbox-to-armbian-home-server.git "$samba_checkout" &&
+cd -- "$samba_checkout/server/samba-usb" &&
+sha256sum -c MANIFEST.sha256 &&
+pwd
+```
+
+Every checksum must show `OK`. The last line prints the path to the module
+directory. Stop here if a command fails. Once verification succeeds, choose
+**one** option and continue in the same SSH session.
+
+- [2A. Set up file sharing](#set-up-file-sharing) – for a T95 without an existing Samba setup.
+- [2B. Update an existing setup](#update-an-existing-setup) – to keep the current Samba configuration.
+
+<a id="-set-up-file-sharing"></a>
 <a id="set-up-file-sharing"></a>
 <a id="quick-start-reproducible-restore"></a>
 
-## 🚀 Set up file sharing
+## 2A. Set up file sharing
+
+Start with [step 1](#prepare-the-repository) and stay in the verified `server/samba-usb` directory.
 
 > [!WARNING]
 > **Fresh setup replaces Samba configuration after a private backup.**
-> Use [update mode](#update-an-existing-setup) for an existing installation.
-
-**On the T95, normal SSH user; `sudo` where shown:**
-
-```bash
-sudo apt update
-sudo apt install -y git
-git clone --branch main --depth 1 https://github.com/Web-Developer-DB/t95-tvbox-to-armbian-home-server.git
-cd t95-tvbox-to-armbian-home-server/server/samba-usb
-sha256sum -c MANIFEST.sha256
-```
-
-Expected: all checksum entries show `OK`. If the repository folder already
-exists, inspect local changes and use an up-to-date verified copy.
+> For an existing setup, [start with step 1](#prepare-the-repository), then
+> choose **2B. Update an existing setup**.
 
 **On the T95, same terminal, normal SSH user:**
 
 ```bash
 export T95_USER="$(id -un)"
-id "$T95_USER"
+id "$T95_USER" &&
+sha256sum --quiet -c MANIFEST.sha256 &&
 sudo T95_USER="$T95_USER" DATA_PATH=/srv/t95-sd-data/Share ./scripts/restore-samba-usb-setup.sh
 ```
 
@@ -77,8 +94,33 @@ requests a separate Samba password. Password input stays invisible.
 
 If setup reports that the user manager does not yet know `sambashare`, it reports
 failure and restores project configuration. Reboot the box in a controlled
-manner, then repeat the same setup command. With linger enabled, a new SSH login
-alone does not refresh that manager's groups.
+manner. Return to the module directory printed in step 1 and repeat the setup
+command. With linger enabled, a new SSH login alone does not refresh that
+manager's groups.
+
+<a id="update-an-existing-setup"></a>
+<a id="-update-an-existing-setup"></a>
+
+## 2B. Update an existing setup
+
+[Clone and verify the repository in step 1](#prepare-the-repository) before
+each update. Run the following command from the new `server/samba-usb`
+directory in the same SSH session.
+
+**On the T95, normal SSH user:**
+
+```bash
+sha256sum --quiet -c MANIFEST.sha256 &&
+sudo T95_USER="$(id -un)" ./scripts/restore-samba-usb-setup.sh --update
+```
+
+Expected: `Fertig. Bestehende Samba-Konfiguration erhalten.` Samba passwords,
+data path and custom Samba shares are preserved. Missing required Samba settings
+are reported with correction guidance; update mode does not rewrite them.
+udiskie restarts to load its configuration, then existing mounts are reconciled
+with shares.
+
+[Then verify status and file access](#verify-after-installation).
 
 <a id="verify-after-installation"></a>
 
@@ -151,28 +193,6 @@ only to this drive. Repeating the command can resume an interrupted operation.
 After successful unmounting, the drive remains guarded until unplugged.
 Reconnecting creates a share again; rebooting also clears runtime guards.
 
-<a id="update-an-existing-setup"></a>
-
-## 🔄 Update an existing setup
-
-**Prerequisite:** current verified repository copy; work in `server/samba-usb`.
-Inspect local changes before updating that copy.
-
-**On the T95, normal SSH user:**
-
-```bash
-sha256sum -c MANIFEST.sha256
-sudo T95_USER="$(id -un)" ./scripts/restore-samba-usb-setup.sh --update
-```
-
-Expected: `Fertig. Bestehende Samba-Konfiguration erhalten.` Samba passwords,
-data path and custom Samba shares are preserved. Missing required Samba settings
-are reported with correction guidance; update mode does not rewrite them.
-udiskie restarts to load its configuration, then existing mounts are reconciled
-with shares.
-
-[Then verify status and file access](#verify-after-installation).
-
 <a id="undo-setup"></a>
 <a id="restore-configuration-and-keep-secrets-private"></a>
 
@@ -219,7 +239,6 @@ change of existing ownership/permissions.
 <a id="-result-at-a-glance"></a>
 <a id="-undo-setup"></a>
 <a id="-what-does-the-samba-module-set-up"></a>
-<a id="1-get-the-module-and-verify-its-manifest"></a>
 <a id="2-check-your-linux-user-and-network"></a>
 <a id="3-run-installation"></a>
 <a id="change-settings-later"></a>

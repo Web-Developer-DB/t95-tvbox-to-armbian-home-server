@@ -13,10 +13,8 @@ Terminal ein. Das Samba-Setup installiert und aktiviert den Automounter
 `udiskie` unterstützte USB-Dateisysteme automatisch ein. Das Skript legt je
 eingebundenem Dateisystem eine eigene Samba-Freigabe im Heimnetz an.
 
-**Wie möchtest du starten?**
+**Neuinstallation oder Update?** Prüfe zuerst die [Voraussetzungen](#voraussetzungen) und [klone das Repository](#repository-vorbereiten). Danach wählst du den passenden Modus.
 
-- **Neuer Dateiserver** – [Voraussetzungen prüfen](#voraussetzungen) → [neu einrichten](#dateiserver-einrichten) → [Zugriff testen](#nach-der-installation-prüfen).
-- **Samba ist schon eingerichtet** – [Aktualisieren und Konfiguration behalten](#vorhandene-einrichtung-aktualisieren).
 - **Im Alltag** – [Dateien am PC, Handy oder in VLC öffnen](#zugriff-von-clients-und-vlc) · [USB sicher auswerfen](#usb-sicher-auswerfen) · [Hilfe](docs/TROUBLESHOOTING.md).
 
 Beim empfohlenen Erststart liegt die feste Freigabe `T95-DATA` auf der System-SD unter
@@ -42,33 +40,52 @@ Beim empfohlenen Erststart liegt die feste Freigabe `T95-DATA` auf der System-SD
 Ein [SD-Backup](../../docs/BACKUP.md) ist optional. Der interne eMMC-Speicher wird
 hier weder formatiert noch vorbereitet.
 
+<a id="repository-vorbereiten"></a>
+<a id="1-modul-beziehen-und-manifest-prüfen"></a>
+
+## 1. Repository klonen und prüfen
+
+Dieser Schritt gilt für **Neuinstallation und Update**. Führe den Block auf
+der T95 als normaler SSH-Benutzer in Bash aus. Git klont `main` bei jedem
+Durchlauf in einen neuen Ordner in deinem Home-Verzeichnis.
+
+```bash
+sudo apt update &&
+sudo apt install -y git &&
+samba_checkout=$(mktemp -d "$HOME/t95-samba-usb.XXXXXXXX") &&
+git clone --branch main --depth 1 \
+  https://github.com/Web-Developer-DB/t95-tvbox-to-armbian-home-server.git "$samba_checkout" &&
+cd -- "$samba_checkout/server/samba-usb" &&
+sha256sum -c MANIFEST.sha256 &&
+pwd
+```
+
+Alle Prüfsummen müssen `OK` anzeigen. Die letzte Zeile zeigt den Pfad zum
+Modulordner. Bei einem Fehler hier anhalten. Nach erfolgreicher Prüfung im
+selben SSH-Fenster mit **einer** Option weitermachen.
+
+- [2A. Dateiserver neu einrichten](#dateiserver-einrichten) – für eine T95 ohne bestehende Samba-Einrichtung.
+- [2B. Vorhandene Einrichtung aktualisieren](#vorhandene-einrichtung-aktualisieren) – um die bestehende Samba-Konfiguration zu behalten.
+
+<a id="-dateiserver-einrichten"></a>
 <a id="dateiserver-einrichten"></a>
 <a id="schnellstart-reproduzierbare-wiederherstellung"></a>
 
-## 🚀 Dateiserver einrichten
+## 2A. Dateiserver neu einrichten
+
+Beginne mit [Schritt 1](#repository-vorbereiten) und bleib im geprüften Modulordner `server/samba-usb`.
 
 > [!WARNING]
-> **Neueinrichtung ersetzt die Samba-Konfiguration nach einer privaten Sicherung.**
-> Für eine vorhandene Einrichtung den [Update-Modus](#vorhandene-einrichtung-aktualisieren) verwenden.
-
-**Auf der T95, normaler SSH-Benutzer; `sudo` wo angegeben:**
-
-```bash
-sudo apt update
-sudo apt install -y git
-git clone --branch main --depth 1 https://github.com/Web-Developer-DB/t95-tvbox-to-armbian-home-server.git
-cd t95-tvbox-to-armbian-home-server/server/samba-usb
-sha256sum -c MANIFEST.sha256
-```
-
-Erwartet: alle Prüfsummen `OK`. Bei einem vorhandenen Repository-Ordner zuerst
-lokale Änderungen prüfen und eine aktuelle, geprüfte Kopie verwenden.
+> **Eine Neueinrichtung ersetzt die Samba-Konfiguration nach einer privaten Sicherung.**
+> Bei vorhandener Einrichtung [mit Schritt 1 starten](#repository-vorbereiten)
+> und danach **2B. Vorhandene Einrichtung aktualisieren** wählen.
 
 **Auf der T95, im selben Fenster, normaler SSH-Benutzer:**
 
 ```bash
 export T95_USER="$(id -un)"
-id "$T95_USER"
+id "$T95_USER" &&
+sha256sum --quiet -c MANIFEST.sha256 &&
 sudo T95_USER="$T95_USER" DATA_PATH=/srv/t95-sd-data/Share ./scripts/restore-samba-usb-setup.sh
 ```
 
@@ -78,8 +95,33 @@ ein eigenes Samba-Passwort abgefragt. Passworteingaben bleiben unsichtbar.
 
 Meldet das Setup, dass der Benutzermanager die Gruppe `sambashare` noch nicht
 kennt, wird kein Erfolg gemeldet und die Projektkonfiguration zurückgenommen.
-Die Box kontrolliert neu starten und denselben Installationsaufruf wiederholen.
+Starte die Box kontrolliert neu. Wechsle zurück in den Modulordner, dessen
+Pfad in Schritt 1 ausgegeben wurde, und wiederhole den Installationsaufruf.
 Bei aktivem Linger genügt ein neuer SSH-Login allein nicht.
+
+<a id="vorhandene-einrichtung-aktualisieren"></a>
+<a id="-vorhandene-einrichtung-aktualisieren"></a>
+
+## 2B. Vorhandene Einrichtung aktualisieren
+
+Führe vor jedem Update [Schritt 1 zum Klonen und Prüfen](#repository-vorbereiten)
+aus. Arbeite anschließend im selben SSH-Fenster im frisch geklonten
+Modulordner `server/samba-usb`.
+
+**Auf der T95, normaler SSH-Benutzer:**
+
+```bash
+sha256sum --quiet -c MANIFEST.sha256 &&
+sudo T95_USER="$(id -un)" ./scripts/restore-samba-usb-setup.sh --update
+```
+
+Erwartet: `Fertig. Bestehende Samba-Konfiguration erhalten.` Samba-Passwörter,
+Datenpfad und eigene Samba-Freigaben bleiben erhalten. Fehlende notwendige
+Samba-Einstellungen werden mit Korrekturhinweisen gemeldet. Der Update-Modus
+ersetzt sie nicht automatisch. udiskie wird zur Übernahme seiner Einstellungen
+neu gestartet; vorhandene Mounts werden mit den Freigaben abgeglichen.
+
+[Anschließend Status und Dateizugriff prüfen](#nach-der-installation-prüfen).
 
 <a id="nach-der-installation-prüfen"></a>
 
@@ -156,28 +198,6 @@ das Laufwerk bis zum Abziehen gegen automatisches Einbinden gesperrt.
 Wiedereinstecken erzeugt wieder eine Freigabe; auch ein Rechnerneustart hebt
 Laufzeitsperren auf.
 
-<a id="vorhandene-einrichtung-aktualisieren"></a>
-
-## 🔄 Vorhandene Einrichtung aktualisieren
-
-**Voraussetzung:** aktuelle geprüfte Repository-Kopie; im Modulordner
-`server/samba-usb`. Eigene Änderungen vor dem Aktualisieren der Kopie prüfen.
-
-**Auf der T95, normaler SSH-Benutzer:**
-
-```bash
-sha256sum -c MANIFEST.sha256
-sudo T95_USER="$(id -un)" ./scripts/restore-samba-usb-setup.sh --update
-```
-
-Erwartet: `Fertig. Bestehende Samba-Konfiguration erhalten.` Samba-Passwörter,
-Datenpfad und eigene Samba-Freigaben bleiben erhalten. Fehlende notwendige
-Samba-Einstellungen werden mit Korrekturhinweisen gemeldet. Der Update-Modus
-ersetzt sie nicht automatisch. udiskie wird zur Übernahme seiner Einstellungen
-neu gestartet; vorhandene Mounts werden mit den Freigaben abgeglichen.
-
-[Anschließend Status und Dateizugriff prüfen](#nach-der-installation-prüfen).
-
 <a id="einrichtung-zurücknehmen"></a>
 <a id="konfiguration-wiederherstellen"></a>
 
@@ -225,7 +245,6 @@ rekursiven Änderungen vorhandener Dateirechte.
 <a id="-sicherheit-und-veröffentlichung"></a>
 <a id="-was-richtet-das-samba-modul-ein"></a>
 <a id="-weiterführende-dokumentation"></a>
-<a id="1-modul-beziehen-und-manifest-prüfen"></a>
 <a id="2-linux-benutzer-und-netzwerk-prüfen"></a>
 <a id="3-installation-ausführen"></a>
 <a id="die-mitgelieferten-skripte"></a>

@@ -143,8 +143,12 @@ Prüfung des jeweiligen privaten Journals und zwischenzeitlicher Änderungen.
 Unterstützt: ext4, exFAT, FAT32, NTFS und Btrfs auf einem einzelnen Laufwerk.
 Linux-Dateirechte, Treiber und der Zustand des Mediums gelten weiterhin.
 Automatische Reparatur, Formatierung, Force-Unmount und rekursive Rechteänderung
-sind nicht Bestandteil des Moduls. Die Hardwarebestätigung der neuen Version
-ist noch offen.
+sind nicht Bestandteil des Moduls.
+
+**Teilabnahme auf der T95** – Ein Update und der Test mit einem exFAT-Stick sind bestätigt.
+Dazu gehören Lesen und Schreiben über Samba, Auswerfen und Wiedereinstecken.
+Der Inhaltsvergleich und Mehrgerätetests sind noch offen. Die [Abnahmecheckliste](RESTORE-CHECKLIST.md)
+führt die Ergebnisse je Dateisystem. Der [NTFS-Test zu UTF-8](../CHANGELOG.md) betraf gezielt die Dateinamen.
 
 <!-- Compatibility anchors for older documentation links. -->
 <a id="-1-zielbild"></a>

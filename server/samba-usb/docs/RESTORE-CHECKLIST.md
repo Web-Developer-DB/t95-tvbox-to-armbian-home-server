@@ -23,13 +23,15 @@ aktiv. Nach Wiedereinstecken wurden neue diskseq, ausgeschaltete Sperre, Mount
 und Freigabe bestätigt. Auch tatsächliches Lesen/Schreiben über Samba wurde
 bestätigt. Ein gesonderter Inhaltsvergleich ist noch nicht protokolliert.
 
-| Dateisystem | Client lesen/schreiben mit Inhaltsprüfung | Auswurf und Wiedereinstecken | Ergebnis |
-| --- | --- | --- | --- |
-| ext4 | ☐ | ☐ 20 Zyklen | Nicht geprüft |
-| exFAT | Lesen/Schreiben bestätigt; Inhaltsvergleich offen | ✅ | Teilabnahme bei `52b6be1` |
-| FAT32 | ☐ | ☐ | Nicht geprüft |
-| NTFS | ☐ | ☐ | Nicht geprüft |
-| Btrfs auf einem Laufwerk mit Subvolumes | ☐ | ☐ | Nicht geprüft |
+**Teilabnahme auf der T95** · Die Liste unterscheidet den Dateizugriff mit Inhaltsvergleich vom Auswurf mit erneutem Einstecken.
+
+| Dateisystem | Prüfstand |
+| --- | --- |
+| ext4 | **Nicht geprüft**<br>Lesen/Schreiben · ☐<br>Auswurf · ☐ 20 Zyklen |
+| exFAT | **Teilabnahme bei `52b6be1`**<br>Lesen/Schreiben · Lesen/Schreiben bestätigt; Inhaltsvergleich offen<br>Auswurf · ✅ |
+| FAT32 | **Nicht geprüft**<br>Lesen/Schreiben · ☐<br>Auswurf · ☐ |
+| NTFS | **Nicht geprüft**<br>Lesen/Schreiben · ☐<br>Auswurf · ☐ |
+| Btrfs auf einem Laufwerk mit Subvolumes | **Nicht geprüft**<br>Lesen/Schreiben · ☐<br>Auswurf · ☐ |
 
 ## 🧪 Verbindliche Szenarien
 

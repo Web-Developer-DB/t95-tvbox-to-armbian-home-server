@@ -10,10 +10,15 @@ privaten Netzwerk-, Geräte- und Kontodaten bereinigt.
 
 [🛟 Bootfehler zuordnen](../BOOT_TROUBLESHOOTING.md) · [🧭 Portierungspfad](../PORTING.md)
 
-| Datei | Soll-Marker | Bedeutung |
-| --- | --- | --- |
-| [`h616-fel-egon-success.log`](h616-fel-egon-success.log) | `soc=00001823(H616)`, `eGON.BT0`, `DRAM: 2048 MiB` | Boot-ROM/FEL, SPL und DRAM erreichen eine stabile Diagnosephase |
-| [`t95-sd-linux-success.log`](t95-sd-linux-success.log) | `TOC0.GLH`, `Trying to boot from MMC1`, `Starting kernel`, `Armbian ... ttyS0` | SD-Loader, U-Boot, Kernel und Userspace starten nacheinander |
+[`h616-fel-egon-success.log`](h616-fel-egon-success.log) · Boot-ROM/FEL, SPL und DRAM erreichen eine stabile Diagnosephase.
+
+Erwartete Meldungen – `soc=00001823(H616)`, `eGON.BT0`, `DRAM: 2048 MiB`
+
+[`t95-sd-linux-success.log`](t95-sd-linux-success.log) · SD-Loader, U-Boot, Kernel und Userspace starten nacheinander.
+
+Erwartete Meldungen – `TOC0.GLH`, `Trying to boot from MMC1`, `Starting kernel`, `Armbian ... ttyS0`
+
+`DRAM: 2048 MiB` gilt für die 2-GB-Referenzbox. [RAM-Ergebnisse beider Varianten](../VALIDATION.md#ram-v102)
 
 Abweichungen auf einer anderen H616-Box sind erwartbar. Den letzten
 übereinstimmenden Marker mit [PORTING.md](../PORTING.md) und

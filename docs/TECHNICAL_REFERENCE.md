@@ -4,18 +4,17 @@
 
 **Deutsch** | [English](TECHNICAL_REFERENCE.en.md)
 
-Diese Referenz bewahrt Hardwaredetails, Messwerte und Hintergründe aus der
-bisherigen README. Für die Einrichtung folge der [Installationsanleitung](INSTALLATION.md).
-Die Messwerte beschreiben den dokumentierten Aufbau; sie sind keine
-Mindestanforderungen oder Zusagen für andere Geräte.
+**Was möchtest du wissen?**
 
-| Gesuchte Information | Weiterlesen |
-| --- | --- |
-| 📦 Image und Layout | [Release-Handbuch](RELEASE.md) |
-| ✅ Prüfergebnisse und offene Abnahme | [Testmatrix](VALIDATION.md) |
-| 🧭 Abweichende Hardware | [Portierungspfad](PORTING.md) |
+- **Was wurde an Armbian geändert?** [Bootkette und Kernel](#armbian-standard-und-t95-anpassungen) · [Patches und Skripte](CHANGES_FROM_ARMBIAN.md#änderungsmatrix)
+- **Was ist getestet?** [Messwerte der Referenzbox](#nachgewiesener-stand) · [2 und 4 GB RAM](VALIDATION.md#ram-v102) · [Offene Prüfungen](VALIDATION.md#abnahme-der-installationsanleitung)
+- **Wo liegen die Daten?** [eMMC im Referenzaufbau](#emmc-als-internes-datenlaufwerk) · [Speicherort für Samba wählen](../server/samba-usb/README.md#welchen-speicherort-soll-ich-wählen)
+- **Wie baue ich das Image?** [Layout und Release](RELEASE.md) · [Build und Paketierung](../build/README.md#package-v102)
+- **Meine Platine weicht ab.** Installation anhalten und [Hardware bestimmen](HARDWARE_IDENTIFICATION.md). Für Entwickler geht es zur [Portierung](PORTING.md) und zur [UART-Diagnose](UART_BRINGUP.md).
 
-[Zur Startseite](../README.md)
+Die Messwerte gelten für den jeweiligen Testaufbau. Sie geben keine Mindestanforderungen vor.
+
+[Zur Installation](INSTALLATION.md) · [Schritt 5 – Paketsperren](INSTALLATION.md#5-kernel-und-dtb-vor-updates-schützen) · [Startseite](../README.md)
 
 <a id="armbian-standard-und-t95-anpassungen"></a>
 
@@ -25,31 +24,32 @@ Als Ausgangspunkt dient ein offizielles Armbian-Image für die verwandte
 Tanix-TX6s-/AXP313-Plattform: Armbian 26.8.4, Debian 13 Trixie und Kernel
 `6.18.48-current-sunxi64`. Kernel, Initramfs und das Debian-Root-Dateisystem
 werden im nachgewiesenen T95-6.18-Aufbau weitgehend unverändert übernommen.
-Die Bootfähigkeit entsteht durch eine zusätzliche, hardware­spezifische
-Bootkette:
+Eine eigene Bootkette startet das System auf der T95.
 
 > [!CAUTION]
 > **UART-ADAPTER VOR DER PORTIERUNG ANSCHLIESSEN:** Vor jeder Portierung
-> einer ähnlichen Platine einen **3,3-V-TTL-UART-
-> Adapter** anschließen und den Bootlog aufzeichnen. Nur damit lassen sich
+> einer ähnlichen Platine einen **3,3-V-TTL-UART-Adapter** anschließen und den Bootlog aufzeichnen. Nur damit lassen sich
 > Fehler in TOC0/U-Boot, DRAM/PMIC, DTB oder Kernel unterscheiden, bevor
 > Änderungen an der Armbian-Basis vorgenommen werden. Ein RP2040-Zero kann
-> mit der passenden Firmware als Adapter dienen: [RP2040-Zero-UART-
-> Adapterprojekt](https://github.com/Web-Developer-DB/rp2040-zero-uart-adapter).
+> mit der passenden Firmware als Adapter dienen. Siehe [RP2040-Zero-UART-Adapterprojekt](https://github.com/Web-Developer-DB/rp2040-zero-uart-adapter).
 > Verwende 115200 Baud, 8N1 und gemeinsame Masse; 5-V-TTL und echtes RS-232
 > dürfen nicht direkt an der Platine angeschlossen werden.
 
-| Bestandteil | Armbian-Ausgangsstand | T95-Projektänderung | Bei anderer Box zuerst prüfen |
-| --- | --- | --- | --- |
-| Kernel und Rootfs | vorhanden, funktionierender Standard | kein Kernel-Neubau im finalen 6.18-Aufbau | Kernelversion und Treiberbestand beibehalten |
-| U-Boot / TOC0 | generischer Board-Bootpfad | eigener T95-Loader, SD-Laden von `mmc 0:1`, TOC0 bei Byte 8192 | SoC, DRAM, PMIC und Boot-ROM-Vertrag |
-| TF-A / BL31 | passend zum Ausgangsboard | mit dem T95-U-Boot gepaarte TF-A-Version | SoC-/Boardvariante und BL31-Kompatibilität |
-| DTB | Tanix-TX6s-/AXP313-DTB | T95-kompatibler Name und AC300-/RMII-Beschreibung | tatsächliche Platine, PHY-Adresse, MDIO und Taktpfad |
-| `armbianEnv.txt` | generische DTB-/Bootauswahl | T95-DTB, serielle Konsole, ext4-Root und Diagnoseparameter | nur die wirklich belegten Gerätewerte ändern |
-| AC300-Ethernet | nicht für jede T95-Revision garantiert | DTB-/U-Boot-Vorinitialisierung für `end0` | PHY, Reset, Clock, MAC und Link separat messen |
-| `clk_ignore_unused nohz=off` | nicht erforderlich | vorläufige Diagnose-/Stabilitätshilfe | nach erfolgreichem Boot wieder unabhängig testen |
-| Sicherheits-Härtung | nicht Teil des Rohimages | Root sperren, Hostkeys entfernen, neue Hostkeys vor `sshd` erzeugen | Zugangsdaten immer lokal personalisieren |
-| Samba und USB-Shares | nicht Teil des Minimalimages | separates Modul unter `server/samba-usb/` | erst nach stabilem Linux- und Netzwerkstart |
+<details>
+<summary>Bauteile und Bootparameter im Detail – was muss ich beim Portieren prüfen?</summary>
+
+- **Kernel und Rootfs** · Der finale 6.18-Aufbau übernimmt beides von Armbian. Beim Portieren zunächst Kernelversion und Treiberbestand beibehalten.
+- **U-Boot und TOC0** · Der T95-Loader liegt ab Byte 8192 und lädt von `mmc 0:1`. SoC, DRAM, PMIC und die Anforderungen des Boot-ROM prüfen.
+- **RAM ab v1.0.2** · [Patch 0004](CHANGES_FROM_ARMBIAN.md#change-ram) hebt die Prüfgrenze von U-Boot auf 4 GiB an. U-Boot erkennt die Speichergröße beim Start.
+- **TF-A und BL31** · Die TF-A-Version muss zu T95-U-Boot, SoC und Platine passen. Die BL31-Kompatibilität prüfen.
+- **DTB** · Der Tanix-TX6s-/AXP313-DTB erhält einen T95-Namen und die AC300-/RMII-Beschreibung. DCDC3 bleibt bei 1,36 V. Regler, PHY-Adresse, MDIO, Takt und Reset an der Zielplatine prüfen.
+- **`armbianEnv.txt`** · Die generische Bootauswahl weicht der T95-Konfiguration mit eigenem DTB, serieller Konsole, ext4-Root und Diagnoseparametern. Nur belegte Gerätewerte ändern.
+- **AC300-Ethernet** · U-Boot und DTB bereiten `end0` vor. PHY, Reset, Takt, MAC und Link für jede Revision separat messen.
+- **`clk_ignore_unused nohz=off`** · Die zusätzlichen Parameter dienen vorläufig der Diagnose und Stabilisierung. Nach erfolgreichem Boot beide getrennt testen.
+- **Härtung des Rohimages** · Root sperren, Hostschlüssel entfernen und vor `sshd` neu erzeugen lassen. Zugangsdaten erst lokal eintragen.
+- **Samba und USB** · Das separate Modul unter `server/samba-usb/` erst einrichten, wenn Linux und Netzwerk stabil laufen.
+
+</details>
 
 Für diese Platine ist daher **nur das Austauschen des DTB nicht ausreichend**:
 Ein ungeeigneter U-Boot-/TOC0-Loader kann bereits vor dem Kernel hängen bleiben.
@@ -86,7 +86,6 @@ Die folgenden Messungen beziehen sich auf die 2-GB-Referenzplatine.
 Release v1.0.2 unterstützt auch die 4-GB-Variante derselben Platine.
 Siehe [RAM-Testergebnisse](VALIDATION.md#ram-v102).
 
-
 | Bereich | Nachgewiesene Konfiguration |
 | --- | --- |
 | Platine | `H616-T95MAX-AXP313A-V3.0` |
@@ -105,36 +104,38 @@ Siehe [RAM-Testergebnisse](VALIDATION.md#ram-v102).
 
 ## ✅ Nachgewiesener Stand
 
-| Test | Ergebnis | Hinweis |
-| --- | :---: | --- |
-| SD-Boot mit eigenem TOC0-/U-Boot | ✅ | eMMC bleibt dabei unverändert |
-| DRAM-Initialisierung | ✅ | 2 GiB erkannt |
-| Ethernet / DHCP / SSH | ✅ | `end0`, 100 Mbit/s, IPv4/IPv6 und DNS getestet |
-| Endanwender-Start | ✅ | Start aus ausgeschaltetem Zustand von microSD geprüft |
-| Sauberes Herunterfahren | ✅ | kontrolliertes Herunterfahren im Betrieb geprüft |
-| Dateizugriff | ✅ | Dateien über den eingerichteten Serverpfad erreichbar |
-| eMMC als ext4-Datenlaufwerk | ✅ | interner Speicher funktioniert als Datenmedium; Einbindung ist installationsabhängig |
-| Armbian-Boot von eMMC | ❌ | Installations-/Bootversuch fehlgeschlagen; microSD bleibt der unterstützte Bootweg |
-| CPU-Dauerlast | ✅ | 4 Worker, 10 Minuten, ca. 62 °C maximal |
-| microSD-I/O | ✅ | etwa 22–23 MB/s Lesen und 21,5 MB/s Schreiben |
-| eMMC-I/O | ✅ | ca. 63,8–77,4 MB/s Lesen; Schreiben für diesen Stand nicht belastbar gemessen |
-| eMMC-Gesundheit | ✅ | Life Time A/B und Pre-EOL jeweils `0x01` |
-| SSH-Dashboard | ✅ | dokumentierte Schritte vom Projektbetreiber am 17.10.2026 geprüft und bestätigt |
-| Bluetooth-Musikplayer | ✅ | dokumentierte Schritte vom Projektbetreiber am 17.10.2026 geprüft und bestätigt; separat einzurichten |
-| WLAN / GPU / weitere Audio-Ausgänge | ⚠️ | nicht Bestandteil des abgenommenen Funktionsumfangs |
-| Samba `T95-DATA` | ✅ | authentifizierte SMB2/SMB3-Freigabe getestet |
-| USB-Automount und dynamische Usershares | ✅ | Label-/Fallback-Namen, Auswurf und Wiedereinstecken getestet |
-| VLC-Wiedergabe über SMB | ✅ | lokale Netzwerk-Wiedergabe erfolgreich geprüft |
+Die Tabelle beschreibt den **Referenzaufbau**. Die neuere USB-Verwaltung hat einen eigenen Prüfstand.
 
-Die Samba-/USB-Ausbaustufe sowie die Endanwender-Abnahme mit Start,
-Herunterfahren und Dateizugriff sind damit bestanden. Langzeitmessungen,
-weitere Peripherie und eine endgültige Kernel-/Timer-Konfiguration bleiben
-optionale Weiterentwicklungen und ändern den stabil getesteten Grundstand
-nicht.
+| Test | Ergebnis am Referenzaufbau |
+| --- | --- |
+| SD-Boot mit eigenem TOC0-/U-Boot | ✅ eMMC bleibt dabei unverändert |
+| DRAM-Initialisierung | ✅ 2 GiB erkannt |
+| Ethernet / DHCP / SSH | ✅ `end0`, 100 Mbit/s, IPv4/IPv6 und DNS getestet |
+| Endanwender-Start | ✅ Start aus ausgeschaltetem Zustand von microSD geprüft |
+| Sauberes Herunterfahren | ✅ kontrolliertes Herunterfahren im Betrieb geprüft |
+| Dateizugriff | ✅ Dateien über den eingerichteten Serverpfad erreichbar |
+| eMMC als ext4-Datenlaufwerk | ✅ als Speicher für Daten geprüft, separat einbinden |
+| Armbian-Boot von eMMC | ❌ Installation und Start von eMMC fehlgeschlagen. Für den Start microSD verwenden. |
+| CPU-Dauerlast | ✅ 4 Worker, 10 Minuten, ca. 62 °C maximal |
+| microSD-I/O | ✅ etwa 22–23 MB/s Lesen und 21,5 MB/s Schreiben |
+| eMMC-I/O | ✅ ca. 63,8–77,4 MB/s Lesen; Schreiben für diesen Stand nicht belastbar gemessen |
+| eMMC-Gesundheit | ✅ Life Time A/B und Pre-EOL jeweils `0x01` |
+| SSH-Dashboard | ✅ dokumentierte Schritte vom Projektbetreiber am 17.10.2026 geprüft und bestätigt |
+| Bluetooth-Musikplayer | ✅ dokumentierte Schritte vom Projektbetreiber am 17.10.2026 geprüft und bestätigt; separat einzurichten |
+| WLAN / GPU / weitere Audio-Ausgänge | ⚠️ im Referenztest nicht geprüft |
+| Samba `T95-DATA` | ✅ authentifizierte SMB2/SMB3-Freigabe getestet |
+| USB-Automount und dynamische Usershares | ✅ Label-/Fallback-Namen, Auswurf und Wiedereinstecken getestet |
+| VLC-Wiedergabe über SMB | ✅ lokale Netzwerk-Wiedergabe erfolgreich geprüft |
+
+**Neuere USB-Verwaltung** · Für einen exFAT-Stick wurden Lesen und Schreiben über Samba, sicheres Auswerfen und Wiedereinstecken auf der T95 bestätigt. Tests mit weiteren Dateisystemen und mehreren Laufwerken sind noch offen. [Aktuelle USB-Checkliste](../server/samba-usb/docs/RESTORE-CHECKLIST.md)
+
+Start, Herunterfahren und Dateizugriff wurden am Referenzaufbau geprüft. Die [Abnahme der fünf Installationsschritte](VALIDATION.md#abnahme-der-installationsanleitung) steht separat aus. Langzeitmessungen, weitere Peripherie und die endgültige Kernel-/Timer-Konfiguration bleiben mögliche Folgearbeiten.
 
 <a id="emmc-als-internes-datenlaufwerk"></a>
 
 ## 💽 eMMC als internes Datenlaufwerk
+
+**Speicherort prüfen.** Beim empfohlenen [Samba-Aufbau](../server/samba-usb/README.md#welchen-speicherort-soll-ich-wählen) liegt `T95-DATA` auf der System-SD. Die Messwerte hier beziehen sich auf eine separat eingerichtete eMMC. Vor Partitionierung und Formatierung deren Inhalt separat sichern. Ein SD-Backup erfasst ihn nicht.
 
 Die T95 besitzt neben dem microSD-Steckplatz einen internen eMMC-Speicher. Unter
 Armbian wird er als `/dev/mmcblk2` mit einer nutzbaren Kapazität von etwa
@@ -146,7 +147,7 @@ bereitgestellten Bootbereiche sind ebenfalls vorhanden:
 /dev/mmcblk2boot1   4 MiB
 ```
 
-Für den Serverbetrieb wurde der Nutzbereich als eigene ext4-Datenpartition
+Für diesen Test wurde der Nutzbereich als eigene ext4-Datenpartition
 eingerichtet:
 
 ```text
@@ -191,21 +192,14 @@ zukünftige Lebensdauer.
 Ein vollständiger Armbian-Start von der eMMC wurde versucht, war mit dem
 generischen eMMC-Bootloader auf dieser konkreten H616-/AXP313A-Platine jedoch
 nicht zuverlässig möglich. Das Problem lag im Bootpfad, nicht an der
-Dateisystem- oder eMMC-Gesundheit. Der reproduzierbare Stand verwendet daher:
+Dateisystem- oder eMMC-Gesundheit. Der Testaufbau verwendete folgende Aufteilung.
 
 ```text
 microSD  → TOC0-/U-Boot und Armbian-System
 eMMC     → dauerhaftes ext4-Datenlaufwerk (T95-DATA)
 ```
 
-Diese Aufteilung verändert die Android-eMMC nicht automatisch und macht sie
-nicht bootfähig. Sie bietet trotzdem eine schnelle interne Ablage für Backups,
-Samba-Dateien und andere Serverdaten.
-
-Im öffentlichen SD-Release wird die interne eMMC nicht beschrieben. Wer sie
-wie im geprüften Aufbau als Datenlaufwerk verwenden möchte, muss Partitionierung,
-Formatierung und Einbindung bewusst selbst durchführen und vorher ein eigenes
-Backup anlegen.
+Das öffentliche SD-Release lässt die Android-eMMC unverändert. Wer die eMMC als Datenlaufwerk nutzen möchte, muss sie nach einer eigenen Sicherung partitionieren, formatieren und dauerhaft einbinden. Erst dann lässt sich die schnelle interne Ablage für Backups, Samba-Dateien und andere Serverdaten nutzen. Ohne eigene Einbindung bleibt ein Verzeichnis unter `/srv/T95-DATA` auf der System-SD.
 
 Das integrierte Ethernet ist auf 100 Mbit/s begrenzt; gemessen wurden etwa
 94,5 Mbit/s beziehungsweise ungefähr 11–12 MB/s Nutzdaten pro Sekunde. Bei
@@ -231,3 +225,5 @@ Dokumentationswerte ersetzt.
 > LAN-/WAN-Adressen, IPv6-Adressen, der letzte Login-Absender und der lokale
 > Hostname wurden durch neutrale Dokumentationswerte ersetzt. Es handelt sich
 > daher nicht um eine unveränderte Live-Aufnahme.
+
+[SSH-Dashboard](SSH_DASHBOARD.md) · [UART-Diagnose](UART_BRINGUP.md) · [Zurück zu Schritt 5](INSTALLATION.md#5-kernel-und-dtb-vor-updates-schützen) · [Startseite](../README.md)

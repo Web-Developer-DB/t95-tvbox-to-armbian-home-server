@@ -12,15 +12,42 @@ HDMI-Bildschirm ersetzt das UART-Protokoll nicht.
 
 ## 🔎 Fehlerkette
 
-| Letzter sichtbarer Marker | Einordnung | Prüfen | Nicht tun |
-| --- | --- | --- | --- |
-| Kein Text, auch nicht in FEL | Verkabelung, Pegel oder Strom | 3,3 V TTL, GND, RX/TX gekreuzt, 115200 8N1, Stromversorgung | 5-V-TTL oder RS-232 anschließen |
-| FEL wird nicht erkannt | OTG-/Boot-ROM-Pfad | ausgeschaltetes Gerät, OTG-Port, UBOOT-Taste nur nach Boardbeleg | eMMC löschen |
-| `eGON.BT0` startet, kein `DRAM:` | SPL, PMIC oder DRAM | PMIC, DRAM-Typ/-Takt und Boardparameter | DTB oder Rootfs ändern |
-| `DRAM:` sichtbar, kein U-Boot-Banner | SPL/U-Boot-Übergang | BL31-/U-Boot-Paar, Build-Header, UART | Linux neu installieren |
-| U-Boot-Banner, kein `Starting kernel` | SD-Pfad, DTB oder Bootskript | Bootpartition, `armbianEnv.txt`, Root-UUID | eMMC als Bootziel wählen |
-| Kernel startet, Rootfs fehlt | Rootgerät oder Dateisystem | `root=`, PARTUUID/UUID, ext4-Integrität | DHCP oder Samba untersuchen |
-| Login sichtbar, kein Netzwerk | PHY/DTB/Userspace | `end0`, Link, DHCP-Journal | Bootloader austauschen |
+Suche den letzten sichtbaren Zustand im UART-Log.
+
+**Kein Text, auch nicht in FEL** · Verkabelung, Pegel oder Strom
+
+- Prüfen – 3,3 V TTL, GND, RX/TX gekreuzt, 115200 8N1, Stromversorgung
+- **Vermeiden** – 5-V-TTL oder RS-232 anschließen
+
+**FEL wird nicht erkannt** · OTG-/Boot-ROM-Pfad
+
+- Prüfen – ausgeschaltetes Gerät, OTG-Port, UBOOT-Taste nur nach Boardbeleg
+- **Vermeiden** – eMMC löschen
+
+**`eGON.BT0` startet, kein `DRAM:`** · SPL, PMIC oder DRAM
+
+- Prüfen – PMIC, DRAM-Typ/-Takt und Boardparameter
+- **Vermeiden** – DTB oder Rootfs ändern
+
+**`DRAM:` sichtbar, kein U-Boot-Banner** · SPL/U-Boot-Übergang
+
+- Prüfen – BL31-/U-Boot-Paar, Build-Header, UART
+- **Vermeiden** – Linux neu installieren
+
+**U-Boot-Banner, kein `Starting kernel`** · SD-Pfad, DTB oder Bootskript
+
+- Prüfen – Bootpartition, `armbianEnv.txt`, Root-UUID
+- **Vermeiden** – eMMC als Bootziel wählen
+
+**Kernel startet, Rootfs fehlt** · Rootgerät oder Dateisystem
+
+- Prüfen – `root=`, PARTUUID/UUID, ext4-Integrität
+- **Vermeiden** – DHCP oder Samba untersuchen
+
+**Login sichtbar, kein Netzwerk** · PHY/DTB/Userspace
+
+- Prüfen – `end0`, Link, DHCP-Journal
+- **Vermeiden** – Bootloader austauschen
 
 <a id="protokoll-aufnehmen"></a>
 

@@ -4,6 +4,9 @@
 
 **Deutsch** | [English](BACKUP.en.md)
 
+- **[SD sichern](#voraussetzungen)** – Box herunterfahren, am Linux-PC die Quellkarte prüfen und die Schritte 2–5 ausführen.
+- **[SD wiederherstellen](#wiederherstellung-auf-dieselbe-oder-eine-ersatzkarte)** – Archiv prüfen und die Zielkarte am Linux-PC vollständig überschreiben.
+
 **Optionaler Rückweg:** Das Grundsystem kannst du über die
 [Installationsanleitung](INSTALLATION.md) jederzeit neu installieren.
 Ein vollständiges SD-Backup erspart das erneute Einrichten von Konten,
@@ -29,12 +32,6 @@ ausgewählten Pfade bis zum Ende gespeichert.
 alle übrigen Befehle auf dem Linux-PC als normaler Benutzer mit `sudo`.
 
 [Zur Installation](INSTALLATION.md#6-grundsystem-sichern) · [Hilfe](TROUBLESHOOTING.md)
-
-| Dein Ziel | Wo und wie? |
-| --- | --- |
-| 🗂️ Eingerichtete SD sichern | [Voraussetzungen](#voraussetzungen) → [1. Box herunterfahren](#1-box-sauber-herunterfahren) → Schritte 2–5 am Linux-PC |
-| ↩️ Gesicherten Stand zurückholen | [Wiederherstellung](#wiederherstellung-auf-dieselbe-oder-eine-ersatzkarte) am Linux-PC; löscht die Zielkarte |
-| 🛟 Ohne vollständiges SD-Backup neu beginnen | [Grundinstallation](INSTALLATION.md); persönliche Dateien separat bewahren |
 
 <a id="voraussetzungen"></a>
 
@@ -260,6 +257,12 @@ Alle weiteren Befehle im selben PC-Fenster ausführen. Nach einer Änderung von
 
 ### 3. Vollständiges Image schreiben
 
+> [!CAUTION]
+> **Der nächste Schreibbefehl überschreibt die Zielkarte.** Schritt 2 hat das Archiv geprüft.
+> Kontrolliere direkt vor dem Schreiben mit `lsblk` erneut, ob `SD_DEVICE` zur vorgesehenen
+> Karte gehört. Größe in Byte, Modell und Seriennummer müssen passen, alle Partitionen müssen ausgehängt sein.
+> Bei einem Gerätewechsel oder bei Zweifeln [zur Zielprüfung zurückkehren](#1-zielkarte-prüfen).
+
 **Auf dem Linux-PC, normaler Benutzer; `sudo` nur wo angegeben:**
 
 ```bash
@@ -326,7 +329,4 @@ prüfen. UART ist bei Bootproblemen eine zusätzliche Diagnosemöglichkeit.
 - Die Android-eMMC der T95 wird durch diese Anleitung weder gelesen noch
   beschrieben.
 
-Weitere Informationen zum geprüften SD-Schreibweg stehen in
-[`README.md`](../README.md), zum Release in
-[`RELEASE.md`](RELEASE.md) und zur öffentlichen Geheimnisprüfung in
-[`PUBLISHING.md`](PUBLISHING.md).
+[Alltag](DAILY_USE.md) · [Release-Handbuch](RELEASE.md) · [Vor Veröffentlichung prüfen](PUBLISHING.md) · [Startseite](../README.md)

@@ -24,6 +24,9 @@ Verwende das normale T95-Konto, für das du den Player eingerichtet hast.
 
 ## 🎧 Start: Kopfhörer und Musik bereitstellen
 
+Halte beide Fenster bis zum Ende geöffnet. In **Fenster 1** bedienst du die T95 per SSH.
+**Fenster 2** öffnest du in Teil B auf dem Linux-PC für die Übertragung.
+
 ### A. Kopfhörer verbinden und Ordner prüfen
 
 Mit [Bluetooth einfach bedienen](BLUETOOTH_CHEATSHEET.md#wieder-verbinden-und-für-musik-auswählen)
@@ -33,7 +36,7 @@ Die Ausgangswahl beginnt bei 20 % und hält die Wiedergabe zunächst an.
 
 Bleibe in diesem SSH-Fenster der T95. Den eingerichteten Musikordner anzeigen:
 
-**Auf der T95, normaler Player-Benutzer:**
+**Fenster 1 · T95 per SSH · Player-Benutzer**
 
 ```bash
 grep '^music_directory' "$HOME/.config/mpd/mpd.conf"
@@ -49,7 +52,7 @@ Standard ist der Ordner `Music` deines T95-Benutzers. Bei einer Einrichtung
 mit `--music-dir` gilt ein anderer Pfad. Verwende den **tatsächlich angezeigten
 Pfad**. Danach diese Abfrage starten:
 
-**Auf der T95, normaler Player-Benutzer:**
+**Fenster 1 · T95 per SSH · Player-Benutzer**
 
 ```bash
 read -r -p 'Musikordner aus der Ausgabe, ohne Anführungszeichen: ' T95_MUSIC_DIR
@@ -57,7 +60,7 @@ read -r -p 'Musikordner aus der Ausgabe, ohne Anführungszeichen: ' T95_MUSIC_DI
 
 Den vollständigen Pfad eingeben und Enter drücken. Dann prüfen:
 
-**Auf der T95, normaler Player-Benutzer:**
+**Fenster 1 · T95 per SSH · Player-Benutzer**
 
 ```bash
 ls -ld -- "$T95_MUSIC_DIR"
@@ -76,7 +79,7 @@ Beispielantworten sind `/home/alex/Musik/Mein Lied.mp3`, `192.168.178.50` und
 `alex`. Ersetze sie durch deinen eigenen PC-Dateipfad, die Box-Adresse und
 deinen T95-Benutzernamen. Pfade bei den folgenden Abfragen ohne Anführungszeichen eingeben.
 
-**Auf dem Linux-PC, normaler Benutzer:**
+**Fenster 2 · Linux-PC · normaler Benutzer**
 
 ```bash
 read -r -p 'Vollständiger Pfad deiner eigenen MP3 auf diesem PC: ' T95_AUDIO_FILE
@@ -84,7 +87,7 @@ read -r -p 'Vollständiger Pfad deiner eigenen MP3 auf diesem PC: ' T95_AUDIO_FI
 
 Den lokalen Dateipfad eingeben und Enter drücken. Dann die Datei prüfen:
 
-**Auf dem Linux-PC, normaler Benutzer:**
+**Fenster 2 · Linux-PC · normaler Benutzer**
 
 ```bash
 ls -l -- "$T95_AUDIO_FILE"
@@ -92,7 +95,7 @@ ls -l -- "$T95_AUDIO_FILE"
 
 **Ergebnis:** Die gewünschte MP3 wird angezeigt. Jetzt die Box-Adresse abfragen:
 
-**Auf dem Linux-PC, normaler Benutzer:**
+**Fenster 2 · Linux-PC · normaler Benutzer**
 
 ```bash
 read -r -p 'IP-Adresse der T95 aus dem Router: ' T95_IP
@@ -100,7 +103,7 @@ read -r -p 'IP-Adresse der T95 aus dem Router: ' T95_IP
 
 Die Adresse eingeben und Enter drücken. Danach den normalen T95-Benutzer abfragen:
 
-**Auf dem Linux-PC, normaler Benutzer:**
+**Fenster 2 · Linux-PC · normaler Benutzer**
 
 ```bash
 read -r -p 'Normaler Benutzername auf der T95: ' T95_LOGIN
@@ -109,7 +112,7 @@ read -r -p 'Normaler Benutzername auf der T95: ' T95_LOGIN
 Den Namen eingeben und Enter drücken. Anschließend kopieren. Ein Zeitstempel
 gibt der Testkopie einen neuen Namen; das Original auf dem PC bleibt erhalten.
 
-**Auf dem Linux-PC, normaler Benutzer:**
+**Fenster 2 · Linux-PC · normaler Benutzer**
 
 ```bash
 T95_TEST_NAME="t95-test-$(date +%Y%m%d-%H%M%S).mp3"
@@ -129,7 +132,7 @@ auch einen abweichenden Musikpfad mit Leerzeichen direkt auf der Box verwenden.
 Wechsle zurück in das **erste, mit der T95 verbundene Fenster**, als derselbe
 normale Benutzer wie beim Player. Den am PC ausgegebenen Dateinamen abfragen:
 
-**Auf der T95, normaler Player-Benutzer:**
+**Fenster 1 · T95 per SSH · Player-Benutzer**
 
 ```bash
 read -r -p 'Übertragener Testdateiname einschließlich .mp3: ' T95_TEST_NAME
@@ -138,7 +141,7 @@ read -r -p 'Übertragener Testdateiname einschließlich .mp3: ' T95_TEST_NAME
 Den Dateinamen eingeben und Enter drücken. Danach in den in A geprüften Ordner
 kopieren. `--backup=numbered` erhält eine vorhandene Zieldatei als nummerierte Sicherung.
 
-**Auf der T95, normaler Player-Benutzer:**
+**Fenster 1 · T95 per SSH · Player-Benutzer**
 
 ```bash
 ls -l -- "$HOME/$T95_TEST_NAME" &&
@@ -158,7 +161,7 @@ Für die oben übertragene Testdatei den folgenden Block ausführen. Im selben
 T95-Fenster bleiben, damit `T95_TEST_NAME` noch den übertragenen Namen enthält.
 `clear` leert nur die Warteschlange und löscht keine Musikdatei.
 
-**Auf der T95, normaler Player-Benutzer:**
+**Fenster 1 · T95 per SSH · Player-Benutzer**
 
 ```bash
 mpc update --wait

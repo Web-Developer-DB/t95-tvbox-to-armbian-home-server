@@ -132,8 +132,12 @@ requires inspecting the private journal and any subsequent changes.
 
 Supported scope: ext4, exFAT, FAT32, NTFS and Btrfs on one physical drive.
 Unix permissions, drivers and volume condition still apply. No automatic repair,
-formatting, force-unmounting or recursive permission changes. Hardware acceptance
-of the new implementation is pending.
+formatting, force-unmounting or recursive permission changes.
+
+**Partial hardware acceptance** – An update and a test with an exFAT drive passed on the T95.
+The test covered Samba reads and writes, ejection and reinsertion.
+Content comparison and multi-drive tests are pending. See the [checklist by filesystem](RESTORE-CHECKLIST.en.md)
+and the [separate NTFS UTF-8 filename test](../CHANGELOG.en.md).
 
 <!-- Compatibility anchors for older documentation links. -->
 <a id="-1-target-design"></a>

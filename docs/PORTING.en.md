@@ -13,17 +13,17 @@ H616 TV box. The v1.0.2 image is approved only for
 > firmware and stock boot log, connect 3.3 V TTL UART, and leave the eMMC
 > untouched. An unstable 5 V supply can look like a DRAM or boot failure.
 
-| Stage | Goal | Success criterion | If it fails |
-| --- | --- | --- | --- |
-| 0 | Preserve the original state | Photos, PCB marking, and stock log exist | do not flash |
-| 1 | Inventory the hardware | SoC, RAM, PMIC, UART, storage, and PHY are known | [Inventory](HARDWARE_IDENTIFICATION.en.md) |
-| 2 | Verify UART | Stock output at 115200/8N1 | [UART](UART_BRINGUP.en.md) |
-| 3 | Detect FEL | H616 is visible over USB | [FEL](FEL_BRINGUP.en.md) |
-| 4 | Build eGON | `eGON.BT0`, no media operation | [DRAM/PMIC](DRAM_PMIC.en.md) |
-| 5 | Evaluate the RAM test | plausible DRAM size | change DRAM/PMIC only |
-| 6 | Optional TOC0 SD test | local key only | document Secure Boot behavior |
-| 7 | Kernel and DTB | kernel reaches the root filesystem | [DTB](DTB_PORTING.en.md) |
-| 8 | Network and services | PHY, DHCP, and SSH | add Samba only afterwards |
+| Stage | Goal and next step |
+| --- | --- |
+| 0 · **Preserve the original state** | Photos, PCB marking, and stock log exist<br>do not flash |
+| 1 · **Inventory the hardware** | SoC, RAM, PMIC, UART, storage, and PHY are known<br>On failure, see [Inventory](HARDWARE_IDENTIFICATION.en.md) |
+| 2 · **Verify UART** | Stock output at 115200/8N1<br>On failure, see [UART](UART_BRINGUP.en.md) |
+| 3 · **Detect FEL** | H616 is visible over USB<br>On failure, see [FEL](FEL_BRINGUP.en.md) |
+| 4 · **Build eGON** | `eGON.BT0`, no media operation<br>On failure, see [DRAM/PMIC](DRAM_PMIC.en.md) |
+| 5 · **Evaluate the RAM test** | plausible DRAM size<br>change DRAM/PMIC only |
+| 6 · **Optional TOC0 SD test** | local key only<br>document Secure Boot behavior |
+| 7 · **Kernel and DTB** | kernel reaches the root filesystem<br>On failure, see [DTB](DTB_PORTING.en.md) |
+| 8 · **Network and services** | PHY, DHCP, and SSH<br>add Samba only afterwards |
 
 <a id="public-build-chain"></a>
 

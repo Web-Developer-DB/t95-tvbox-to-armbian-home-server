@@ -12,15 +12,42 @@ log.
 
 ## 🔎 Failure chain
 
-| Last visible marker | Classification | Check | Do not do |
-| --- | --- | --- | --- |
-| No text, including in FEL | wiring, voltage level, or power | 3.3 V TTL, GND, crossed RX/TX, 115200 8N1, power supply | connect 5 V TTL or RS-232 |
-| FEL is not detected | OTG/Boot ROM path | powered-off device, OTG port, UBOOT button only with board evidence | erase eMMC |
-| `eGON.BT0` starts, no `DRAM:` | SPL, PMIC, or DRAM | PMIC, DRAM type/clock, and board parameters | change DTB or root filesystem |
-| `DRAM:` visible, no U-Boot banner | SPL/U-Boot transition | BL31/U-Boot pair, build header, UART | reinstall Linux |
-| U-Boot banner, no `Starting kernel` | SD path, DTB, or boot script | boot partition, `armbianEnv.txt`, root UUID | select eMMC as boot target |
-| Kernel starts, root filesystem missing | root device or filesystem | `root=`, PARTUUID/UUID, ext4 integrity | investigate DHCP or Samba |
-| Login visible, no network | PHY/DTB/userspace | `end0`, link, DHCP journal | replace the bootloader |
+Find the last visible state in the UART log.
+
+**No text, including in FEL** · wiring, voltage level, or power
+
+- Check – 3.3 V TTL, GND, crossed RX/TX, 115200 8N1, power supply
+- **Avoid** – connecting 5 V TTL or RS-232
+
+**FEL is not detected** · OTG/Boot ROM path
+
+- Check – powered-off device, OTG port, UBOOT button only with board evidence
+- **Avoid** – erasing eMMC
+
+**`eGON.BT0` starts, no `DRAM:`** · SPL, PMIC, or DRAM
+
+- Check – PMIC, DRAM type/clock, and board parameters
+- **Avoid** – changing DTB or root filesystem
+
+**`DRAM:` visible, no U-Boot banner** · SPL/U-Boot transition
+
+- Check – BL31/U-Boot pair, build header, UART
+- **Avoid** – reinstalling Linux
+
+**U-Boot banner, no `Starting kernel`** · SD path, DTB, or boot script
+
+- Check – boot partition, `armbianEnv.txt`, root UUID
+- **Avoid** – selecting eMMC as boot target
+
+**Kernel starts, root filesystem missing** · root device or filesystem
+
+- Check – `root=`, PARTUUID/UUID, ext4 integrity
+- **Avoid** – investigating DHCP or Samba
+
+**Login visible, no network** · PHY/DTB/userspace
+
+- Check – `end0`, link, DHCP journal
+- **Avoid** – replacing the bootloader
 
 <a id="capture-a-log"></a>
 

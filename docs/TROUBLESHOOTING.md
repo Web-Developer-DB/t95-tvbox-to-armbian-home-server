@@ -10,8 +10,7 @@ Platine nicht mit dem T95-Image weiterarbeiten: [Hardware prüfen](HARDWARE_IDEN
 
 [Alltag](DAILY_USE.md) · [Zur Installation](INSTALLATION.md) · [Startseite](../README.md)
 
-> [!TIP]
-> **Beginne mit deinem sichtbaren Problem.** Wähle unten das Symptom und prüfe zuerst die einfachen Ursachen. Der jeweilige Abschnitt nennt PC oder T95 als Ausführungsort.
+**Meldung vom englischen Installer?** [Text nachschlagen und an der richtigen Stelle weitermachen](#installer-meldungen).
 
 | Symptom | Einstieg |
 | --- | --- |
@@ -24,11 +23,32 @@ Platine nicht mit dem T95-Image weiterarbeiten: [Hardware prüfen](HARDWARE_IDEN
 | 🔌 USB-Laufwerk fehlt oder lässt sich nicht auswerfen | [USB](#usb-laufwerk-fehlt-oder-ist-belegt) |
 | 🧩 Dashboard oder Bluetooth funktioniert nicht | [Zusatzmodule](#dashboard-oder-bluetooth-funktioniert-nicht) |
 
+<a id="installer-meldungen"></a>
+
+## Meldungen des SD-Installers
+
+**Linux-PC** · Vergleiche die Ausgabe mit diesen Meldungen.
+
+- `Missing tool:` – Ein Programm fehlt. [Pakete und Werkzeuge prüfen](#werkzeug-fehlt).
+- `No removable USB disk found. Connect a USB card reader and try again.` – Kein passendes USB-Gerät erkannt. [Kartenleser prüfen](#sd-karte-wird-nicht-erkannt).
+- `No matching target confirmed. No card written.` – Die Auswahl wurde abgebrochen oder der Gerätename passt nicht. [Karte erneut identifizieren](#sd-karte-wird-nicht-erkannt).
+- `SD card written, read back and verified.` – Die Karte ist bereit. [Box mit der SD starten](INSTALLATION.md#3-box-starten-und-netzwerkadresse-finden).
+
+<a id="keine-karte-geschrieben"></a>
+
+### Nur die Datei wurde vorbereitet
+
+`Preparation complete. No card written.` bedeutet, dass der Installer die persönliche Kopie vorbereitet und vor dem Schreiben beendet hat.
+
+1. [Installer erneut starten](INSTALLATION.md#2-persönliche-sd-karte-erstellen). Bei der Frage `Reuse your private copy with its existing password? [Y/n]` übernimmt **Enter** die geprüfte Kopie mit ihrem bisherigen Passwort.
+2. Bei `Write the microSD now? [y/N]` **Y** eingeben und Enter drücken. **Das ausgewählte USB-Medium wird gelöscht.** Größe, Modell und Seriennummer prüfen. Bei Unsicherheit ohne Gerätepfad mit Enter abbrechen.
+3. Erst nach erfolgreicher Rückleseprüfung mit [Schritt 3](INSTALLATION.md#3-box-starten-und-netzwerkadresse-finden) fortfahren.
+
 <a id="werkzeug-fehlt"></a>
 
 ## 🛠️ Werkzeug fehlt
 
-**Linux-PC · normaler Benutzer mit `sudo`.** Bei `Werkzeug fehlt: ...` zuerst
+**Linux-PC · normaler Benutzer mit `sudo`.** Bei `Missing tool: ...` zuerst
 die [PC-Pakete installieren](INSTALLATION.md#1-hardware-und-pc-vorbereiten).
 `debugfs`/`e2fsck` gehören zu `e2fsprogs`, `partprobe` zu `parted`.
 Führe Bash-Blöcke in Bash aus; PowerShell versteht sie nicht.
@@ -102,9 +122,10 @@ Die eMMC wird zur Reparatur nicht gelöscht.
 read -r -p 'IP-Adresse der T95: ' T95_IP
 ```
 
-Die Routeradresse eingeben und Enter drücken. **Auf dem PC, normaler Benutzer:**
+Gib die **IPv4-Adresse der T95** aus der [Geräteliste des Routers](INSTALLATION.md#t95-in-der-router-geraeteliste) ein.
+Die Router-IP öffnet nur die Verwaltung des Routers. Drücke Enter.
 
-**Auf dem Linux-PC, normaler Benutzer; `sudo` wo angegeben:**
+**Im selben PC-Terminal für die erste Anmeldung**
 
 ```bash
 ssh -v "root@$T95_IP"
@@ -175,7 +196,7 @@ Mount prüfen. Der Freigabename allein sagt nichts über den Datenträger aus.
 
 Öffne auf dem **Client-PC im Dateimanager** die Serveradresse
 `smb://<T95-IP>/T95-DATA`, unter Windows `\\<T95-IP>\T95-DATA`.
-Ersetze `<T95-IP>` durch die Routeradresse. Verwende den normalen
+Ersetze `<T95-IP>` durch die **IPv4-Adresse der T95** aus der [Geräteliste des Routers](INSTALLATION.md#t95-in-der-router-geraeteliste). Verwende den normalen
 Linux-Benutzernamen und dessen **Samba-Passwort**. Ein falsches gespeichertes
 Clientpasswort gegebenenfalls im Dateimanager ersetzen.
 
@@ -252,10 +273,8 @@ t95-dashboard status
 t95-bluetooth status
 ```
 
-`command not found` bedeutet, dass der jeweilige Helfer noch nicht installiert
-ist. Lokale Aufrufe mit `server/setup/t95_setup.py` benötigen einen Checkout
-von **`main`**; der PC-Checkout vom Release-Tag enthält die aktuellen
-Zusatzmodule nicht. Siehe [Setup-Quellstand](../server/setup/README.md#lokaler-checkout).
+Bei `command not found` zuerst prüfen, ob du auf der T95 angemeldet bist und das jeweilige Modul installiert hast.
+Für lokale Aufrufe von `server/setup/t95_setup.py` verwende auf der T95 einen [separaten Checkout von `main`](../server/setup/README.md#lokaler-checkout). Die Werkzeuge auf dem PC sind an den Release-Tag gebunden und können von `main` abweichen.
 
 Ein vollständiges [SD-Backup](BACKUP.md) ist ein optionaler Rückweg. Einzelheiten, Rücknahme
 und Audio-Diagnose stehen in [Dashboard](SSH_DASHBOARD.md),

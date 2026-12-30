@@ -136,6 +136,11 @@ dpkg-query -W -f='${binary:Package}\t${Version}\t${Status}\n' \
   linux-image-current-sunxi64 linux-dtb-current-sunxi64
 ```
 
+**Bei der Erstinstallation hier aufhören.** `apt-mark showhold` muss beide oben genannten Paketnamen enthalten. `uname -r` muss `6.18.48-current-sunxi64` melden. [Zurück zu Schritt 5](INSTALLATION.md#5-kernel-und-dtb-vor-updates-schützen) · [Nach der Installation](INSTALLATION.md#nach-der-installation)
+
+<details>
+<summary>Nur für ein bewusst geplantes Kernel- und DTB-Upgrade – Sperren entfernen</summary>
+
 Vor einem bewusst geplanten Kernel-/DTB-Upgrade ein Vollbackup erstellen,
 UART bereithalten und anschließend erneut Kaltstart, DTB, AC300 und Netzwerk
 prüfen:
@@ -145,6 +150,8 @@ sudo apt-mark unhold linux-image-current-sunxi64 linux-dtb-current-sunxi64
 sudo apt update
 sudo apt full-upgrade
 ```
+
+</details>
 
 Die Sperre ersetzt keine Sicherheitsbewertung und ist keine pauschale
 Abschaltung aller Debian-Sicherheitsupdates.

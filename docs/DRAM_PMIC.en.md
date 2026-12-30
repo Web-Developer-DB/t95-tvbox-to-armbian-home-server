@@ -4,8 +4,9 @@
 
 [Deutsch](DRAM_PMIC.md) | **English**
 
-The T95 reference uses DDR3, 2 GiB, 600 MHz, and AXP313A DCDC3 at 1.36 V.
-These values are confirmed only for the tested board.
+The **2 GB reference board** (`H616-T95MAX-AXP313A-V3.0`) uses 2 GiB DDR3 at 600 MHz and AXP313A DCDC3 at 1.36 V. Determine the values independently on other boards.
+
+[The v1.0.2 RAM tests](VALIDATION.en.md#ram-v102) cover both capacities. [Patch 0004](CHANGES_FROM_ARMBIAN.en.md#change-ram) extends U-Boot detection. The values below describe the original DRAM initialization.
 
 In the stable tested `v1.0.1` release, both SPL and the Linux DTB set the
 `dcdc3` minimum and maximum to `1360000` µV. This prevents Linux from lowering

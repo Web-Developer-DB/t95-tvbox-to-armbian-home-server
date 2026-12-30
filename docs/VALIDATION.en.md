@@ -4,8 +4,13 @@
 
 [Deutsch](VALIDATION.md) | **English**
 
-The `v1.0.2` release uses the tested preview image for both RAM variants.
-See [RAM and first-login results](#ram-v102) for the scope of each test.
+**What do the tests cover?**
+
+- **[RAM and first login in v1.0.2](#ram-v102)** · The release uses the preview image tested on both variants. Measurements cover 2 GB and 4 GB. The revised regional setup was tested on the 2 GB board.
+- **[Samba and USB](../server/samba-usb/docs/RESTORE-CHECKLIST.en.md)** · The reference setup passed. The newer USB implementation has partial results for one exFAT stick. A content comparison and multi-drive tests remain open.
+- **[Dashboard and Bluetooth](#dashboard-and-bluetooth)** · The module section separates confirmed steps and pending checks.
+- **[Guide acceptance](#installation-guide-acceptance)** · A full run on a separate microSD and the reader walkthrough are pending.
+
 The hardware and module checks below include earlier baseline tests.
 
 This summary contains generic results only. Raw UART logs, local IP and MAC
@@ -19,27 +24,28 @@ public repository.
 
 ## 🔎 Hardware and boot path
 
-| Test | Result | Meaning |
-|---|---|---|
-| Board match | passed | `H616-T95MAX-AXP313A-V3.0` |
-| FEL detection | passed | SoC identified as Allwinner H616 |
-| TOC0 from microSD | passed | custom loader starts autonomously from SD |
-| DRAM | passed | U-Boot reports 2048 MiB |
-| DRAM voltage in Linux DTB | passed | AXP313A DCDC3 minimum/maximum are both 1,360,000 µV |
-| AXP313/AC300 | passed | EPHY responds; reset and pre-initialization successful |
-| Ext4 boot script | passed | kernel and initramfs loaded from SD |
-| Linux userspace | passed | systemd and multi-user target reached |
-| End-user boot | passed | T95 starts from powered-off state using microSD |
-| Clean shutdown | passed | system shuts down cleanly and restarts |
-| File access | passed | files reachable through configured server path |
-| Ethernet | passed | `end0`, 100 Mbit/s full duplex |
-| DHCP and SSH | passed | lease and Armbian first-run setup on source image |
-| Samba `T95-DATA` | passed | authenticated SMB2/SMB3 share on T95 |
-| USB automount/usershares | passed | dynamic shares, safe eject, re-insertion |
-| VLC over SMB | passed | local network playback tested |
-| eMMC as ext4 data drive | passed | internal storage usable as data medium |
-| Armbian boot from eMMC | failed | SD remains the verified boot path |
-| Android eMMC | unchanged | no read/write operation in release path |
+**Board match passed** · `H616-T95MAX-AXP313A-V3.0`
+
+| Test | Reference result |
+| --- | --- |
+| FEL detection | ✅ passed · SoC identified as Allwinner H616 |
+| TOC0 from microSD | ✅ passed · custom loader starts autonomously from SD |
+| DRAM | ✅ passed · U-Boot reports 2048 MiB on the 2 GB reference board |
+| DRAM voltage in Linux DTB | ✅ passed · AXP313A DCDC3 minimum and maximum are both 1,360,000 µV |
+| AXP313/AC300 | ✅ passed · EPHY responds; reset and pre-initialization successful |
+| Ext4 boot script | ✅ passed · kernel and initramfs loaded from SD |
+| Linux userspace | ✅ passed · systemd and multi-user target reached |
+| End-user boot | ✅ passed · T95 starts from powered-off state using microSD |
+| Clean shutdown | ✅ passed · system shuts down cleanly and restarts |
+| File access | ✅ passed · files reachable through configured server path |
+| Ethernet | ✅ passed · `end0`, 100 Mbit/s full duplex |
+| DHCP and SSH | ✅ passed · lease and Armbian first-run setup on source image |
+| Samba `T95-DATA` | ✅ passed · authenticated SMB2/SMB3 share on T95 |
+| USB automount and usershares | ✅ passed · dynamic shares, safe eject, re-insertion |
+| VLC over SMB | ✅ passed · local network playback tested |
+| eMMC as ext4 data drive | ✅ passed · internal storage usable as data medium |
+| Armbian boot from eMMC | **failed** · SD remains the verified boot path |
+| Android eMMC | **unchanged** · no read/write operation in release path |
 
 UART capture used an external
 [RP2040-Zero UART adapter project](https://github.com/Web-Developer-DB/rp2040-zero-uart-adapter)
@@ -72,14 +78,14 @@ asset.
 
 ## 📦 Release files
 
-| File | SHA-256 |
-|---|---|
-| hardened raw image, extracted | `d755d622c180c05e9cedbe6f98d16e47f6787bbb9eab8f69d46be80255545570` |
-| v1.0.2 (`.img.xz`) | `f46e0913f95f0c177a4a6f4f6009dd1cf78a5857dd45f53b57cb2baafcac2914` |
-| `install-t95-v1.0.2.sh` | `f4ca72c4c507045278a1b32a90672f38f1df20c17b2e922413f1a81bc45a8367` |
-| T95 TOC0 / U-Boot | `07e6b02e0ec82fb4bd13a279476f41dd9fa2c1418e032804f12ca3cba40c6ec8` |
-| T95/Tanix 6.18 DTB | `b4b0b19d8287663f79efc59e50fc0a7408f7a5a0900d2cc162bfb8a72834857e` |
-| Armbian source image, XZ | `f08a37afef45bca2b2a727b2d5e48d1d7521ff533f7ebc0ec03f52ada677870c` |
+SHA-256 digests of the verified files
+
+- hardened raw image, extracted<br>`d755d622c180c05e9cedbe6f98d16e47f6787bbb9eab8f69d46be80255545570`
+- v1.0.2 (`.img.xz`)<br>`f46e0913f95f0c177a4a6f4f6009dd1cf78a5857dd45f53b57cb2baafcac2914`
+- `install-t95-v1.0.2.sh`<br>`f4ca72c4c507045278a1b32a90672f38f1df20c17b2e922413f1a81bc45a8367`
+- T95 TOC0 / U-Boot<br>`07e6b02e0ec82fb4bd13a279476f41dd9fa2c1418e032804f12ca3cba40c6ec8`
+- T95/Tanix 6.18 DTB<br>`b4b0b19d8287663f79efc59e50fc0a7408f7a5a0900d2cc162bfb8a72834857e`
+- Armbian source image, XZ<br>`f08a37afef45bca2b2a727b2d5e48d1d7521ff533f7ebc0ec03f52ada677870c`
 
 The loader starts at byte 8192. The signed first 40 KiB are unchanged.
 `SHA256SUMS` covers the other six files in the seven-file upload set.
@@ -93,11 +99,9 @@ personally tested the documented Bluetooth and dashboard steps and confirmed
 they work. This feedback supplements automated setup tests and earlier
 reference-installation evidence.
 
-| Check | Result | Evidence |
-| --- | --- | --- |
-| Documented dashboard steps | passed | Project maintainer's confirmation on 2026-10-17 |
-| Documented Bluetooth steps | passed | Project maintainer's confirmation on 2026-10-17 |
-| Setup installation, removal, and failures in a test environment | passed | 37 automated tests with simulated APT/systemd/BlueZ; updated 2026-10-19 |
+- **Documented dashboard steps** · ✅ passed · Project maintainer's confirmation on 2026-10-17
+- **Documented Bluetooth steps** · ✅ passed · Project maintainer's confirmation on 2026-10-17
+- **Setup installation, removal, and failures in a test environment** · ✅ passed · 37 automated tests with simulated APT/systemd/BlueZ; updated 2026-10-19
 
 **2026-10-19 — changed audio rollback:** configuration archives are now created
 before APT; existing legacy MPD configuration and recorded service states are
@@ -143,20 +147,18 @@ tracked separately from the confirmed steps.
 
 ## 🔌 New Samba/USB implementation — 2026-10-19
 
-| Check | Status |
-| --- | --- |
-| 79 Samba/USB tests with simulated system effects (2026-10-20) | Passed; includes missing mount directories, focused USB inventory and current-attachment status mapping |
-| 37 setup tests including dashboard USB help | Passed |
-| udev rule syntax | Passed |
-| Package manifests: 25 Samba + 14 dashboard entries | Passed |
-| All eight audit findings addressed in code | Covered by automated tests |
-| Update of an existing T95 setup at `aef4e9f` | Confirmed on hardware; see partial acceptance below |
-| Existing fixed shares and Samba configuration after update | Unchanged; file comparison reported no differences |
-| Already mounted exFAT drive after update | Share detected; read/write permission checks passed |
-| exFAT eject with power-off and resumption after failure | Confirmed on T95 at `52b6be1`; LED off, operation `powered-off` |
-| exFAT after reconnection | New diskseq, no inherited guard, automatically mounted and shared |
-| exFAT: actual Samba read/write access | Confirmed by the maintainer; separate content/checksum comparison not recorded |
-| Filesystem matrix, 20 ext4 cycles and multiple devices | Pending |
+- **79 Samba/USB tests with simulated system effects (2026-10-20)** · Passed; includes missing mount directories, focused USB inventory and current-attachment status mapping
+- **37 setup tests including dashboard USB help** · Passed
+- **udev rule syntax** · Passed
+- **Package manifests: 25 Samba + 14 dashboard entries** · Passed
+- **All eight audit findings addressed in code** · Covered by automated tests
+- **Update of an existing T95 setup at `aef4e9f`** · Confirmed on hardware; see partial acceptance below
+- **Existing fixed shares and Samba configuration after update** · Unchanged; file comparison reported no differences
+- **Already mounted exFAT drive after update** · Share detected; read/write permission checks passed
+- **exFAT eject with power-off and resumption after failure** · Confirmed on T95 at `52b6be1`; LED off, operation `powered-off`
+- **exFAT after reconnection** · New diskseq, no inherited guard, automatically mounted and shared
+- **exFAT: actual Samba read/write access** · Confirmed by the maintainer; separate content/checksum comparison not recorded
+- **Filesystem matrix, 20 ext4 cycles and multiple devices** · Pending
 
 **Partial acceptance on 2026-10-19, revision `aef4e9f`:** The maintainer ran
 the update on the existing T95 installation and provided terminal output.
@@ -234,14 +236,16 @@ in the accepted functional scope.
 
 Both tests used the same image as the release. U-Boot probes up to 4 GiB.
 
-| Board | Linux `MemTotal` | Device tree RAM | `memtester` |
-| --- | --- | --- | --- |
-| 2 GB | 2,020,604 kB | 2 GiB | `1400M 3` passed |
-| 4 GB | 4,013,584 kB | 4 GiB | `3700M 3` passed |
+| Board | RAM and memory test |
+| --- | --- |
+| 2 GB | Linux `MemTotal` · 2,020,604 kB<br>Device Tree · 2 GiB<br>`memtester` · `1400M 3` passed |
+| 4 GB | Linux `MemTotal` · 4,013,584 kB<br>Device Tree · 4 GiB<br>`memtester` · `3700M 3` passed |
 
 The [4 GB community report](https://github.com/Web-Developer-DB/t95-tvbox-to-armbian-home-server/issues/1#issuecomment-8164589784)
 also confirms cold boot, Ethernet and SSH using the original preview installer.
 The revised regional setup was tested separately on the 2 GB box.
+
+[About patch 0004](CHANGES_FROM_ARMBIAN.en.md#change-ram) · [Return to login](INSTALLATION.en.md#4-first-ssh-login-and-normal-user) · [Continue with step 5](INSTALLATION.en.md#5-protect-the-kernel-and-dtb-before-updates)
 
 ## Manual first login with the 4 GB preview on a 2 GB box
 
@@ -266,20 +270,29 @@ The time zone remained `Europe/Berlin`.
 
 ## ✅ Installation guide acceptance
 
-**2026-10-17 status: open.** The reorganized guide received editorial/static
-checks; a full run of this exact user path on a separate SD is outstanding.
-Existing hardware results and the confirmed dashboard/Bluetooth steps are separate.
+**Open.** A complete run of the [installation guide](INSTALLATION.en.md) on a separate SD remains outstanding. The hardware and module tests above cover individual functions.
+
+### Reader walkthrough for both audiences
+
+Start at the [README](../README.en.md). Record language, screen size, detours, questions and unnecessary backtracking. Exclude personal credentials.
+
+- [ ] **First visit on a phone.** A newcomer finds the board photo, stop condition, erase target and first step. Show an unknown marking as a test case. The reader stops before installing.
+- [ ] **Quick installation.** On a matching board, the reader distinguishes the T95 address from the router address, signs in with the new account, checks the kernel version and both holds and knows they can stop after step 5.
+- [ ] **Technical details.** A second reader explains the holds, finds evidence for the 4 GB model, identifies the scope of the revised regional setup test and returns directly to the installation step.
+- [ ] **Optional services.** Choose a new Samba installation or an update, identify where `T95-DATA` lives and reopen a test file written by the client. Separately, find the Bluetooth path without Samba.
+
+[Go to the spare card test](#sd-test)
+
+### Earlier documentation review
 
 **Documentation checks on 2026-10-17:**
 
-| Check | Result |
-| --- | --- |
-| Relative links, images, language links in all 65 Markdown documents | passed; existing anchors in the edited documents preserved |
-| Executable Bash examples and the 21 shell scripts | 338 example blocks and 21 scripts pass `bash -n` |
-| Existing setup tests | 16 passed; simulated APT/systemd/BlueZ |
-| Samba/dashboard manifests | all 34 entries match; changed documentation hashes refreshed |
-| Backup examples taken directly from both guides | 22 checks passed in temporary directories |
-| Local Markdown preview at 1280 px and 390 px viewport width | both languages checked; quick navigation visible without scrolling; separate adjacent hardware/kernel alerts; original photo 320 px; no page overflow |
+- **Relative links, images, language links in all 65 Markdown documents** · passed; existing anchors in the edited documents preserved
+- **Executable Bash examples and the 21 shell scripts** · 338 example blocks and 21 scripts pass `bash -n`
+- **Existing setup tests** · 16 passed; simulated APT/systemd/BlueZ
+- **Samba/dashboard manifests** · all 34 entries match; changed documentation hashes refreshed
+- **Backup examples taken directly from both guides** · 22 checks passed in temporary directories
+- **Local Markdown preview at 1280 px and 390 px viewport width** · both languages checked; quick navigation visible without scrolling; separate adjacent hardware/kernel alerts; original photo 320 px; no page overflow
 
 The backup checks cover portable checksum creation, unchanged/moved archives,
 legacy absolute-path manifests after moving, and a damaged selected copy while
@@ -296,6 +309,10 @@ A complete run on a separate SD remains open.
 The added Ubuntu network-discovery guide was checked for command options,
 Bash syntax, links, and layout; no real home-network scan was performed.
 
+<a id="sd-test"></a>
+
+### Practical checks on a separate microSD
+
 A reviewer with basic terminal/SSH skills should follow
 [installation](INSTALLATION.en.md) without extra verbal instructions. Preserve
 the working production card as recovery.
@@ -303,8 +320,12 @@ the working production card as recovery.
 - [ ] Record exact PCB, date, reviewer, and image version.
 - [ ] Prepare the Linux PC; identify source versions and SD target without help.
 - [ ] Complete download/checks, password personalization, and verified SD writing.
-- [ ] Cold boot, locate router address, log in as root, and finish Armbian first-run setup.
+- [ ] Cold boot, find the IPv4 address of the T95, sign in as `root` and complete Armbian setup.
 - [ ] Reconnect as normal user; check sudo, kernel version, and both holds.
+- [ ] Recognize that the base system is ready after step 5.
+
+**Optional checks by use case**
+
 - [ ] Optional backup path: create the base-system backup and verify archive/checksum.
 - [ ] Install Samba with explicit SD storage; test the fixed share without USB.
 - [ ] Write/read a client test file; identify the Samba password correctly.

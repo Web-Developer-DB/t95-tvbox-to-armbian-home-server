@@ -9,18 +9,15 @@ hier eine eigene Projektkonfiguration für die T95 und ihre USB-Anschlüsse.
 Unterstützte USB-Sticks, SSDs und Festplatten werden automatisch eingebunden
 und einzeln freigegeben. PC, Handy und VLC können darauf zugreifen.
 
-**Beim Auswerfen eines Laufwerks bleiben die anderen nutzbar.** Der Automounter
-läuft weiter und nimmt auch währenddessen neue USB-Geräte an.
-Die feste Freigabe `T95-DATA` liegt beim empfohlenen Erststart auf der System-SD
-unter `/srv/t95-sd-data/Share`; USB-Freigaben sind davon unabhängig.
+**Wie möchtest du starten?**
 
-| Dein Ziel | Hier geht es weiter |
-| --- | --- |
-| 🚀 Neuer Dateiserver | [Voraussetzungen](#voraussetzungen) → [Einrichten](#dateiserver-einrichten) |
-| 🔄 Vorhandene Einrichtung aktualisieren | [Update ohne Ersatz der Samba-Konfiguration](#vorhandene-einrichtung-aktualisieren) |
-| 📂 Dateien öffnen | [PC, Handy und VLC](#zugriff-von-clients-und-vlc) |
-| ⏏️ Laufwerk abziehen | [Gezielt sicher auswerfen](#usb-sicher-auswerfen) |
-| 🔎 Fehler verstehen | [Status und Fehlerhilfe](docs/TROUBLESHOOTING.md) |
+- **Neuer Dateiserver** – [Voraussetzungen prüfen](#voraussetzungen) → [neu einrichten](#dateiserver-einrichten) → [Zugriff testen](#nach-der-installation-prüfen).
+- **Samba ist schon eingerichtet** – [Aktualisieren und Konfiguration behalten](#vorhandene-einrichtung-aktualisieren).
+- **Im Alltag** – [Dateien am PC, Handy oder in VLC öffnen](#zugriff-von-clients-und-vlc) · [USB sicher auswerfen](#usb-sicher-auswerfen) · [Hilfe](docs/TROUBLESHOOTING.md).
+
+Beim empfohlenen Erststart liegt die feste Freigabe `T95-DATA` auf der System-SD unter
+`/srv/t95-sd-data/Share`. Sie funktioniert auch ohne USB-Laufwerk. Jedes unterstützte
+USB-Dateisystem erhält nach dem Einhängen eine eigene Freigabe.
 
 > [!IMPORTANT]
 > **Neue USB-Verwaltung vom 19.10.2026:** Die Auditkorrekturen sind automatisiert
@@ -35,7 +32,7 @@ unter `/srv/t95-sd-data/Share`; USB-Freigaben sind davon unabhängig.
 
 - T95 mit geprüftem Armbian, normalem SSH-Benutzer und `sudo`.
 - [Kernel-/DTB-Sperre](../../docs/INSTALLATION.md#5-kernel-und-dtb-vor-updates-schützen) gesetzt; Internet für die Installation.
-- ext4, exFAT, FAT32 oder NTFS auf gesundem USB-Datenträger. Bei ext4 gelten die vorhandenen Linux-Dateirechte weiter.
+- Nur für zusätzliche USB-Freigaben werden Laufwerke benötigt. Verwende ext4, exFAT, FAT32 oder NTFS auf gesundem USB-Datenträger. Bei ext4 gelten die vorhandenen Linux-Dateirechte weiter.
 - Btrfs: nur ein physisches Laufwerk, auch mit Subvolumes. LUKS, LVM, RAID und Btrfs über mehrere Laufwerke sind nicht abgedeckt.
 - Ausreichende Stromversorgung; Festplatten bei Bedarf extern versorgen.
 
@@ -81,26 +78,6 @@ kennt, wird kein Erfolg gemeldet und die Projektkonfiguration zurückgenommen.
 Die Box kontrolliert neu starten und denselben Installationsaufruf wiederholen.
 Bei aktivem Linger genügt ein neuer SSH-Login allein nicht.
 
-<a id="vorhandene-einrichtung-aktualisieren"></a>
-
-## 🔄 Vorhandene Einrichtung aktualisieren
-
-**Voraussetzung:** aktuelle geprüfte Repository-Kopie; im Modulordner
-`server/samba-usb`. Eigene Änderungen vor dem Aktualisieren der Kopie prüfen.
-
-**Auf der T95, normaler SSH-Benutzer:**
-
-```bash
-sha256sum -c MANIFEST.sha256
-sudo T95_USER="$(id -un)" ./scripts/restore-samba-usb-setup.sh --update
-```
-
-Erwartet: `Fertig. Bestehende Samba-Konfiguration erhalten.` Samba-Passwörter,
-Datenpfad und eigene Samba-Freigaben bleiben erhalten. Fehlende notwendige
-Samba-Einstellungen werden mit Korrekturhinweisen gemeldet. Der Update-Modus
-ersetzt sie nicht automatisch. udiskie wird zur Übernahme seiner Einstellungen
-neu gestartet; vorhandene Mounts werden mit den Freigaben abgeglichen.
-
 <a id="nach-der-installation-prüfen"></a>
 
 ## ✅ Nach der Installation prüfen
@@ -142,6 +119,9 @@ Freigabe oder fehlende ext4-Rechte wird durch das Setup nicht automatisch geänd
 
 ## ⏏️ USB sicher auswerfen
 
+Speichere offene Dateien und beende Zugriffe auf das gewählte Laufwerk. Der Auswurf betrifft alle seine Partitionen.
+Der Automounter läuft für die anderen Laufwerke weiter. Der [Mehrgerätetest auf der Box](docs/RESTORE-CHECKLIST.md) steht noch aus.
+
 **Auf der T95, normaler SSH-Benutzer:**
 
 ```bash
@@ -160,11 +140,11 @@ sudo usb-eject "$T95_SHARE"
 **Das gesamte zugehörige Laufwerk wird ausgeworfen, einschließlich seiner
 weiteren Partitionen und Freigaben.** Andere physische Laufwerke bleiben nutzbar.
 
-| Meldung | Bedeutung und nächster Schritt |
-| --- | --- |
-| `USB-Datenträger kann entfernt werden.` | Abschalten durch Geräteentfernung bestätigt; abziehen. |
-| `Sicher ausgehängt; Hardware bleibt eingeschaltet. Du kannst das Laufwerk abziehen.` | Mounts und Freigaben entfernt; gezielte Wieder-Einhängesperre aktiv. Abziehen ist freigegeben. |
-| `FEHLER: Auswurf unvollständig…` | Nicht abziehen. Status prüfen, offene Dateien/Terminalordner schließen und erneut versuchen. |
+**Welche Meldung erscheint?**
+
+- `USB-Datenträger kann entfernt werden.`<br>Abschalten durch Geräteentfernung bestätigt; abziehen.
+- `Sicher ausgehängt; Hardware bleibt eingeschaltet. Du kannst das Laufwerk abziehen.`<br>Mounts und Freigaben entfernt; gezielte Wieder-Einhängesperre aktiv. Abziehen ist freigegeben.
+- `FEHLER: Auswurf unvollständig…`<br>Nicht abziehen. Status prüfen, offene Dateien/Terminalordner schließen und erneut versuchen.
 
 Bei einem Fehler können bereits einzelne Partitionen ausgehängt sein. Die
 Sperre betrifft weiterhin nur dieses Laufwerk. Derselbe Aufruf kann einen
@@ -172,6 +152,28 @@ unterbrochenen Vorgang wieder aufnehmen. Nach erfolgreichem Aushängen bleibt
 das Laufwerk bis zum Abziehen gegen automatisches Einbinden gesperrt.
 Wiedereinstecken erzeugt wieder eine Freigabe; auch ein Rechnerneustart hebt
 Laufzeitsperren auf.
+
+<a id="vorhandene-einrichtung-aktualisieren"></a>
+
+## 🔄 Vorhandene Einrichtung aktualisieren
+
+**Voraussetzung:** aktuelle geprüfte Repository-Kopie; im Modulordner
+`server/samba-usb`. Eigene Änderungen vor dem Aktualisieren der Kopie prüfen.
+
+**Auf der T95, normaler SSH-Benutzer:**
+
+```bash
+sha256sum -c MANIFEST.sha256
+sudo T95_USER="$(id -un)" ./scripts/restore-samba-usb-setup.sh --update
+```
+
+Erwartet: `Fertig. Bestehende Samba-Konfiguration erhalten.` Samba-Passwörter,
+Datenpfad und eigene Samba-Freigaben bleiben erhalten. Fehlende notwendige
+Samba-Einstellungen werden mit Korrekturhinweisen gemeldet. Der Update-Modus
+ersetzt sie nicht automatisch. udiskie wird zur Übernahme seiner Einstellungen
+neu gestartet; vorhandene Mounts werden mit den Freigaben abgeglichen.
+
+[Anschließend Status und Dateizugriff prüfen](#nach-der-installation-prüfen).
 
 <a id="einrichtung-zurücknehmen"></a>
 <a id="konfiguration-wiederherstellen"></a>
@@ -210,6 +212,8 @@ rekursiven Änderungen vorhandener Dateirechte.
 
 [Technische Referenz](docs/SAMBA-USB-SETUP.md) · [Fehlerhilfe](docs/TROUBLESHOOTING.md) ·
 [Abnahmecheckliste](docs/RESTORE-CHECKLIST.md) · [Audit und Testgrenzen](../../docs/SAMBA_USB_AUDIT.md)
+
+[Änderungsprotokoll](CHANGELOG.md) · [Hinweise zur Veröffentlichung](docs/GITHUB-PUBLISH.md) · [Zurück zur Auswahl der Dienste](../../docs/INSTALLATION.md#nach-der-installation)
 
 <!-- Compatibility anchors for older documentation links. -->
 <a id="-einrichtung-zurücknehmen"></a>

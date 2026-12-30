@@ -1,33 +1,59 @@
 # T95 TV box → Armbian home server
 
-**[Deutsch](README.md)** | English
+[Deutsch](README.md) · **English** · [v1.0.2](https://github.com/Web-Developer-DB/t95-tvbox-to-armbian-home-server/releases/tag/v1.0.2)
+
+Armbian boots from microSD. Connect the T95 to your router with an Ethernet
+cable and manage it over SSH from your PC.
 
 > [!IMPORTANT]
-> **[v1.0.2](https://github.com/Web-Developer-DB/t95-tvbox-to-armbian-home-server/releases/tag/v1.0.2) · One image for 2 GB and 4 GB of RAM**
-> on `H616-T95MAX-AXP313A-V3.0`. The English installer prepares a private
-> microSD. Choose your country, time zone and language at first login.
-> [Install with one command](docs/INSTALLATION.en.md#2-create-your-personal-sd-card).
+> **Is your board supported?** Disconnect power before opening the box.
+> Compare the marking with the [board photos](#hardware-photos).
+> Only `H616-T95MAX-AXP313A-V3.0` with 2 or 4 GB of RAM has been tested.
+> If the marking differs or is unclear, [stop here](docs/HARDWARE_IDENTIFICATION.en.md).
 
-Turn the verified T95 TV box into a small home server. Armbian boots from a
-microSD card and connects the box to your home network using Ethernet. From a
-PC, manage the server over SSH (remote access) and share files using Samba.
+**[🚀 Set up the base system in 5 steps](docs/INSTALLATION.en.md)**
 
-**[🚀 Start installation](docs/INSTALLATION.en.md)** · **[🧭 Daily use](docs/DAILY_USE.en.md)** · **[🛟 Get help](docs/TROUBLESHOOTING.en.md)**
+You need a Linux PC with internet access and at least 6 GB free, a USB card reader and a microSD card.
+**The selected USB drive will be erased.** The internal eMMC stays unchanged.
 
-![Overview of the T95 with Armbian on microSD and USB storage connected to a router, with PC access over SSH and Samba](docs/images/t95-network-overview-en.svg)
+[Daily use](docs/DAILY_USE.en.md) · [Help](docs/TROUBLESHOOTING.en.md) · [Technical reference](docs/TECHNICAL_REFERENCE.en.md) · [Test results](docs/VALIDATION.en.md#ram-v102)
 
-<a id="optional-extensions"></a>
-## 🧩 What can the home server do?
+<a id="install-the-home-server"></a>
 
-Set up these extensions after the base installation and kernel hold.
+## 🚀 Set up the server
 
-| Feature | What you can do | Guide |
-| --- | --- | --- |
-| 📂 File server | Share supported USB drives on your network and eject them safely | [Samba and USB](server/samba-usb/README.en.md) |
-| 📊 SSH dashboard | See SD writes since boot and in total, disk space and logged SD errors at login | [Dashboard](docs/SSH_DASHBOARD.en.md) |
-| 🎧 Bluetooth music player | Play music through connected headphones or a speaker | [Bluetooth player](server/bluetooth/README.en.md) |
+1. [Check the board, card reader and PC](docs/INSTALLATION.en.md#1-prepare-the-hardware-and-pc)
+2. [Create your personal microSD](docs/INSTALLATION.en.md#2-create-your-personal-sd-card)
+3. [Start the box and find its IP address](docs/INSTALLATION.en.md#3-boot-the-box-and-find-its-network-address)
+4. [Sign in over SSH and create a user](docs/INSTALLATION.en.md#4-first-ssh-login-and-normal-user)
+5. [Protect the kernel and DTB before updates](docs/INSTALLATION.en.md#5-protect-the-kernel-and-dtb-before-updates)
 
-Find more applications with ARM64 support in the [Armbian software catalogue](https://docs.armbian.com/software/).
+**The base system is ready after step 5.** Keep both packages on hold during normal use. You can now install updates and [set up Samba, the dashboard or Bluetooth](#optional-extensions).
+
+<details>
+<summary>Why is step 5 required?</summary>
+
+The kernel controls the hardware. The DTB describes your board to the kernel. A replacement can prevent boot or disable Ethernet.
+[Check both package holds](docs/INSTALLATION.en.md#5-protect-the-kernel-and-dtb-before-updates). See the [release guide](docs/RELEASE.en.md#protect-kernel-and-dtb) for a planned kernel upgrade.
+
+</details>
+
+<details>
+<summary>What does my PC need? Can I use Windows?</summary>
+
+Use native Linux with Bash if possible. Have the matching power supply and an Ethernet cable ready. Allow about 1.6 GB in `/tmp`.
+The English installer looks for removable USB readers listed as
+`/dev/sdX` with `TRAN=usb`, `RM=1` and `TYPE=disk`. On Windows, the reader
+must appear this way in WSL2. The installer writes a private copy with your password to the card. Choose your country, time zone and language at first login. [Check the requirements](docs/INSTALLATION.en.md#1-prepare-the-hardware-and-pc).
+
+</details>
+
+<details>
+<summary>How do the box, router and PC connect?</summary>
+
+![The T95 boots from microSD and connects to the router over Ethernet. SSH is used for administration. USB storage and Samba are optional.](docs/images/t95-network-overview-en.svg)
+
+</details>
 
 <a id="hardware-photos"></a>
 
@@ -63,49 +89,31 @@ Click to enlarge originals. EXIF/GPS data was removed and individual stickers ar
 > For a different or unidentified board, stop here and use the
 > [hardware identification guide](docs/HARDWARE_IDENTIFICATION.en.md) and [developer path](docs/PORTING.en.md).
 
-<a id="install-the-home-server"></a>
-## 🚀 Set up the server
+**Exact match?** [Continue with PC preparation](docs/INSTALLATION.en.md#1-prepare-the-hardware-and-pc).
 
-**Check the board → prepare a personal microSD → start the box → connect over SSH → protect the kernel and DTB**
+<a id="optional-extensions"></a>
+<a id="daily-use"></a>
+<a id="-what-can-the-home-server-do"></a>
 
-You need a verified T95 with its power supply, an expendable microSD, a USB card
-reader, an Ethernet cable, and a Linux PC with internet and at least 6 GB free.
-The guide also describes the extra requirements for Windows with WSL2. A full
-SD backup needs additional space.
+## 🧭 Guides and help
 
-> [!IMPORTANT]
-> Create a personal image copy with your own password before writing.
-> **The selected SD medium is erased completely.** The internal eMMC storage
-> in the box is not written during this step.
+**Already started?** [Find the T95 on Ubuntu](docs/INSTALLATION.en.md#ubuntu-find-the-t95-directly) · [Open the router on Windows](docs/INSTALLATION.en.md#windows-open-the-router) · [Reconnect or shut down](docs/DAILY_USE.en.md) · [Troubleshoot](docs/TROUBLESHOOTING.en.md)
 
-> [!CAUTION]
-> **Hold the kernel and DTB after initial setup.** The DTB describes the hardware
-> to the kernel. Apply the holds before updates or further software installation
-> and keep them during normal use. Replacing these components can prevent the
-> adapted box from booting. [Protect the kernel and DTB](docs/INSTALLATION.en.md#5-protect-the-kernel-and-dtb-before-updates)
+Choose any of these after step 5.
 
-**[→ Open the complete installation guide](docs/INSTALLATION.en.md)**
+- **[Samba and USB](server/samba-usb/README.en.md)** – Share files and [eject USB drives safely](server/samba-usb/README.en.md#safely-eject-usb-storage). The recommended setup stores the fixed `T95-DATA` share on the system SD.
+- **[SSH dashboard](docs/SSH_DASHBOARD.en.md)** – See SD writes, free space and logged SD errors at login.
+- **[Bluetooth music player](server/bluetooth/README.en.md)** – [Pair headphones](docs/BLUETOOTH_CHEATSHEET.en.md#connect-new-headphones-for-the-first-time) and [play your own music](docs/MUSIKPLAYER_CHEATSHEET.en.md).
+- **[Dashboard and Bluetooth together](server/setup/README.en.md)** – Set up both in one menu. Samba has its own guide.
+- **[Back up or restore the SD](docs/BACKUP.en.md)** – Reserve space for the whole card. Back up USB and eMMC files separately.
+- **[Understand eMMC data storage](docs/TECHNICAL_REFERENCE.en.md#emmc-as-an-internal-data-drive)** – See the layout and measurements of the reference system. Using eMMC requires separate backup, partitioning and mounting.
 
-**Box already running?** [Ubuntu: find the T95 IP with a copy-and-paste command or local script](docs/INSTALLATION.en.md#ubuntu-find-the-t95-directly) · [Windows: open the router with PowerShell](docs/INSTALLATION.en.md#windows-open-the-router)
+<a id="install-other-applications"></a>
 
-<a id="what-works"></a>
-## ✅ What works?
+Find more ARM64 applications in the [Armbian software catalogue](https://docs.armbian.com/software/). Select software in [`armbian-config`](https://docs.armbian.com/config/). Keep the kernel and DTB holds in place.
 
-| Feature | Status |
-| --- | --- |
-| microSD boot, Ethernet, SSH and shutdown | ✅ Tested |
-| Samba, USB drives and VLC over SMB | ✅ Tested; optional setup |
-| SSH dashboard and Bluetooth music player | ✅ Tested; optional setup |
-| eMMC as data storage | ✅ Tested; separate preparation |
-| Armbian boot from eMMC | 🚫 Unsupported; use microSD |
-| Wi-Fi, HDMI as a server function, infrared | ❔ Not tested |
-
-For the new USB management, Samba reading and writing, ejection and reinsertion
-of an exFAT drive were confirmed on the T95. Other filesystems and multiple
-simultaneous drives still need testing. [Validation](docs/SAMBA_USB_AUDIT.en.md)
-
-Reference system: Armbian 26.8.4, Debian 13 and kernel `6.18.48-current-sunxi64`.
-Ethernet runs at 100 Mbit/s, measured at about 11–12 MB/s. [Test evidence](docs/VALIDATION.en.md)
+<details>
+<summary>See the SSH dashboard with SD figures and USB tips</summary>
 
 ## 📊 The SSH dashboard
 
@@ -121,26 +129,31 @@ shows logged SD errors and free disk space. With the Samba/USB extension,
 *SD figures from the reboot test, with USB quick help shown. Click to enlarge.*
 [Set up the dashboard](docs/SSH_DASHBOARD.en.md)
 
-<a id="daily-use"></a>
-## 🧭 Guides and help
+</details>
 
-| Your goal | Start here |
+<a id="what-works"></a>
+## ✅ What works?
+
+| Feature | Status |
 | --- | --- |
-| 🚀 Set up a compatible T95 | [Installation](docs/INSTALLATION.en.md) |
-| 📂 Open files and operate the server | [Daily use](docs/DAILY_USE.en.md) |
-| 🔌 Share and safely eject USB drives | [Samba and USB](server/samba-usb/README.en.md) |
-| 🎧 Listen to music over Bluetooth | [Bluetooth player](server/bluetooth/README.en.md) |
-| 🗂️ Back up or restore the system | [SD backup](docs/BACKUP.en.md) |
-| 🛟 Resolve a problem | [Troubleshooting](docs/TROUBLESHOOTING.en.md) |
-| 🧩 Set up dashboard and Bluetooth together | [Shared setup](server/setup/README.en.md) |
-| 💾 Prepare internal eMMC for data | [Technical reference](docs/TECHNICAL_REFERENCE.en.md#emmc-as-an-internal-data-drive) |
+| microSD boot, Ethernet, SSH and shutdown | ✅ Tested |
+| Samba, USB drives and VLC over SMB | Optional · reference setup tested, new USB handling partially verified |
+| SSH dashboard and Bluetooth music player | ✅ Tested; optional setup |
+| eMMC as data storage | ✅ Tested; separate preparation |
+| Armbian boot from eMMC | 🚫 Unsupported; use microSD |
+| Wi-Fi, HDMI as a server function, infrared | ❔ Not tested |
 
-<a id="install-other-applications"></a>
-After base setup, choose further applications using `armbian-config`. Keep the
-kernel and DTB holds in place. [Armbian configuration](https://docs.armbian.com/config/)
+For the new USB management, Samba reading and writing, ejection and reinsertion
+of an exFAT drive were confirmed on the T95. Other filesystems and multiple
+simultaneous drives still need testing. [Validation](docs/SAMBA_USB_AUDIT.en.md)
+
+Reference system: Armbian 26.8.4, Debian 13 and kernel `6.18.48-current-sunxi64`.
+Ethernet runs at 100 Mbit/s, measured at about 11–12 MB/s. [Test evidence](docs/VALIDATION.en.md)
+
+[RAM detection was verified for both sizes](docs/VALIDATION.en.md#ram-v102). The new first-login menu was tested on the 2 GB box. [A complete run of this guide](docs/VALIDATION.en.md#installation-guide-acceptance) is pending.
 
 <details>
-<summary>🛠️ Source versions and developer details</summary>
+<summary>Which version goes on the PC and which on the T95?</summary>
 
 <a id="source-versions"></a>
 
@@ -153,10 +166,9 @@ kernel and DTB holds in place. [Armbian configuration](https://docs.armbian.com/
 | Documentation and optional server modules | `main` |
 | Local server-module checkout on the T95 | `main`; see [setup guide](server/setup/README.en.md#local-checkout) |
 
-The base image is a release asset. A Git checkout contains tools and docs.
-The PC's release-tools folder is not a checkout of the current server modules.
-Each guide owns its installation commands; do not mix files from different
-source versions.
+Download the base image as a release asset. The PC tools are tied to the release. The T95 modules follow `main` and may change after the release. Use the commands in each guide and keep the sources separate.
+
+</details>
 
 <a id="documentation-and-developer-path"></a>
 
@@ -164,9 +176,6 @@ source versions.
 
 | Task | Start here |
 | --- | --- |
-| Set up a new box | [Installation](docs/INSTALLATION.en.md) |
-| Resolve a visible error | [Troubleshooting](docs/TROUBLESHOOTING.en.md) |
-| Back up or restore the system | [SD backup](docs/BACKUP.en.md) |
 | Understand hardware and changes | [Technical reference](docs/TECHNICAL_REFERENCE.en.md), [Armbian changes](docs/CHANGES_FROM_ARMBIAN.en.md) |
 | Inspect release layout or deliberate kernel updates | [Release handbook](docs/RELEASE.en.md) |
 | Investigate another H616 board | [Porting](docs/PORTING.en.md), [UART](docs/UART_BRINGUP.en.md), [boot diagnostics](docs/BOOT_TROUBLESHOOTING.en.md) |
@@ -175,8 +184,6 @@ source versions.
 UART is the diagnostic path for porting and early boot failures. Prepare a
 **3.3 V TTL adapter** before those tasks; never connect 5 V TTL or RS-232.
 Hardware details and wiring belong to the developer path.
-
-</details>
 
 <a id="project-and-boundaries"></a>
 
@@ -188,10 +195,7 @@ operating system or trust source. It does not automatically clean or remove
 Android eMMC.
 
 Keep personal images, backups, credentials, and raw diagnostic captures
-private. An SD backup excludes separate USB/eMMC data. A full base-installation
-run on a separate SD is tracked in the
-[acceptance checklist](docs/VALIDATION.en.md#installation-guide-acceptance).
-The confirmed dashboard/Bluetooth steps are documented separately there.
+private. An SD backup excludes separate USB/eMMC data. The [test matrix](docs/VALIDATION.en.md#dashboard-and-bluetooth) includes the dashboard and Bluetooth results.
 
 <a id="license"></a>
 

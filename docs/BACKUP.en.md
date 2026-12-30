@@ -4,6 +4,9 @@
 
 [Deutsch](BACKUP.md) | **English**
 
+- **[Back up the SD](#requirements)** – Shut down the box, check the source card on your Linux PC and follow steps 2–5.
+- **[Restore the SD](#restore-a-card)** – Verify your archive and overwrite the entire target card on your Linux PC.
+
 **Optional recovery path:** you can reinstall the base system at any time
 using the [installation guide](INSTALLATION.en.md). A full SD backup saves
 having to recreate your accounts, settings, and services, and preserves SD
@@ -21,12 +24,6 @@ Keep all PC steps in the same terminal window so selected paths remain available
 > Restoring overwrites the entire selected target card.
 
 [Back to installation](INSTALLATION.en.md#6-back-up-the-base-system) · [Help](TROUBLESHOOTING.en.md)
-
-| Your goal | Where and how? |
-| --- | --- |
-| 🗂️ Back up the configured SD | [Requirements](#requirements) → [1. Shut down](#1-shut-down-the-box) → steps 2–5 on the Linux PC |
-| ↩️ Recover the saved state | [Restore a card](#restore-a-card) on the Linux PC; overwrites the target |
-| 🛟 Start fresh without a full SD backup | [Base installation](INSTALLATION.en.md); keep personal files separately |
 
 <a id="requirements"></a>
 
@@ -215,6 +212,12 @@ another terminal window.
 
 ### 3. Write the complete image
 
+> [!CAUTION]
+> **The next write command overwrites the target card.** Step 2 verified the archive.
+> Use `lsblk` again to confirm that `SD_DEVICE` still identifies your intended card.
+> Check the byte size, model and serial number and confirm all partitions are unmounted.
+> If the device changed or you are unsure, [check the target again](#1-check-the-target-card).
+
 **On the Linux PC, normal user; `sudo` writes the checked target card:**
 
 ```bash
@@ -272,4 +275,4 @@ UART is an additional diagnostic option for boot problems.
   public release and let each user personalize it locally.
 - This procedure never reads or writes Android eMMC.
 
-[Daily use](DAILY_USE.en.md) · [Release details](RELEASE.en.md)
+[Daily use](DAILY_USE.en.md) · [Release details](RELEASE.en.md) · [Publishing checks](PUBLISHING.en.md) · [Home](../README.en.md)

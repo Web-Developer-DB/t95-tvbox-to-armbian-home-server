@@ -26,20 +26,16 @@ Ein [vollständiges SD-Backup](../../docs/BACKUP.md) ist optional.
 
 Bei fehlenden Werkzeugen hilft die [Vorbereitung](../setup/README.md#voraussetzungen).
 
-> [!NOTE]
-> **Geprüft und getestet:** Der Projektbetreiber hat die dokumentierten
-> Bluetooth-Schritte am **17.10.2026** geprüft und als funktionsfähig bestätigt.
-> [Testnachweise und offene Einzelprüfungen](../../docs/VALIDATION.md#dashboard-und-bluetooth).
+Die geprüfte T95 nutzt das eingebaute Bluetooth. Ein zusätzlicher USB-Adapter ist dafür nicht nötig.
 
-Die passende T95 verwendet ihr eingebautes Bluetooth. Ein zusätzlicher
-USB-Bluetooth-Adapter ist für diesen Aufbau nicht erforderlich.
-
-> [!NOTE]
-> **Geänderte Rücknahme vom 19.10.2026:** Die folgende Sicherung und Wiederherstellung
-> der Dienstzustände ist automatisiert geprüft. Ein eigener T95-Hardwaredurchlauf
-> steht [noch aus](../../docs/VALIDATION.md#dashboard-und-bluetooth).
+**Vorhandene Audio-Einstellungen** – Vor der Installation sichert das Setup Konfiguration und Dienstzustände.
+Eine bestehende `~/.mpdconf` wird gesichert und vorübergehend entfernt, bei der Rücknahme wiederhergestellt.
+Scheitert die Sicherung, bricht das Setup vor der Paketinstallation ab. Eigene Musik bleibt erhalten.
 
 <a id="automatische-konfigurationssicherung"></a>
+
+<details>
+<summary>Was wird gesichert und was wurde auf der T95 getestet?</summary>
 
 ## 🗂️ Automatische Konfigurationssicherung
 
@@ -47,12 +43,10 @@ Noch vor APT und Änderungen an der Audio-Konfiguration erzeugt das Setup ein
 privates Archiv und sichert Inhalt, Modus und Eigentümer seiner verwalteten
 Dateien im Journal. Schlägt die Sicherung fehl, startet die Paketinstallation nicht.
 
-| Sicherung | Ort oder Umfang |
-| --- | --- |
-| Konfigurationsarchiv | `/var/lib/t95-setup/bluetooth/audio-before-setup.tar.gz` |
-| Automatische Dateirücknahme | Einzelkopien und SHA-256-Nachweise im selben privaten Verzeichnis |
-| Vorhandene Audio-Einstellungen | Vorhandene MPD-, mpDris2-, PipeWire-, WirePlumber-, PulseAudio- und Bluetooth-Konfiguration sowie Audio-Benutzerdienste |
-| Dienstzustände | Lauf- und Autostartzustände der System- und Audio-Benutzerdienste |
+- **Konfigurationsarchiv** · `/var/lib/t95-setup/bluetooth/audio-before-setup.tar.gz`
+- **Automatische Dateirücknahme** · Einzelkopien und SHA-256-Nachweise im selben privaten Verzeichnis
+- **Vorhandene Audio-Einstellungen** · Vorhandene MPD-, mpDris2-, PipeWire-, WirePlumber-, PulseAudio- und Bluetooth-Konfiguration sowie Audio-Benutzerdienste
+- **Dienstzustände** · Lauf- und Autostartzustände der System- und Audio-Benutzerdienste
 
 Das Archiv ist nur für root lesbar und bleibt privat. Es ist eine Referenzkopie,
 kein Systemimage und keine Sicherung alter Paketversionen. Die automatische
@@ -61,6 +55,18 @@ nicht ungeprüft über ein laufendes System entpacken. Eine vorhandene `~/.mpdco
 wird gesichert, zur Vermeidung konkurrierender MPD-Konfiguration vorübergehend
 entfernt und bei Rücknahme wiederhergestellt. Ein erneutes `install` bewahrt die
 erste Sicherung; nach einer Rücknahme archiviert eine Neuinstallation das alte Journal.
+
+> [!NOTE]
+> **Geprüft und getestet:** Der Projektbetreiber hat die dokumentierten
+> Bluetooth-Schritte am **17.10.2026** geprüft und als funktionsfähig bestätigt.
+> [Testnachweise und offene Einzelprüfungen](../../docs/VALIDATION.md#dashboard-und-bluetooth).
+
+> [!NOTE]
+> **Geänderte Rücknahme vom 19.10.2026:** Die folgende Sicherung und Wiederherstellung
+> der Dienstzustände ist automatisiert geprüft. Ein eigener T95-Hardwaredurchlauf
+> steht [noch aus](../../docs/VALIDATION.md#dashboard-und-bluetooth).
+
+</details>
 
 <a id="schnell-installieren"></a>
 
@@ -77,12 +83,9 @@ mit der Box verbundene Terminalfenster einfügen und Enter drücken.
 bash <(curl -fsSL https://raw.githubusercontent.com/Web-Developer-DB/t95-tvbox-to-armbian-home-server/main/tools/install-t95-bluetooth.sh)
 ```
 
-Bei einer Passwortfrage dein Linux-Passwort auf der T95 eingeben und Enter
-drücken. Dabei bleiben Zeichen und Sternchen unsichtbar. Das Werkzeug lädt
-die benötigten Dateien und installiert den Player. Nach `Fertig.` ist die
-Einrichtung beendet; dann mit der [Bedienung](../../docs/BLUETOOTH_CHEATSHEET.md)
-fortfahren. Kopfhörer werden anschließend bewusst ausgewählt und gekoppelt.
-Eigene Musik wird im Ordner `Music` deines Benutzers erwartet und bleibt erhalten.
+Gib bei einer Passwortfrage dein Linux-Passwort auf der T95 ein. Die Eingabe bleibt unsichtbar.
+Nach `Fertig.` ist der Player installiert. Standardmäßig liegt deine Musik im Ordner `Music` deines Benutzers.
+Prüfe den Status, bevor du Kopfhörer oder Lautsprecher auswählst.
 
 <a id="erfolg-prüfen"></a>
 
@@ -97,7 +100,9 @@ t95-bluetooth status
 **Ergebnis:** `Setup: installed`, `Abweichende Dateien: 0` und aktive Bluetooth-/Player-Dienste.
 Kopfhörer müssen noch nicht verbunden sein. Bei Fehlern die
 [Modul-Hilfe](../../docs/TROUBLESHOOTING.md#dashboard-oder-bluetooth-funktioniert-nicht) verwenden.
-Danach Kopfhörer koppeln/auswählen und [die erste Datei abspielen](../../docs/MUSIKPLAYER_CHEATSHEET.md).
+
+1. [Neue Kopfhörer koppeln](../../docs/BLUETOOTH_CHEATSHEET.md#neue-kopfhörer-zum-ersten-mal-verbinden) oder [bekannte Kopfhörer verbinden](../../docs/BLUETOOTH_CHEATSHEET.md#wieder-verbinden-und-für-musik-auswählen) und als Ausgang wählen.
+2. [Die erste eigene Musikdatei abspielen](../../docs/MUSIKPLAYER_CHEATSHEET.md).
 
 <details>
 <summary>Weitere Installationsmöglichkeiten für Fortgeschrittene</summary>

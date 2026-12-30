@@ -54,6 +54,8 @@ Source commits and security boundaries are documented in
 
 ## 🛠️ Relevant build sequence
 
+<a id="package-v102"></a>
+
 ### Package v1.0.2 for 2 GB and 4 GB boards
 
 Run from the repository root on Linux with Bash, GNU coreutils, xz, curl,
@@ -72,7 +74,6 @@ installer. Set `T95_ASSETS_DIR` to another empty directory to repeat the
 build. Compare all seven outputs before publishing.
 
 ### Original v1.0.1 base build
-
 
 ```bash
 export REPO=/path/to/t95-h616-axp313a-project
@@ -114,7 +115,11 @@ the TOC0 loader are documented in `docs/RELEASE.en.md`. The loader is based on
 U-Boot `v2024.04`/`25049ad560826f7dc1c4740883b0016014a59789` and TF-A
 `v2.10`/`b6c0948400594e3cc4dbb5a4ef04b815d2675808`.
 
+<a id="ram-v102"></a>
+
 ## 4 GiB preview for H616-T95MAX-AXP313A-V3.0
+
+[Patch 0004](patches/0004-t95-h616-toc0-ram-probe.patch) · [RAM tests on both variants](../docs/VALIDATION.en.md#ram-v102) · [Archived preview notes](PREVIEW_RELEASE_NOTES.md) · [Package v1.0.2](#package-v102)
 
 The generic v1.0.1 image uses a TOC0 header without an eGON DRAM size
 field. In this case U-Boot v2024.04 probes at most 2 GiB. Patch 0004

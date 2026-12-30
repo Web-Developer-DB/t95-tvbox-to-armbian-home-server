@@ -10,13 +10,24 @@ du die täglichen Handgriffe. Eine neue Box zuerst nach der
 
 [Startseite](../README.md) · [Hilfe nach Symptomen](TROUBLESHOOTING.md)
 
+**[Per SSH anmelden](#mit-der-box-verbinden)** · [Dateien, USB, Musik und Backup](#die-passende-aufgabe-wählen)
+
+> [!TIP]
+> **Nur das Fenster schließen?** Die Box bleibt an. Wähle unten bewusst zwischen Abmelden, Neustarten und Herunterfahren.
+
+| Deine Absicht | Wirkung |
+| --- | --- |
+| 🚪 [SSH abmelden](#nur-von-ssh-abmelden) | Nur deine Verbindung endet; der Server läuft weiter. |
+| 🔄 [Neu starten](#die-box-neu-starten) | Die Box startet neu; danach wieder per SSH anmelden. |
+| ⏻ [Herunterfahren](#die-box-sauber-herunterfahren) | Das System wird beendet; erst danach SD oder Strom trennen. |
+
 <a id="mit-der-box-verbinden"></a>
 
 ## 🔑 Mit der Box verbinden
 
 1. Auf deinem PC im Anwendungsmenü **Terminal** öffnen; unter Windows **PowerShell**.
 2. Im Beispiel `alex` durch deinen normalen T95-Benutzer und `192.168.178.50`
-   durch die aktuelle Adresse der Box aus dem Router ersetzen.
+   durch die aktuelle IPv4-Adresse der T95 aus der Geräteliste des Routers ersetzen.
 
 **Auf dem PC, normaler Benutzer; Beispiel vorher anpassen:**
 
@@ -48,15 +59,6 @@ dieses Fenster. Bei Verbindungsproblemen [SSH-Hilfe öffnen](TROUBLESHOOTING.md#
 Die feste Freigabe `T95-DATA` liegt beim empfohlenen Erststart auf der System-SD.
 USB-Laufwerke haben eigene Freigaben. Ein SD-Backup sichert keine Daten auf
 separaten USB-Laufwerken oder eMMC; diese regelmäßig zusätzlich sichern.
-
-> [!TIP]
-> **Nur das Fenster schließen?** Die Box bleibt an. Wähle unten bewusst zwischen Abmelden, Neustarten und Herunterfahren.
-
-| Deine Absicht | Wirkung |
-| --- | --- |
-| 🚪 [SSH abmelden](#nur-von-ssh-abmelden) | Nur deine Verbindung endet; der Server läuft weiter. |
-| 🔄 [Neu starten](#die-box-neu-starten) | Die Box startet neu; danach wieder per SSH anmelden. |
-| ⏻ [Herunterfahren](#die-box-sauber-herunterfahren) | Das System wird beendet; erst danach SD oder Strom trennen. |
 
 <a id="nur-von-ssh-abmelden"></a>
 

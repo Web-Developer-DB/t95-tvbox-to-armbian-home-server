@@ -6,19 +6,8 @@
 
 [Deutsch](SSH_DASHBOARD.md) | **English**
 
-The script-installed custom dashboard adds storage information to Armbian's
-login display. At each SSH login, alongside load and memory information, you see:
-
-| Display | What it tells you |
-| --- | --- |
-| ✍️ **`SD-Writes`** | Amount written to the system microSD since boot. |
-| **`SD-Total`** | Total writes to the ext4 system partition across all boots. |
-| **`SD-I/O/MMC`, `SD-ext4`** | Logged errors for the system microSD, shown separately for the current and previous available journal boots. |
-| 🔌 **Drives** | Mounted filesystems, including mounted USB sticks, SSDs, and hard drives: device name (e.g. `sda1`) and mount path. |
-| 📊 **Storage** | Total capacity, free space, and usage per filesystem; **90% or more** is highlighted in red. |
-| ⏏️ **Tips: USB quick help** | When `usb-eject` is installed, shows status, eject by share name, and safe-unplug guidance. |
-
-The overview refreshes at a new SSH login. You do not need a separate web interface.
+See microSD writes, logged errors and free space at SSH login without a separate web interface.
+[View an example](images/t95-sd-dashboard-example.png) · [Understand the display](#use-it)
 
 > [!TIP]
 > **Already installed?** Open a new SSH connection to refresh the values. An already open window does not update automatically.
@@ -63,6 +52,8 @@ Enter your T95 user's Linux password if asked. No letters or stars appear.
 
 ## ✅ Verify success
 
+Check the status on the T95, then **open a new SSH session** in a second window.
+
 **On the T95, normal SSH user:**
 
 ```bash
@@ -73,7 +64,7 @@ t95-dashboard status
 state, use [module help](TROUBLESHOOTING.en.md#dashboard-or-bluetooth-fails).
 
 Open a **second terminal window on the PC** and connect again. Replace sample
-user `alex` and address `192.168.178.50` with your normal T95 user and router address.
+user `alex` and address `192.168.178.50` with your regular T95 username and the T95’s IPv4 address from your router’s device list.
 
 **On the PC, normal user; adapt the example first:**
 
@@ -91,6 +82,13 @@ the SD figures from the reboot test and the USB quick help.
 
 The dashboard appears automatically at later SSH logins. It does not continuously
 refresh an already open window. Continue with normal shell commands after the display.
+
+- ✍️ **`SD-Writes`** – Amount written to the system microSD since boot.
+- **`SD-Total`** – Total writes to the ext4 system partition across all boots.
+- **`SD-I/O/MMC`, `SD-ext4`** – Logged errors for the system microSD, shown separately for the current and previous available journal boots.
+- 🔌 **Drives** – Mounted filesystems, including mounted USB sticks, SSDs, and hard drives: device name (e.g. `sda1`) and mount path.
+- 📊 **Storage** – Total capacity, free space, and usage per filesystem; **90% or more** is highlighted in red.
+- ⏏️ **Tips: USB quick help** – When `usb-eject` is installed, shows status, eject by share name, and safe-unplug guidance.
 
 ### Interpret microSD writes
 
@@ -236,16 +234,14 @@ The [redacted capture](reference-logs/ssh-dashboard-2026-10-16.txt) preserves
 the recorded display. Load, temperatures, storage, container info, tips, and
 upgrade counts are snapshots and are recalculated on later logins.
 
-| Files | Purpose |
-| --- | --- |
-| `10-armbian-header` | Logo, board/kernel/package status |
-| `15-ap-info`, `20-ip-info`, `25-containers-info` | AP, network, containers |
-| `30-armbian-sysinfo` | Load, RAM, temperature, uptime, storage |
-| `35-armbian-tips`, `quotes.txt`, `41-commands` | Tips and commands |
-| `95-sd-card-stats` | SD write counters and drive overview |
-| `00-clear`, `98-armbian-autoreboot-warn`, `99-blank` | Other existing MOTD parts |
-| `/etc/default/armbian-motd` | Display settings |
-| `/usr/lib/armbian/armbian-allwinner-battery` | System-info helper |
+- **`10-armbian-header`** · Logo, board/kernel/package status
+- **`15-ap-info`, `20-ip-info`, `25-containers-info`** · AP, network, containers
+- **`30-armbian-sysinfo`** · Load, RAM, temperature, uptime, storage
+- **`35-armbian-tips`, `quotes.txt`, `41-commands`** · Tips and commands
+- **`95-sd-card-stats`** · SD write counters and drive overview
+- **`00-clear`, `98-armbian-autoreboot-warn`, `99-blank`** · Other existing MOTD parts
+- **`/etc/default/armbian-motd`** · Display settings
+- **`/usr/lib/armbian/armbian-allwinner-battery`** · System-info helper
 
 `manifest.json` records destinations, modes, and hashes; `SHA256SUMS` checks
 the same payloads. Keep unredacted captures, credentials, and private keys private.

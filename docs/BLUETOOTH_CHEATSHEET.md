@@ -9,6 +9,29 @@ deiner T95. Du musst dafür keine Linux-Befehle auswendig kennen.
 Die Box muss bereits eingerichtet und der
 [Bluetooth-Musikplayer installiert](../server/bluetooth/README.md) sein.
 
+<a id="die-passende-aufgabe-wählen"></a>
+
+## 🧭 Die passende Aufgabe wählen
+
+Alle Gerätebefehle laufen auf der T95. [Noch nicht per SSH angemeldet?](#hier-anfangen-mit-der-box-verbinden)
+
+- [Suchen und erstmals koppeln](#neue-kopfhörer-zum-ersten-mal-verbinden)
+- [Wieder verbinden und für Musik auswählen](#wieder-verbinden-und-für-musik-auswählen)
+- [Gekoppelte Geräte anzeigen](#gekoppelte-geräte-anzeigen)
+- [Verbundene Geräte anzeigen](#verbundene-geräte-anzeigen)
+- [Nur die Verbindung trennen](#nur-die-verbindung-trennen)
+- [Bluetooth auf der Box pausieren](#kopfhörer-am-pc-oder-handy-verwenden)
+- [Gerät dauerhaft vergessen](#gerät-dauerhaft-vergessen)
+- [Wenn etwas nicht klappt](#wenn-etwas-nicht-klappt)
+
+| Begriff | Bedeutung |
+| --- | --- |
+| 💾 **Gekoppelt** | Die Box kennt das Gerät, auch wenn der Kopfhörer ausgeschaltet ist. |
+| 🔗 **Verbunden** | Die Funkverbindung besteht gerade. Für Musik muss der Kopfhörer außerdem als Ausgang ausgewählt sein. |
+
+Hast du Bluetooth mit `t95-bluetooth off` pausiert? Dann vor dem Anzeigen,
+Suchen oder Verbinden mit `t95-bluetooth on` wieder einschalten.
+
 <a id="hier-anfangen-mit-der-box-verbinden"></a>
 
 ## 🔑 Hier anfangen: mit der Box verbinden
@@ -50,29 +73,6 @@ So verwendest du die Beispiele:
   du noch im Bluetooth-Programm. Mit `quit` und Enter gelangst du zurück
   zur normalen Eingabe. Nur beim [erstmaligen Koppeln](#neue-kopfhörer-zum-ersten-mal-verbinden)
   bleiben wir ausdrücklich in diesem Programm.
-
-<a id="die-passende-aufgabe-wählen"></a>
-
-## 🧭 Die passende Aufgabe wählen
-
-| Das möchtest du tun | Hier geht es weiter |
-| --- | --- |
-| 💾 Nachsehen, welche Geräte die Box bereits kennt | [Gekoppelte Geräte anzeigen](#gekoppelte-geräte-anzeigen) |
-| 🔗 Nachsehen, was gerade verbunden ist | [Verbundene Geräte anzeigen](#verbundene-geräte-anzeigen) |
-| 🎧 Einen bekannten Kopfhörer wieder benutzen | [Wieder verbinden und für Musik auswählen](#wieder-verbinden-und-für-musik-auswählen) |
-| ⏸️ Die Verbindung für heute beenden | [Nur die Verbindung trennen](#nur-die-verbindung-trennen) |
-| 💻 Den Kopfhörer am PC oder Handy verwenden | [Bluetooth auf der Box pausieren](#kopfhörer-am-pc-oder-handy-verwenden) |
-| 🔎 Einen neuen Kopfhörer suchen | [Suchen und erstmals koppeln](#neue-kopfhörer-zum-ersten-mal-verbinden) |
-| 🗑️ Einen Kopfhörer aus der Box löschen | [Gerät dauerhaft vergessen](#gerät-dauerhaft-vergessen) |
-| 🛟 Ein Problem lösen | [Wenn etwas nicht klappt](#wenn-etwas-nicht-klappt) |
-
-| Begriff | Bedeutung |
-| --- | --- |
-| 💾 **Gekoppelt** | Die Box kennt das Gerät, auch wenn der Kopfhörer ausgeschaltet ist. |
-| 🔗 **Verbunden** | Die Funkverbindung besteht gerade. Für Musik muss der Kopfhörer außerdem als Ausgang ausgewählt sein. |
-
-Hast du Bluetooth mit `t95-bluetooth off` pausiert? Dann vor dem Anzeigen,
-Suchen oder Verbinden mit `t95-bluetooth on` wieder einschalten.
 
 <a id="3-bereits-gekoppelte-geräte-bedienen"></a>
 

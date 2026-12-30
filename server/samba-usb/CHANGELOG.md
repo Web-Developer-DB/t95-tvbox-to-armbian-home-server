@@ -1,5 +1,7 @@
 # Changelog
 
+**Deutsch** | [English](CHANGELOG.en.md) · [Zur Modulanleitung](README.md)
+
 ## 2026-11-17
 
 - NTFS-Ordner mit kyrillischen Namen waren über Samba nicht erreichbar, wenn

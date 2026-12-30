@@ -4,8 +4,13 @@
 
 **Deutsch** | [English](VALIDATION.en.md)
 
-Release `v1.0.2` nutzt das getestete Preview-Image für beide RAM-Varianten.
-Die [Ergebnisse zu RAM und Erststart](#ram-v102) trennen die Testumfänge.
+**Wie weit reicht der Test?**
+
+- **[RAM und Erststart in v1.0.2](#ram-v102)** · Das Release nutzt das auf beiden Varianten geprüfte Preview-Image. Für 2 und 4 GB gibt es Messwerte. Die neue Länderauswahl wurde auf der 2-GB-Box geprüft.
+- **[Samba und USB](../server/samba-usb/docs/RESTORE-CHECKLIST.md)** · Der Referenzaufbau ist getestet. Für die neuere USB-Verwaltung ist ein exFAT-Stick teilweise geprüft. Ein Inhaltsvergleich und Tests mit mehreren Laufwerken stehen aus.
+- **[Dashboard und Bluetooth](#dashboard-und-bluetooth)** · Getestete Schritte und offene Einzelprüfungen stehen getrennt in der Modulübersicht.
+- **[Abnahme der Anleitung](#abnahme-der-installationsanleitung)** · Der vollständige Durchlauf auf einer separaten microSD und der Lesertest sind offen.
+
 Die folgenden Hardware- und Modulprüfungen enthalten auch frühere Referenztests.
 
 Diese Zusammenfassung enthält nur generische Prüfergebnisse. Rohe UART-Logs,
@@ -19,27 +24,28 @@ bleiben außerhalb des öffentlichen Repositorys.
 
 ## 🔎 Hardware- und Startpfad
 
-| Test | Ergebnis | Aussage |
-|---|---|---|
-| Board-Abgleich | bestanden | `H616-T95MAX-AXP313A-V3.0` |
-| FEL-Erkennung | bestanden | SoC als Allwinner H616 erkannt |
-| TOC0 von microSD | bestanden | eigener Loader startet autonom von SD |
-| DRAM | bestanden | U-Boot meldet 2048 MiB |
-| DRAM-Spannung in Linux-DTB | bestanden | AXP313A DCDC3 Minimum/Maximum jeweils 1.360.000 µV |
-| AXP313/AC300 | bestanden | EPHY antwortet, Reset und Vorinitialisierung erfolgreich |
-| Ext4-Bootskript | bestanden | Kernel und Initramfs von SD geladen |
-| Linux-Userspace | bestanden | systemd und multi-user target erreicht |
-| Endanwender-Start | bestanden | T95 startet aus dem ausgeschalteten Zustand von microSD |
-| Sauberes Herunterfahren | bestanden | System kontrolliert beendet und erneut gestartet |
-| Dateizugriff | bestanden | Dateien über den eingerichteten Serverpfad erreichbar |
-| Ethernet | bestanden | `end0`, 100 Mbit/s Full Duplex |
-| DHCP und SSH | bestanden | Lease und Armbian-Ersteinrichtung auf Ausgangsimage |
-| Samba `T95-DATA` | bestanden | authentifizierte SMB2/SMB3-Freigabe auf der T95 |
-| USB-Automount/Usershares | bestanden | dynamische Shares, sicherer Auswurf und Wiedereinstecken |
-| VLC über SMB | bestanden | lokale Netzwerk-Wiedergabe geprüft |
-| eMMC als ext4-Datenlaufwerk | bestanden | interner Speicher als Datenmedium nutzbar |
-| Armbian-Boot von eMMC | fehlgeschlagen | SD bleibt der nachgewiesene Bootweg |
-| Android-eMMC | unverändert | kein Lese- oder Schreibvorgang im Releaseweg |
+**Platinenabgleich bestanden** · `H616-T95MAX-AXP313A-V3.0`
+
+| Test | Ergebnis am Referenzaufbau |
+| --- | --- |
+| FEL-Erkennung | ✅ bestanden · SoC als Allwinner H616 erkannt |
+| TOC0 von microSD | ✅ bestanden · eigener Loader startet autonom von SD |
+| DRAM | ✅ bestanden · U-Boot meldet 2048 MiB auf der 2-GB-Referenzbox |
+| DRAM-Spannung in Linux-DTB | ✅ bestanden · AXP313A DCDC3 Minimum und Maximum jeweils 1.360.000 µV |
+| AXP313/AC300 | ✅ bestanden · EPHY antwortet, Reset und Vorinitialisierung erfolgreich |
+| Ext4-Bootskript | ✅ bestanden · Kernel und Initramfs von SD geladen |
+| Linux-Userspace | ✅ bestanden · systemd und multi-user target erreicht |
+| Endanwender-Start | ✅ bestanden · T95 startet aus dem ausgeschalteten Zustand von microSD |
+| Sauberes Herunterfahren | ✅ bestanden · System kontrolliert beendet und erneut gestartet |
+| Dateizugriff | ✅ bestanden · Dateien über den eingerichteten Serverpfad erreichbar |
+| Ethernet | ✅ bestanden · `end0`, 100 Mbit/s Full Duplex |
+| DHCP und SSH | ✅ bestanden · Lease und Armbian-Ersteinrichtung auf Ausgangsimage |
+| Samba `T95-DATA` | ✅ bestanden · authentifizierte SMB2/SMB3-Freigabe auf der T95 |
+| USB-Automount und Usershares | ✅ bestanden · dynamische Shares, sicherer Auswurf und Wiedereinstecken |
+| VLC über SMB | ✅ bestanden · lokale Netzwerk-Wiedergabe geprüft |
+| eMMC als ext4-Datenlaufwerk | ✅ bestanden · interner Speicher als Datenmedium nutzbar |
+| Armbian-Boot von eMMC | **fehlgeschlagen** · SD bleibt der nachgewiesene Bootweg |
+| Android-eMMC | **unverändert** · kein Lese- oder Schreibvorgang im Releaseweg |
 
 Die UART-Aufzeichnung erfolgte mit einem externen
 [RP2040-Zero-UART-Adapterprojekt](https://github.com/Web-Developer-DB/rp2040-zero-uart-adapter)
@@ -72,14 +78,14 @@ Kopie ist kein Release-Asset.
 
 ## 📦 Release-Dateien
 
-| Datei | SHA-256 |
-|---|---|
-| gehärtetes Rohimage, entpackt | `d755d622c180c05e9cedbe6f98d16e47f6787bbb9eab8f69d46be80255545570` |
-| v1.0.2 (`.img.xz`) | `f46e0913f95f0c177a4a6f4f6009dd1cf78a5857dd45f53b57cb2baafcac2914` |
-| `install-t95-v1.0.2.sh` | `f4ca72c4c507045278a1b32a90672f38f1df20c17b2e922413f1a81bc45a8367` |
-| T95 TOC0 / U-Boot | `07e6b02e0ec82fb4bd13a279476f41dd9fa2c1418e032804f12ca3cba40c6ec8` |
-| T95/Tanix-6.18-DTB | `b4b0b19d8287663f79efc59e50fc0a7408f7a5a0900d2cc162bfb8a72834857e` |
-| Armbian-Quellimage, XZ | `f08a37afef45bca2b2a727b2d5e48d1d7521ff533f7ebc0ec03f52ada677870c` |
+SHA-256 der geprüften Dateien
+
+- gehärtetes Rohimage, entpackt<br>`d755d622c180c05e9cedbe6f98d16e47f6787bbb9eab8f69d46be80255545570`
+- v1.0.2 (`.img.xz`)<br>`f46e0913f95f0c177a4a6f4f6009dd1cf78a5857dd45f53b57cb2baafcac2914`
+- `install-t95-v1.0.2.sh`<br>`f4ca72c4c507045278a1b32a90672f38f1df20c17b2e922413f1a81bc45a8367`
+- T95 TOC0 / U-Boot<br>`07e6b02e0ec82fb4bd13a279476f41dd9fa2c1418e032804f12ca3cba40c6ec8`
+- T95/Tanix-6.18-DTB<br>`b4b0b19d8287663f79efc59e50fc0a7408f7a5a0900d2cc162bfb8a72834857e`
+- Armbian-Quellimage, XZ<br>`f08a37afef45bca2b2a727b2d5e48d1d7521ff533f7ebc0ec03f52ada677870c`
 
 Der Loader beginnt bei Byte 8192. Die signierten ersten 40 KiB sind
 unverändert. `SHA256SUMS` prüft die übrigen sechs der sieben Upload-Dateien.
@@ -93,11 +99,9 @@ die dokumentierten Schritte für Bluetooth und Dashboard selbst geprüft und
 als funktionsfähig bestätigt. Diese Rückmeldung ergänzt die automatisierten
 Setup-Tests und die bisherigen Funktionsnachweise der Referenzinstallation.
 
-| Prüfung | Ergebnis | Nachweis |
-| --- | --- | --- |
-| Dokumentierte Dashboard-Schritte | bestanden | Funktionsbestätigung des Projektbetreibers am 17.10.2026 |
-| Dokumentierte Bluetooth-Schritte | bestanden | Funktionsbestätigung des Projektbetreibers am 17.10.2026 |
-| Setup-Installation, Rücknahme und Fehlerfälle in Testumgebung | bestanden | 37 automatisierte Tests mit simuliertem APT/systemd/BlueZ; Stand 19.10.2026 |
+- **Dokumentierte Dashboard-Schritte** · ✅ bestanden · Funktionsbestätigung des Projektbetreibers am 17.10.2026
+- **Dokumentierte Bluetooth-Schritte** · ✅ bestanden · Funktionsbestätigung des Projektbetreibers am 17.10.2026
+- **Setup-Installation, Rücknahme und Fehlerfälle in Testumgebung** · ✅ bestanden · 37 automatisierte Tests mit simuliertem APT/systemd/BlueZ; Stand 19.10.2026
 
 **19.10.2026 — geänderte Audio-Rücknahme:** Konfigurationsarchive entstehen jetzt
 vor APT; alte MPD-Konfiguration und gespeicherte Dienstzustände werden wiederhergestellt.
@@ -145,20 +149,18 @@ Einzelprüfungen; sie werden daher getrennt von den bestätigten Schritten gefü
 
 ## 🔌 Neue Samba-/USB-Verwaltung — 19.10.2026
 
-| Prüfung | Stand |
-| --- | --- |
-| 79 Samba-/USB-Tests mit simulierten Systemeffekten (20.10.2026) | Bestanden; einschließlich Freigabedateien ohne Mountordner, gezielter USB-Übersicht und Zuordnung aktueller Statusvorgänge |
-| 37 Setup-Tests einschließlich USB-Dashboard-Hilfe | Bestanden |
-| udev-Regel: Syntax | Bestanden |
-| Paketmanifeste: 25 Samba- und 14 Dashboard-Einträge | Bestanden |
-| Alle acht Auditbefunde im Code bearbeitet | Automatisiert abgesichert |
-| Update einer vorhandenen T95-Einrichtung bei `aef4e9f` | Auf Hardware bestätigt; siehe Teilabnahme unten |
-| Bestehende feste Freigaben und Samba-Konfiguration nach Update | Unverändert; Dateivergleich ohne Unterschiede |
-| Bereits gemountetes exFAT-Laufwerk nach Update | Freigabe erkannt; Rechteprüfung für Lesen/Schreiben positiv |
-| exFAT-Auswurf mit Abschaltung und Wiederaufnahme nach Fehler | Bei `52b6be1` auf T95 bestätigt; LED aus, Vorgang `powered-off` |
-| exFAT nach Wiedereinstecken | Neue diskseq, keine geerbte Sperre, automatisch gemountet und freigegeben |
-| exFAT: tatsächliches Lesen/Schreiben über Samba | Vom Projektbetreiber bestätigt; separater Inhalts-/Prüfsummenvergleich nicht protokolliert |
-| Dateisystemmatrix, 20 ext4-Zyklen und Mehrgerätebetrieb | Offen |
+- **79 Samba-/USB-Tests mit simulierten Systemeffekten (20.10.2026)** · Bestanden; einschließlich Freigabedateien ohne Mountordner, gezielter USB-Übersicht und Zuordnung aktueller Statusvorgänge
+- **37 Setup-Tests einschließlich USB-Dashboard-Hilfe** · Bestanden
+- **udev-Regel: Syntax** · Bestanden
+- **Paketmanifeste: 25 Samba- und 14 Dashboard-Einträge** · Bestanden
+- **Alle acht Auditbefunde im Code bearbeitet** · Automatisiert abgesichert
+- **Update einer vorhandenen T95-Einrichtung bei `aef4e9f`** · Auf Hardware bestätigt; siehe Teilabnahme unten
+- **Bestehende feste Freigaben und Samba-Konfiguration nach Update** · Unverändert; Dateivergleich ohne Unterschiede
+- **Bereits gemountetes exFAT-Laufwerk nach Update** · Freigabe erkannt; Rechteprüfung für Lesen/Schreiben positiv
+- **exFAT-Auswurf mit Abschaltung und Wiederaufnahme nach Fehler** · Bei `52b6be1` auf T95 bestätigt; LED aus, Vorgang `powered-off`
+- **exFAT nach Wiedereinstecken** · Neue diskseq, keine geerbte Sperre, automatisch gemountet und freigegeben
+- **exFAT: tatsächliches Lesen/Schreiben über Samba** · Vom Projektbetreiber bestätigt; separater Inhalts-/Prüfsummenvergleich nicht protokolliert
+- **Dateisystemmatrix, 20 ext4-Zyklen und Mehrgerätebetrieb** · Offen
 
 **Teilabnahme am 19.10.2026, Revision `aef4e9f`:** Der Projektbetreiber hat
 das Update auf der bereits eingerichteten T95 ausgeführt und die
@@ -241,14 +243,16 @@ Erweiterungen und keine bekannten Fehler im abgenommenen Funktionsumfang.
 
 Beide Tests verwendeten dasselbe Image wie das Release. U-Boot prüft bis zu 4 GiB.
 
-| Box | Linux `MemTotal` | RAM im Device Tree | `memtester` |
-| --- | --- | --- | --- |
-| 2 GB | 2.020.604 kB | 2 GiB | `1400M 3` bestanden |
-| 4 GB | 4.013.584 kB | 4 GiB | `3700M 3` bestanden |
+| Box | RAM und Speichertest |
+| --- | --- |
+| 2 GB | Linux `MemTotal` · 2.020.604 kB<br>Device Tree · 2 GiB<br>`memtester` · `1400M 3` bestanden |
+| 4 GB | Linux `MemTotal` · 4.013.584 kB<br>Device Tree · 4 GiB<br>`memtester` · `3700M 3` bestanden |
 
 Der [Testbericht zur 4-GB-Box](https://github.com/Web-Developer-DB/t95-tvbox-to-armbian-home-server/issues/1#issuecomment-8164589784)
 bestätigt außerdem Kaltstart, Ethernet und SSH mit dem ursprünglichen
 Preview-Installer. Die neue Ländereinstellung wurde separat auf der 2-GB-Box getestet.
+
+[Patch 0004 verstehen](CHANGES_FROM_ARMBIAN.md#change-ram) · [Zurück zur Anmeldung](INSTALLATION.md#4-erstes-ssh-login-und-normalen-benutzer-einrichten) · [Weiter mit Schritt 5](INSTALLATION.md#5-kernel-und-dtb-vor-updates-schützen)
 
 ## Manueller Erststart der 4-GB-Preview auf einer 2-GB-Box
 
@@ -273,21 +277,29 @@ NTP bereits aktiv. Bei der Nachkontrolle rund drei Minuten später meldete
 
 ## ✅ Abnahme der Installationsanleitung
 
-**Stand 17.10.2026: offen.** Die neu geordnete Anleitung wurde redaktionell
-und statisch geprüft. Ein vollständiger Durchlauf genau dieses Nutzerwegs
-auf einer separaten SD ist noch nicht durchgeführt. Vorhandene Hardwaretests
-oben und die bestätigten Dashboard-/Bluetooth-Schritte sind davon getrennt.
+**Offen.** Der vollständige Durchlauf der [Installation](INSTALLATION.md) auf einer separaten SD steht aus. Die Hardware- und Modultests oben belegen jeweils einzelne Funktionen.
+
+### Lesertest für beide Zielgruppen
+
+Mit der [README](../README.md) beginnen. Sprache, Bildschirmgröße, Abzweigungen, Rückfragen und Stellen mit unnötigem Zurückblättern protokollieren. Keine persönlichen Zugangsdaten erfassen.
+
+- [ ] **Erster Besuch am Handy.** Eine Person ohne Projektkenntnisse findet Platinenfoto, Abbruchkriterium, Löschziel und Einstieg. Einen unbekannten Aufdruck als Fallbeispiel vorlegen. Die Person hält vor der Installation an.
+- [ ] **Schnellinstallation.** Auf einer passenden Box endet der Pflichtweg nach fünf Schritten. Die Person unterscheidet Router- und T95-IP, meldet sich mit dem neuen Konto an und prüft Kernelversion und beide Paketsperren. Sie erkennt, dass sie hier aufhören kann.
+- [ ] **Technische Vertiefung.** Eine zweite Person erklärt den Grund der Paketsperren, findet den Nachweis für die 4-GB-Box und nennt den Testumfang des neuen Erststartmenüs. Sie kehrt direkt zu ihrem Installationsschritt zurück.
+- [ ] **Optionen.** Für Samba zwischen Erstinstallation und Update wählen, den Speicherort von `T95-DATA` bestimmen und eine selbst geschriebene Testdatei erneut öffnen. Unabhängig davon den Weg zu Bluetooth ohne Samba finden.
+
+[Zur praktischen Prüfung auf der Ersatzkarte](#sd-test)
+
+### Frühere Dokumentationsprüfung
 
 **Dokumentationsprüfung am 17.10.2026:**
 
-| Prüfung | Ergebnis |
-| --- | --- |
-| Relative Links, Bilder und Sprachverweise in allen 65 Markdown-Dokumenten | bestanden; bisherige Anker der bearbeiteten Dokumente erhalten |
-| Ausführbare Bash-Beispiele und die 21 Shellskripte | 338 Beispielblöcke und 21 Skripte bestehen `bash -n` |
-| Vorhandene Setup-Tests | 16 bestanden; simuliertes APT/systemd/BlueZ |
-| Samba-/Dashboard-Manifeste | alle 34 Einträge stimmen; geänderte Dokumentationswerte aktualisiert |
-| Backup-Beispiele direkt aus beiden Anleitungen | 22 Prüfungen in temporären Verzeichnissen bestanden |
-| Lokale Markdown-Vorschau bei 1280 und 390 Pixel Fensterbreite | beide Sprachen geprüft; Schnellnavigation ohne Scrollen sichtbar; Hardware-/Kernel-Warnung getrennt und direkt nacheinander; Originalfoto 320 Pixel; keine überbreiten Seiten |
+- **Relative Links, Bilder und Sprachverweise in allen 65 Markdown-Dokumenten** · bestanden; bisherige Anker der bearbeiteten Dokumente erhalten
+- **Ausführbare Bash-Beispiele und die 21 Shellskripte** · 338 Beispielblöcke und 21 Skripte bestehen `bash -n`
+- **Vorhandene Setup-Tests** · 16 bestanden; simuliertes APT/systemd/BlueZ
+- **Samba-/Dashboard-Manifeste** · alle 34 Einträge stimmen; geänderte Dokumentationswerte aktualisiert
+- **Backup-Beispiele direkt aus beiden Anleitungen** · 22 Prüfungen in temporären Verzeichnissen bestanden
+- **Lokale Markdown-Vorschau bei 1280 und 390 Pixel Fensterbreite** · beide Sprachen geprüft; Schnellnavigation ohne Scrollen sichtbar; Hardware-/Kernel-Warnung getrennt und direkt nacheinander; Originalfoto 320 Pixel; keine überbreiten Seiten
 
 Die Backup-Prüfungen erfassen portable Prüfsummenerzeugung, unveränderte und
 verschobene Archive, alte absolute Prüfsummenpfade nach dem Verschieben sowie
@@ -306,6 +318,10 @@ oben. Ein vollständiger Durchlauf auf einer separaten SD bleibt offen.
 Die ergänzte Ubuntu-Netzwerksuche wurde auf Befehlsoptionen, Bash-Syntax,
 Verweise und Darstellung geprüft; ein echter Heimnetz-Scan wurde dabei nicht ausgeführt.
 
+<a id="sd-test"></a>
+
+### Praktische Prüfung auf einer separaten microSD
+
 Ein Prüfer mit grundlegenden Terminal-/SSH-Kenntnissen soll der
 [Installation](INSTALLATION.md) ohne zusätzliche mündliche Anleitung folgen.
 Die funktionierende Produktiv-SD bleibt als Rückweg erhalten.
@@ -313,8 +329,12 @@ Die funktionierende Produktiv-SD bleibt als Rückweg erhalten.
 - [ ] Exakten Boardaufdruck, Datum, Prüfer und Image-Version festhalten.
 - [ ] Linux-PC vorbereiten; Quellstände und SD-Ziel ohne Hilfe erkennen.
 - [ ] Download/Prüfung, Passwort-Personalisierung und verifiziertes SD-Schreiben abschließen.
-- [ ] Kaltstart, Routeradresse, erstes Root-Login und Armbian-Ersteinrichtung prüfen.
+- [ ] Nach dem Kaltstart die IPv4-Adresse der T95 ermitteln, als `root` anmelden und Armbian einrichten.
 - [ ] Als normaler Benutzer erneut anmelden; `sudo`, Kernelversion und beide Holds prüfen.
+- [ ] Nach Schritt 5 das Grundsystem als fertig erkennen.
+
+**Optional und je nach Einsatzzweck getrennt prüfen**
+
 - [ ] Optionaler Backup-Weg: Grundsystem-Backup erstellen und Archiv/Prüfsumme prüfen.
 - [ ] Samba mit ausdrücklich gewähltem SD-Pfad installieren; feste Freigabe ohne USB prüfen.
 - [ ] Testdatei vom Client schreiben und lesen; Samba-Passwort richtig zuordnen.

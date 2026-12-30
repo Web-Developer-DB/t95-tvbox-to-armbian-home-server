@@ -24,6 +24,9 @@ Run `mpc`, `wpctl`, and `systemctl --user` as this user, without `sudo`.
 
 ## 🎧 Prepare headphones and music
 
+Keep both windows open until playback starts. Use **window 1** for your SSH session on the T95.
+Open **window 2** on the Linux PC in part B for the transfer.
+
 ### A. Connect the headphones and check the folder
 
 Use [Bluetooth made simple](BLUETOOTH_CHEATSHEET.en.md#reconnect-and-choose-music-output)
@@ -33,7 +36,7 @@ Output selection starts at 20% and stops playback initially.
 
 Stay in that T95 SSH window. Check the configured music folder:
 
-**On the T95, normal player user:**
+**Window 1 · T95 over SSH · player account**
 
 ```bash
 grep '^music_directory' "$HOME/.config/mpd/mpd.conf"
@@ -48,7 +51,7 @@ music_directory "/home/alex/Music"
 The default is your T95 user's `Music` folder. A setup using `--music-dir`
 has a different path; use the **actual displayed path**. Ask for it now:
 
-**On the T95, normal player user:**
+**Window 1 · T95 over SSH · player account**
 
 ```bash
 read -r -p 'Music folder from the output, without quotes: ' T95_MUSIC_DIR
@@ -56,7 +59,7 @@ read -r -p 'Music folder from the output, without quotes: ' T95_MUSIC_DIR
 
 Enter that full path and press Enter. Then check it:
 
-**On the T95, normal player user:**
+**Window 1 · T95 over SSH · player account**
 
 ```bash
 ls -ld -- "$T95_MUSIC_DIR"
@@ -75,7 +78,7 @@ Example answers are `/home/alex/Music/My song.mp3`, `192.168.178.50`, and
 `alex`. Replace them with your own PC file path, box address, and T95 username.
 Enter paths without surrounding quotes in the prompts below.
 
-**On the Linux PC, normal user:**
+**Window 2 · Linux PC · regular user**
 
 ```bash
 read -r -p 'Full path of your own MP3 on this PC: ' T95_AUDIO_FILE
@@ -83,7 +86,7 @@ read -r -p 'Full path of your own MP3 on this PC: ' T95_AUDIO_FILE
 
 Enter the local file path and press Enter. Then check the chosen file:
 
-**On the Linux PC, normal user:**
+**Window 2 · Linux PC · regular user**
 
 ```bash
 ls -l -- "$T95_AUDIO_FILE"
@@ -91,7 +94,7 @@ ls -l -- "$T95_AUDIO_FILE"
 
 **Success:** your intended MP3 is listed. Next ask for the box address:
 
-**On the Linux PC, normal user:**
+**Window 2 · Linux PC · regular user**
 
 ```bash
 read -r -p 'T95 IP address from the router: ' T95_IP
@@ -99,7 +102,7 @@ read -r -p 'T95 IP address from the router: ' T95_IP
 
 Enter the address and press Enter. Next ask for your normal T95 username:
 
-**On the Linux PC, normal user:**
+**Window 2 · Linux PC · regular user**
 
 ```bash
 read -r -p 'Normal T95 username: ' T95_LOGIN
@@ -108,7 +111,7 @@ read -r -p 'Normal T95 username: ' T95_LOGIN
 Enter it and press Enter. Now copy the file. A timestamp gives the test copy
 a new name; the original on the PC is preserved.
 
-**On the Linux PC, normal user:**
+**Window 2 · Linux PC · regular user**
 
 ```bash
 T95_TEST_NAME="t95-test-$(date +%Y%m%d-%H%M%S).mp3"
@@ -127,7 +130,7 @@ can be handled in the box window in the next step.
 Return to the **first window connected to the T95**, using the same normal
 user as the player. Ask for the filename printed on the PC:
 
-**On the T95, normal player user:**
+**Window 1 · T95 over SSH · player account**
 
 ```bash
 read -r -p 'Uploaded test filename, including .mp3: ' T95_TEST_NAME
@@ -136,7 +139,7 @@ read -r -p 'Uploaded test filename, including .mp3: ' T95_TEST_NAME
 Enter that filename and press Enter. Then copy it into the folder checked in A.
 `--backup=numbered` preserves an existing target as a numbered backup.
 
-**On the T95, normal player user:**
+**Window 1 · T95 over SSH · player account**
 
 ```bash
 ls -l -- "$HOME/$T95_TEST_NAME" &&
@@ -156,7 +159,7 @@ For the test file transferred above, run the next block. Use the same T95
 window so `T95_TEST_NAME` still names your uploaded file. `clear` clears the
 queue only; it does not delete music.
 
-**On the T95, normal player user:**
+**Window 1 · T95 over SSH · player account**
 
 ```bash
 mpc update --wait

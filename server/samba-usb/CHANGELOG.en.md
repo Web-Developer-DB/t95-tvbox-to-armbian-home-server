@@ -1,5 +1,7 @@
 # Changelog
 
+[Deutsch](CHANGELOG.md) | **English** · [Module guide](README.en.md)
+
 ## 2026-11-17
 
 - NTFS folders with Cyrillic names were inaccessible over Samba when `ntfs3`

@@ -19,18 +19,22 @@ forensischen Daten, privaten Artefakten und personalisierten Systemzuständen.
 
 ## 📁 Öffentlicher Quellsatz
 
-In ein neues, sauberes Repository gehören:
+Zum öffentlichen Quellstand gehören die folgenden geprüften Dateien.
 
-- `README.md`, `.gitignore`, die freigegebenen Dateien unter `docs/`,
-  `build/` und `tools/` einschließlich der Härtungs- und
-  Personalisierungsskripte;
-- die allgemeine SD-Backup-Anleitung `docs/BACKUP.md` (ohne ein persönliches
-  Backup-Abbild);
-- die vier bereinigten Fotos unter `docs/images/`;
-- eine vom Maintainer gewählte `LICENSE`;
-- die sieben Dateien eines frisch erzeugten
-  `release-assets/v1.0.2/`-Ordners als GitHub-
-  **Release-Assets**, nicht als Git-Commit.
+- `README.md`, `README.en.md` und `.gitignore`
+- Anleitungen unter `docs/` einschließlich der [Backup-Anleitung](BACKUP.md) und der bereinigten Fotos, Screenshots und Grafiken unter `docs/images/`
+- Freigegebene Skripte und Patches unter `build/` und `tools/` einschließlich Härtung und Personalisierung, Servermodule unter `server/` und die zugehörigen Tests einschließlich `tests/`
+- Eine vom Maintainer gewählte `LICENSE`, sobald die Lizenzfrage geklärt ist
+
+Die sieben Dateien aus `release-assets/v1.0.2/` werden ausschließlich als **Release-Assets** hochgeladen. Persönliche Backup-Abbilder bleiben lokal.
+
+**Dokumentation prüfen.** In beiden Sprachen den Einstieg, die fünf Installationsschritte, die optionalen Module und die Rücksprünge prüfen. Relative Links, Bilder und bisherige Abschnittsanker einbeziehen. Die PC-Werkzeuge gehören zum Release, die aktuellen Servermodule zu `main`.
+
+Nach Änderungen unter `server/samba-usb/` das Modulmanifest aktualisieren. Das gilt auch für Markdown-Dateien. Anschließend die [Samba-Veröffentlichungscheckliste](../server/samba-usb/docs/GITHUB-PUBLISH.md) durchgehen.
+
+```bash
+(cd server/samba-usb && sha256sum -c MANIFEST.sha256)
+```
 
 Vor dem ersten Push in einer frischen Kopie prüfen:
 
@@ -96,7 +100,7 @@ Upload-Ordners aufbewahren.
 2. Den geprüften Release-Branch in `main` übernehmen. Den neuen Tag `v1.0.2`
    auf den geprüften Stand setzen. Preview-Tag und bisherige Releases erhalten.
 3. Für `v1.0.2` einen GitHub-Release-Entwurf anlegen. Die englische Überschrift
-   als Titel und den folgenden Text als Beschreibung verwenden.
+   als Titel und den folgenden Text als Beschreibung verwenden. Die Sprachwahl oberhalb der Überschrift bleibt im Repository.
    **Alle sieben Dateien** aus `release-assets/v1.0.2/` einzeln anhängen.
    Die [Dateiliste](RELEASE.md#öffentliche-release-assets-erzeugen) dient
    zur Kontrolle. Die Version ist als reguläres Release vorgesehen.

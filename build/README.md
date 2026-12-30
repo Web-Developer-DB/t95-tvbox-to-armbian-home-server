@@ -53,6 +53,8 @@ Details, Quell-Commit-Hashes und Sicherheitsgrenzen stehen in
 
 ## 🛠️ Relevante Buildreihenfolge
 
+<a id="package-v102"></a>
+
 ### v1.0.2 für Boxen mit 2 und 4 GB paketieren
 
 Im Projektordner unter Linux mit Bash, GNU coreutils, xz, curl, awk und
@@ -71,7 +73,6 @@ Wiederholung `T95_ASSETS_DIR` auf einen anderen leeren Ordner setzen und
 alle sieben Ausgaben vor Veröffentlichung vergleichen.
 
 ### Ursprünglicher Build des Basisimages v1.0.1
-
 
 ```bash
 export REPO=/pfad/zum/t95-h616-axp313a-projekt
@@ -114,7 +115,11 @@ des TOC0-Loaders sind in `docs/RELEASE.md` festgehalten. Der Loader basiert
 auf U-Boot `v2024.04`/`25049ad560826f7dc1c4740883b0016014a59789` und TF-A
 `v2.10`/`b6c0948400594e3cc4dbb5a4ef04b815d2675808`.
 
+<a id="ram-v102"></a>
+
 ## 4-GiB-Preview für H616-T95MAX-AXP313A-V3.0
+
+[Patch 0004](patches/0004-t95-h616-toc0-ram-probe.patch) · [RAM-Test beider Varianten](../docs/VALIDATION.md#ram-v102) · [Historische Preview-Notizen (EN)](PREVIEW_RELEASE_NOTES.md) · [v1.0.2 paketieren](#package-v102)
 
 Der Preview-Build verwendet das generische v1.0.1-Image. Dessen TOC0-Header
 enthält keine eGON-Angabe zur RAM-Größe. In diesem Fall prüft U-Boot

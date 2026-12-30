@@ -82,9 +82,9 @@ For the installed player:
 t95-bluetooth status
 ```
 
-Then follow [Bluetooth made simple](../../docs/BLUETOOTH_CHEATSHEET.en.md) to pair
-and select headphones, followed by [first music playback](../../docs/MUSIKPLAYER_CHEATSHEET.en.md).
-Installation alone does not start music.
+[Pair new headphones](../../docs/BLUETOOTH_CHEATSHEET.en.md#connect-new-headphones-for-the-first-time) or
+[reconnect known headphones](../../docs/BLUETOOTH_CHEATSHEET.en.md#reconnect-and-choose-music-output).
+Then [play your first track](../../docs/MUSIKPLAYER_CHEATSHEET.en.md). Playback starts only when you request it.
 
 <a id="remove-a-module"></a>
 
@@ -154,8 +154,8 @@ transport; it is not an independent release signature.
 ## 📁 Local checkout
 
 **T95 · normal SSH user with `sudo` for package preparation, then Git as that user.**
-Use a separate checkout of `main`; the PC's `v1.0.1` release tools do
-not include them:
+The PC tools belong to a specific release. The modules on `main` may have changed since that release.
+Use a separate checkout of `main` on the T95.
 
 **On the T95, normal SSH user; `sudo` where shown:**
 

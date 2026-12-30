@@ -1,3 +1,5 @@
+**Deutsch** · [English](GITHUB_RELEASE_NOTES.en.md)
+
 <a id="t95--armbian-home-server-v101"></a>
 <a id="t95--armbian-home-server-v102"></a>
 
@@ -13,34 +15,41 @@ Die Beschriftung auf dem Gehäuse kann abweichen.
 
 <a id="installation"></a>
 
-## Installation mit einem Befehl
+<a id="installation-mit-einem-befehl"></a>
 
-Öffne Bash auf einem Linux-PC als normaler Benutzer. Verwende einen
-USB-Kartenleser und prüfe die [benötigten Werkzeuge](https://github.com/Web-Developer-DB/t95-tvbox-to-armbian-home-server/blob/v1.0.2/docs/INSTALLATION.md).
+## microSD mit einem Befehl vorbereiten
+
+**1. Platine, PC und Leser prüfen.** Öffne Bash auf einem Linux-PC als normaler Benutzer. Verwende einen
+USB-Kartenleser und prüfe die [benötigten Werkzeuge](https://github.com/Web-Developer-DB/t95-tvbox-to-armbian-home-server/blob/v1.0.2/docs/INSTALLATION.md#1-hardware-und-pc-vorbereiten).
 **Der Schreibvorgang löscht den gesamten ausgewählten USB-Datenträger.**
 Bewahre deine funktionierende Karte als Reserve auf. Die interne Android-eMMC bleibt unverändert.
+
+**2. microSD vorbereiten.** In der Bash auf dem Linux-PC ausführen.
 
 ```bash
 t95=$(curl -fsSL 'https://github.com/Web-Developer-DB/t95-tvbox-to-armbian-home-server/releases/download/v1.0.2/install-t95-v1.0.2.sh') && sha256sum -c <(echo 'f4ca72c4c507045278a1b32a90672f38f1df20c17b2e922413f1a81bc45a8367  -') <<< "$t95" && bash -c "$t95"
 ```
 
-1. Der Befehl prüft den englischen Installer. Dieser lädt das Image und
-   prüft die Datei. Das Rootkonto im öffentlichen Image ist gesperrt. Gib
-   zweimal dein Passwort ein. Halte die persönliche Kopie und ihr Manifest privat.
-2. Antworte mit **Y**. Prüfe Größe, Modell und Seriennummer, gib den exakten
-   Gerätepfad ein und warte auf `SD card written, read back and verified.`
-3. Setze die Karte bei ausgeschalteter T95 ein, verbinde Ethernet und
-   starte die Box. Die IP-Adresse findest du im Router. Prüfe den neuen
-   SSH-Hostschlüssel vor der Anmeldung als `root`. Richte das Konto ein und
-   wähle Land, Zeitzone und Sprache manuell. Die Standortabfrage entfällt.
-4. Melde dich als normaler Benutzer an. Sperre **vor dem ersten Update**
-   die Kernel- und Device-Tree-Pakete bis zur Prüfung einer neuen Version.
+Der Befehl prüft den englischen Installer. Dieser lädt und prüft das Image. Das Rootkonto ist gesperrt. Gib zweimal dein eigenes Passwort ein. Halte die persönliche Kopie und ihr Manifest privat.
+
+Bei `Write the microSD now? [y/N]` mit **Y** antworten. **Enter** allein bereitet nur die Datei vor. Prüfe Größe, Modell und Seriennummer, gib den exakten Gerätepfad ein und warte auf `SD card written, read back and verified.`
+
+**3. Box starten.** Setze die Karte bei ausgeschalteter T95 ein, verbinde Ethernet und starte die Box. Suche die IPv4-Adresse der T95 in der Geräteliste des Routers.
+
+**4. Per SSH anmelden.** Prüfe den neuen Hostschlüssel, melde dich als `root` an und lege deinen normalen Benutzer an. Wähle Land, Zeitzone und Sprache manuell. Die Standortabfrage entfällt.
+
+**5. Vor dem ersten Update** auf der T95 als normaler Benutzer die Kernel- und Device-Tree-Pakete sperren. Lass beide Pakete bis zur Prüfung einer neuen Version gesperrt.
 
 ```bash
 sudo apt-mark hold linux-image-current-sunxi64 linux-dtb-current-sunxi64
 apt-mark showhold
+uname -r
 free -h
 ```
+
+**Grundsystem fertig?** Prüfe, dass beide Paketnamen in der Liste stehen und `uname -r`
+`6.18.48-current-sunxi64` meldet. Bei Abweichungen [anhalten und prüfen](https://github.com/Web-Developer-DB/t95-tvbox-to-armbian-home-server/blob/v1.0.2/docs/TROUBLESHOOTING.md#kernelstand-weicht-ab).
+Bei passenden Werten kannst du die Box per SSH nutzen. Samba, Dashboard und Bluetooth sind optional.
 
 <a id="änderung-in-v101-dram-stabilität"></a>
 <a id="was-geprüft-ist-und-welche-grenzen-gelten"></a>

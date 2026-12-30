@@ -10,25 +10,45 @@ Stop using the T95 image for an unknown/different board:
 
 [Installation](INSTALLATION.en.md) · [Everyday use](DAILY_USE.en.md) · [Home](../README.en.md)
 
-> [!TIP]
-> **Start with the problem you see.** Choose a symptom below and check simple causes first. Each section identifies whether to work on the PC or T95.
+**Message from the installer?** [Look up the wording and find where to resume](#installer-messages).
 
 | Symptom | Start here |
 | --- | --- |
 | 🛠️ Missing command or failed download | [PC preparation](#missing-tool) |
 | 💾 Card reader absent from the selection | [SD detection](#sd-card-not-detected) |
-| 🌐 No router address for the box | [Network and boot](#no-ip-address) |
+| 🌐 No IP address for the T95 | [Network and boot](#no-ip-address) |
 | 🔑 SSH timeout, rejection, or changed key | [SSH access](#ssh-login-fails) |
 | 🔒 Unexpected kernel or missing holds | [Kernel state](#kernel-version-mismatch) |
 | 📂 Missing share or rejected password | [Samba](#share-missing-or-access-denied) |
 | 🔌 USB drive absent or busy | [USB](#usb-drive-missing-or-busy) |
 | 🧩 Dashboard or Bluetooth problem | [Optional modules](#dashboard-or-bluetooth-fails) |
 
+<a id="installer-messages"></a>
+
+## SD installer messages
+
+**Linux PC** · Match your output to the messages below.
+
+- `Missing tool:` – A command is missing. [Check packages and tools](#missing-tool).
+- `No removable USB disk found. Connect a USB card reader and try again.` – No suitable USB device was detected. [Check the card reader](#sd-card-not-detected).
+- `No matching target confirmed. No card written.` – Selection was cancelled or the device name did not match. [Identify the card again](#sd-card-not-detected).
+- `SD card written, read back and verified.` – Your card is ready. [Boot the box from SD](INSTALLATION.en.md#3-boot-the-box-and-find-its-network-address).
+
+<a id="no-card-written"></a>
+
+### Only the file was prepared
+
+`Preparation complete. No card written.` means the installer prepared a private copy and exited before writing.
+
+1. [Restart the installer](INSTALLATION.en.md#2-create-your-personal-sd-card). At `Reuse your private copy with its existing password? [Y/n]`, press **Enter** to reuse the verified copy with its existing password.
+2. At `Write the microSD now? [y/N]` type **Y** and press Enter. **The selected USB drive will be erased.** Check size, model and serial number. If unsure, press Enter with no device path to cancel.
+3. Only proceed to [step 3](INSTALLATION.en.md#3-boot-the-box-and-find-its-network-address) after successful read-back verification.
+
 <a id="missing-tool"></a>
 
 ## 🛠️ Missing tool
 
-**Linux PC · normal user with `sudo`.** For `Werkzeug fehlt: ...`, install the
+**Linux PC · normal user with `sudo`.** For `Missing tool: ...`, install the
 [PC packages](INSTALLATION.en.md#1-prepare-the-hardware-and-pc).
 `debugfs`/`e2fsck` come from `e2fsprogs`; `partprobe` comes from `parted`.
 Run Bash blocks in Bash, not PowerShell.
@@ -96,9 +116,10 @@ Do not erase eMMC to repair booting.
 read -r -p 'T95 IP address: ' T95_IP
 ```
 
-Enter the router address and press Enter. Then connect:
+Enter the **T95’s IPv4 address** from the [router’s device list](INSTALLATION.en.md#t95-in-the-router-device-list).
+The router IP only opens the router settings. Press Enter.
 
-**On the Linux PC, normal user; `sudo` where shown:**
+**In the same PC terminal for the initial login**
 
 ```bash
 ssh -v "root@$T95_IP"
@@ -164,7 +185,7 @@ eMMC use, check its actual path and mount instead. A share name does not
 identify the underlying disk.
 
 On the **client PC in its file manager**, open `smb://<T95-IP>/T95-DATA`, or
-`\\<T95-IP>\T95-DATA` in Windows. Replace `<T95-IP>` with the router address.
+`\\<T95-IP>\T95-DATA` in Windows. Replace `<T95-IP>` with the **T95’s IPv4 address** from the [router’s device list](INSTALLATION.en.md#t95-in-the-router-device-list).
 Use the normal Linux username and its **Samba password**. Replace an incorrect
 saved client password if necessary.
 
@@ -238,10 +259,8 @@ t95-dashboard status
 t95-bluetooth status
 ```
 
-`command not found` means that helper is not installed. Local calls to
-`server/setup/t95_setup.py` require a **`main` checkout**; the
-PC's release-tag checkout does not contain the current modules. See
-[local setup checkout](../server/setup/README.en.md#local-checkout).
+For `command not found` check that you are on the T95 and have installed the relevant module.
+For local calls to `server/setup/t95_setup.py` use a [separate checkout of `main`](../server/setup/README.en.md#local-checkout) on the T95. The PC tools are tied to the release tag and may differ from `main`.
 
 A full [SD backup](BACKUP.en.md) is an optional recovery path. Instructions, removal, and audio diagnosis:
 [dashboard](SSH_DASHBOARD.en.md), [Bluetooth](../server/bluetooth/README.en.md),

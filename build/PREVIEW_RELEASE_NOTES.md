@@ -1,7 +1,7 @@
 # T95 Max · 4 GB RAM · Preview 1
 
 > **Archived preview.** For new installations on either RAM variant, use the
-> [v1.0.2 installer](../docs/INSTALLATION.en.md#2-create-your-personal-sd-card).
+> [v1.0.2 installation guide](../docs/INSTALLATION.en.md).
 > The steps below use the updated tools to reproduce the preview test.
 
 This is a full microSD image for a fresh installation on the **4 GB RAM**

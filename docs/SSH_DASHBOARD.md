@@ -6,21 +6,9 @@
 
 **Deutsch** | [English](SSH_DASHBOARD.en.md)
 
-Das per Skript installierte, benutzerdefinierte Dashboard ergänzt die
-Armbian-Anmeldeanzeige um zusätzliche Speicherinformationen. Bei jeder
-SSH-Anmeldung siehst du neben Auslastung und Arbeitsspeicher:
-
-| Anzeige | Was du daran erkennst |
-| --- | --- |
-| ✍️ **`SD-Writes`** | Seit dem letzten Start auf die System-microSD geschriebene Datenmenge. |
-| **`SD-Total`** | Gesamte Schreibmenge der ext4-Systempartition über alle Neustarts hinweg. |
-| **`SD-I/O/MMC`, `SD-ext4`** | Protokollierte Fehler der System-microSD, getrennt nach aktuellem und vorigem verfügbarem Journalstart. |
-| 🔌 **Laufwerke** | Eingebundene Dateisysteme, auch gemountete USB-Sticks, SSDs und Festplatten: Gerätename (z. B. `sda1`) und Einhängepfad (Mountpfad). |
-| 📊 **Speicherplatz** | Gesamtgröße, freier Platz und Belegung pro Dateisystem; **ab 90 %** wird der Prozentwert rot. |
-| ⏏️ **Tipps: USB-Kurzhilfe** | Bei installiertem `usb-eject` Statusbefehl, Auswurf nach Freigabenamen und Hinweis zum sicheren Abziehen. |
-
-Die Übersicht wird bei einer neuen SSH-Anmeldung aktualisiert. Du brauchst
-keine zusätzliche Weboberfläche zu öffnen.
+Das Dashboard zeigt beim SSH-Login die Schreibmenge der microSD, protokollierte Fehler
+und den freien Speicherplatz. Du brauchst keine zusätzliche Weboberfläche.
+[Beispiel ansehen](images/t95-sd-dashboard-example.png) · [Anzeigen verstehen](#benutzen)
 
 > [!TIP]
 > **Schon installiert?** Öffne eine neue SSH-Verbindung, um die Werte neu einzulesen. Ein bereits offenes Fenster aktualisiert sich nicht automatisch.
@@ -67,6 +55,8 @@ die Einrichtung mit `Fertig.`. Bei einem Fehler zuerst die
 
 ## ✅ Erfolg prüfen
 
+Prüfe zuerst den Status auf der T95 und melde dich danach in einem zweiten Fenster **neu per SSH** an.
+
 **Auf der T95, normaler SSH-Benutzer:**
 
 ```bash
@@ -78,7 +68,7 @@ anderen Stand die [Modul-Hilfe](TROUBLESHOOTING.md#dashboard-oder-bluetooth-funk
 
 Öffne danach auf deinem PC ein **zweites Terminalfenster** und melde dich neu
 an. Im Beispiel `alex` und `192.168.178.50` durch deinen normalen T95-Benutzer
-und die Box-Adresse aus dem Router ersetzen.
+und die IPv4-Adresse der T95 aus der Geräteliste des Routers ersetzen.
 
 **Auf dem PC, normaler Benutzer; Beispiel vorher anpassen:**
 
@@ -97,6 +87,13 @@ USB-Kurzhilfe. [Beispielansicht öffnen](images/t95-sd-dashboard-example.png)
 Das Dashboard erscheint automatisch bei späteren SSH-Anmeldungen. Ein laufendes
 Fenster wird dadurch nicht ständig aktualisiert. Für normales Arbeiten kannst
 du nach der Anzeige deine weiteren Befehle eingeben.
+
+- ✍️ **`SD-Writes`** – Seit dem letzten Start auf die System-microSD geschriebene Datenmenge.
+- **`SD-Total`** – Gesamte Schreibmenge der ext4-Systempartition über alle Neustarts hinweg.
+- **`SD-I/O/MMC`, `SD-ext4`** – Protokollierte Fehler der System-microSD, getrennt nach aktuellem und vorigem verfügbarem Journalstart.
+- 🔌 **Laufwerke** – Eingebundene Dateisysteme, auch gemountete USB-Sticks, SSDs und Festplatten: Gerätename (z. B. `sda1`) und Einhängepfad (Mountpfad).
+- 📊 **Speicherplatz** – Gesamtgröße, freier Platz und Belegung pro Dateisystem; **ab 90 %** wird der Prozentwert rot.
+- ⏏️ **Tipps: USB-Kurzhilfe** – Bei installiertem `usb-eject` Statusbefehl, Auswurf nach Freigabenamen und Hinweis zum sicheren Abziehen.
 
 ### microSD-Schreibmenge einordnen
 
@@ -233,20 +230,18 @@ bash <(curl -fsSL https://raw.githubusercontent.com/Web-Developer-DB/t95-tvbox-t
 <details>
 <summary>Archiv, technische Details und manuelle Wiederherstellung</summary>
 
-Der Stand vom **16.10.2026** ist unter `server/ssh-dashboard/2026-10-16/` gesichert: 14 tatsächliche Quelldateien der laufenden T95, SHA-256-Prüfsummen und Unix-Dateimodi. Ausgangsbasis: Armbian-BSP 26.8.4, Debian Trixie, Kernel 6.18.48-current-sunxi64. Die vorhandenen Lizenzhinweise der Armbian-Dateien bleiben erhalten; siehe `NOTICE.md` im Archiv.
+Der Stand vom **16.10.2026** ist unter `server/ssh-dashboard/2026-10-16/` gesichert: 14 tatsächliche Quelldateien der laufenden T95, SHA-256-Prüfsummen und Unix-Dateimodi. Ausgangsbasis: Armbian-BSP 26.8.4, Debian Trixie, Kernel 6.18.48-current-sunxi64. Die vorhandenen Lizenzhinweise der Armbian-Dateien bleiben erhalten; siehe [Herkunft und Umfang](../server/ssh-dashboard/2026-10-16/NOTICE.md).
 
 Ein um IP-Adressen und persönliche Mountpfade bereinigter Mitschnitt steht in [reference-logs/ssh-dashboard-2026-10-16.txt](reference-logs/ssh-dashboard-2026-10-16.txt). Er zeigt das tatsächlich erfasste Dashboard. Zahlen, Temperaturen, belegter Speicher, Container, Tipps und Upgrade-Zähler sind Momentaufnahmen und werden bei späteren Anmeldungen neu ermittelt. Unbereinigte Mitschnitte, Zugangsdaten und private SSH-Schlüssel gehören nicht in dieses Archiv.
 
-| Datei/Gruppe | Aufgabe |
-|---|---|
-| `/etc/update-motd.d/10-armbian-header` | Armbian-Grafik, Board-/Kernel-/Paketstatus |
-| `15-ap-info`, `20-ip-info`, `25-containers-info` | AP-, IP- und Containerinformationen |
-| `30-armbian-sysinfo` | Last, RAM, Temperatur, Laufzeit, Speichernutzung |
-| `35-armbian-tips`, `quotes.txt`, `41-commands` | Tipps und Kommandos |
-| `95-sd-card-stats` | Eigene Erweiterung: SD-Schreibmenge und Laufwerksübersicht |
-| `00-clear`, `98-armbian-autoreboot-warn`, `99-blank` | Weitere vorhandene MOTD-Bausteine |
-| `/etc/default/armbian-motd` | Aktuelle Darstellungseinstellungen |
-| `/usr/lib/armbian/armbian-allwinner-battery` | Vom Systeminfo-Baustein gelesene Hilfsfunktionen |
+- **`/etc/update-motd.d/10-armbian-header`** · Armbian-Grafik, Board-/Kernel-/Paketstatus
+- **`15-ap-info`, `20-ip-info`, `25-containers-info`** · AP-, IP- und Containerinformationen
+- **`30-armbian-sysinfo`** · Last, RAM, Temperatur, Laufzeit, Speichernutzung
+- **`35-armbian-tips`, `quotes.txt`, `41-commands`** · Tipps und Kommandos
+- **`95-sd-card-stats`** · Eigene Erweiterung: SD-Schreibmenge und Laufwerksübersicht
+- **`00-clear`, `98-armbian-autoreboot-warn`, `99-blank`** · Weitere vorhandene MOTD-Bausteine
+- **`/etc/default/armbian-motd`** · Aktuelle Darstellungseinstellungen
+- **`/usr/lib/armbian/armbian-allwinner-battery`** · Vom Systeminfo-Baustein gelesene Hilfsfunktionen
 
 `manifest.json` ist die maschinenlesbare Grundlage für eine eigene Ein-Klick-Oberfläche: relatives Ziel, Modus und SHA-256 je Datei. `SHA256SUMS` prüft dieselben Dateien mit Standardwerkzeugen. Das bereits vorhandene Wiederherstellungswerkzeug verwendet dieses Manifest.
 

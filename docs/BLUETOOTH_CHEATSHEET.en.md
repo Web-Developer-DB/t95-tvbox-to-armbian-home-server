@@ -8,6 +8,29 @@ This guide covers everyday headphone and Bluetooth-speaker tasks on your
 T95. You do not need to memorize Linux commands. The box must already be set
 up and the [Bluetooth player installed](../server/bluetooth/README.en.md).
 
+<a id="choose-your-task"></a>
+
+## 🧭 Choose your task
+
+Run the device commands on the T95. [Need to sign in over SSH?](#start-here-connect-to-the-box)
+
+- [Discover and pair](#connect-new-headphones-for-the-first-time)
+- [Reconnect and choose music output](#reconnect-and-choose-music-output)
+- [Show paired devices](#show-paired-devices)
+- [Show connected devices](#show-connected-devices)
+- [Disconnect only](#disconnect-only)
+- [Pause box Bluetooth](#use-headphones-with-a-pc-or-phone)
+- [Forget a device permanently](#forget-a-device-permanently)
+- [If something goes wrong](#if-something-goes-wrong)
+
+| Term | Meaning |
+| --- | --- |
+| 💾 **Paired** | The box remembers the device even when the headphones are off. |
+| 🔗 **Connected** | The radio link is active now. For music, also select the headphones as the output. |
+
+Paused Bluetooth with `t95-bluetooth off`? Run `t95-bluetooth on` before
+listing, discovering, or connecting devices again.
+
 <a id="start-here-connect-to-the-box"></a>
 
 ## 🔑 Start here: connect to the box
@@ -48,29 +71,6 @@ Using these examples:
   the Bluetooth program. Enter `quit` to return to normal input. Only
   [first-time pairing](#connect-new-headphones-for-the-first-time) explicitly
   keeps you inside that program.
-
-<a id="choose-your-task"></a>
-
-## 🧭 Choose your task
-
-| You want to | Go here |
-| --- | --- |
-| 💾 See devices remembered by the box | [Show paired devices](#show-paired-devices) |
-| 🔗 See what is connected now | [Show connected devices](#show-connected-devices) |
-| 🎧 Use familiar headphones again | [Reconnect and choose music output](#reconnect-and-choose-music-output) |
-| ⏸️ End today's connection | [Disconnect only](#disconnect-only) |
-| 💻 Use headphones with a PC or phone | [Pause box Bluetooth](#use-headphones-with-a-pc-or-phone) |
-| 🔎 Find new headphones | [Discover and pair](#connect-new-headphones-for-the-first-time) |
-| 🗑️ Delete headphones from the box | [Forget a device permanently](#forget-a-device-permanently) |
-| 🛟 Solve a problem | [If something goes wrong](#if-something-goes-wrong) |
-
-| Term | Meaning |
-| --- | --- |
-| 💾 **Paired** | The box remembers the device even when the headphones are off. |
-| 🔗 **Connected** | The radio link is active now. For music, also select the headphones as the output. |
-
-Paused Bluetooth with `t95-bluetooth off`? Run `t95-bluetooth on` before
-listing, discovering, or connecting devices again.
 
 <a id="3-manage-known-devices"></a>
 

@@ -19,15 +19,22 @@ private artifacts, and personalized system states.
 
 ## 📁 Public source set
 
-A new, clean repository should contain:
+Review the following files for the public source tree.
 
-- `README.md`, `.gitignore`, approved files under `docs/`, `build/`, and
-  `tools/`, including hardening and personalization scripts;
-- `docs/BACKUP.en.md` without a personal backup image;
-- four sanitized photos under `docs/images/`;
-- a license selected by the maintainer;
-- the seven files in a freshly generated `release-assets/v1.0.2/` directory as
-  GitHub **release assets**, not Git commits.
+- `README.md`, `README.en.md` and `.gitignore`
+- Guides under `docs/` including the [backup guide](BACKUP.en.md) and sanitized photos, screenshots and diagrams under `docs/images/`
+- Approved scripts and patches under `build/` and `tools/` including hardening and personalization, modules under `server/` and the relevant tests including `tests/`
+- The maintainer's chosen `LICENSE` once licensing is settled
+
+Upload the seven files under `release-assets/v1.0.2/` only as **release assets**. Keep personal backup images local.
+
+**Check the documentation.** Follow the entry point, all five steps, optional modules and return links in both languages. Include relative links, images and previous section anchors. PC tools follow the release, current server modules follow `main`.
+
+For changes under `server/samba-usb/`, including Markdown edits, refresh the module manifest and follow the [Samba publishing checklist](../server/samba-usb/docs/GITHUB-PUBLISH.en.md).
+
+```bash
+(cd server/samba-usb && sha256sum -c MANIFEST.sha256)
+```
 
 Before the first push, check a fresh copy:
 
@@ -91,7 +98,7 @@ Enter at the write prompt. Keep all personal copies outside the upload folder.
 2. Merge the reviewed release branch into `main`. Use the reviewed commit
    for the new tag `v1.0.2`. Keep the existing preview tag and release intact.
 3. Create a GitHub release draft for `v1.0.2`. Use the English heading as the
-   title and the following text as the description. Attach **all seven files**
+   title and the following text as the description. Leave the language switch above the heading in the repository. Attach **all seven files**
    listed in the [release guide](RELEASE.en.md#create-public-release-assets)
    directly from `release-assets/v1.0.2/`. This is a regular release.
 4. After publication, download the assets into an empty folder and verify

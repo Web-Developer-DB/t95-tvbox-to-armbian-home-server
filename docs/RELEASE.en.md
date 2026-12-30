@@ -116,11 +116,18 @@ setup and reconnect as a normal user afterward.
 
 ## 🔒 Protect kernel and DTB
 
+On the T95, hold both packages before the first update to preserve the tested kernel, board description and Ethernet configuration.
+
 ```bash
 sudo apt-mark hold linux-image-current-sunxi64 linux-dtb-current-sunxi64
 apt-mark showhold
 uname -r
 ```
+
+**For a new installation, stop here.** Check that `apt-mark showhold` lists both packages above and `uname -r` reports `6.18.48-current-sunxi64`. [Return to step 5](INSTALLATION.en.md#5-protect-the-kernel-and-dtb-before-updates) · [After installation](INSTALLATION.en.md#after-installation)
+
+<details>
+<summary>Only for a deliberate kernel and DTB upgrade – removing the holds</summary>
 
 Before deliberate kernel/DTB changes, make a full backup, have UART ready,
 remove holds, update, and retest cold boot, DTB, AC300, and networking:
@@ -130,6 +137,8 @@ sudo apt-mark unhold linux-image-current-sunxi64 linux-dtb-current-sunxi64
 sudo apt update
 sudo apt full-upgrade
 ```
+
+</details>
 
 The hold protects this verified state; it does not replace security assessment
 or disable general Debian security updates.

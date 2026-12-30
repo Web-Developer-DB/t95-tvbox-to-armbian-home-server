@@ -32,12 +32,12 @@ expected kernel markers for the tested variant are `end0`, a detected PHY, and
 a link status. These markers do **not** prove that the T95 DTS is correct for
 another board.
 
-| UART observation | Likely layer | Next safe step |
-| --- | --- | --- |
-| Kernel starts, no `end0` | DTB/MAC node | compare `aliases`, MAC node, and compatible Ethernet controller |
-| `end0` exists, link stays down | PHY/RMII/reset/clock | verify PHY address and reset/clock signals; do not change Samba or DHCP |
-| Link up, no address | userspace | inspect DHCP using `ip -br addr` and `journalctl -u NetworkManager` |
-| USB, audio, or Wi-Fi fails | individual peripheral node | disable the node separately or verify it against board evidence |
+| UART log | Check the likely cause |
+| --- | --- |
+| Kernel starts, no `end0` | **DTB/MAC node** · compare `aliases`, MAC node, and compatible Ethernet controller |
+| `end0` exists, link stays down | **PHY/RMII/reset/clock** · verify PHY address and reset/clock signals; do not change Samba or DHCP |
+| Link up, no address | **userspace** · inspect DHCP using `ip -br addr` and `journalctl -u NetworkManager` |
+| USB, audio, or Wi-Fi fails | **individual peripheral node** · disable the node separately or verify it against board evidence |
 
 <a id="stop-criteria"></a>
 

@@ -9,13 +9,24 @@ For a new box, complete [installation](INSTALLATION.en.md) first.
 
 [Home](../README.en.md) · [Troubleshooting](TROUBLESHOOTING.en.md)
 
+**[Connect over SSH](#connect-to-the-box)** · [Files, USB, music and backups](#choose-your-task)
+
+> [!TIP]
+> **Just closing the window?** The box stays on. Choose deliberately between logging out, rebooting, and shutting down below.
+
+| Your intention | Effect |
+| --- | --- |
+| 🚪 [Log out of SSH](#log-out-of-ssh-only) | Only your connection ends; the server keeps running. |
+| 🔄 [Reboot](#reboot-the-box) | The box restarts; log in over SSH again afterward. |
+| ⏻ [Shut down](#shut-down-cleanly) | The system stops; only then remove SD or power. |
+
 <a id="connect-to-the-box"></a>
 
 ## 🔑 Connect to the box
 
 1. Open **Terminal** from your computer's application menu, or **PowerShell** on Windows.
 2. Replace example user `alex` with your normal T95 user and `192.168.178.50`
-   with the box's current router address.
+   with the T95’s current IPv4 address from your router’s device list.
 
 **On the PC, normal user; adapt this example first:**
 
@@ -47,15 +58,6 @@ For connection problems, use [SSH help](TROUBLESHOOTING.en.md#ssh-login-fails).
 The recommended fixed `T95-DATA` share uses the system SD. USB drives have
 separate shares. An SD backup excludes separate USB/eMMC data; back up that
 storage separately and regularly.
-
-> [!TIP]
-> **Just closing the window?** The box stays on. Choose deliberately between logging out, rebooting, and shutting down below.
-
-| Your intention | Effect |
-| --- | --- |
-| 🚪 [Log out of SSH](#log-out-of-ssh-only) | Only your connection ends; the server keeps running. |
-| 🔄 [Reboot](#reboot-the-box) | The box restarts; log in over SSH again afterward. |
-| ⏻ [Shut down](#shut-down-cleanly) | The system stops; only then remove SD or power. |
 
 <a id="log-out-of-ssh-only"></a>
 

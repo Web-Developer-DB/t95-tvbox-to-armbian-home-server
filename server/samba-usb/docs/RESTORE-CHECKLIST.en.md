@@ -22,13 +22,15 @@ Reconnection confirmed a new diskseq, no inherited guard, mount and share.
 Actual Samba reading/writing was also confirmed. A separate content comparison
 is not yet recorded.
 
-| Filesystem | Client read/write with content verification | Eject and reconnect | Result |
-| --- | --- | --- | --- |
-| ext4 | ☐ | ☐ 20 cycles | Not tested |
-| exFAT | Read/write confirmed; content comparison pending | ✅ | Partial acceptance at `52b6be1` |
-| FAT32 | ☐ | ☐ | Not tested |
-| NTFS | ☐ | ☐ | Not tested |
-| Single-drive Btrfs with subvolumes | ☐ | ☐ | Not tested |
+**Partial hardware acceptance** · File access with content verification and ejection with reconnection are separate checks.
+
+| Filesystem | Test status |
+| --- | --- |
+| ext4 | **Not tested**<br>Read/write · ☐<br>Eject · ☐ 20 cycles |
+| exFAT | **Partial acceptance at `52b6be1`**<br>Read/write · Read/write confirmed; content comparison pending<br>Eject · ✅ |
+| FAT32 | **Not tested**<br>Read/write · ☐<br>Eject · ☐ |
+| NTFS | **Not tested**<br>Read/write · ☐<br>Eject · ☐ |
+| Single-drive Btrfs with subvolumes | **Not tested**<br>Read/write · ☐<br>Eject · ☐ |
 
 ## 🧪 Required scenarios
 

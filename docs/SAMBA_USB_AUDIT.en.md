@@ -24,12 +24,10 @@ simulations do not replace tests with physical storage.
 
 ## 🧭 Separate the failure layers
 
-| Observation | Investigate first |
-| --- | --- |
-| Device absent from `lsblk` | USB/block-device detection, cable, power, kernel, previous power-off |
-| Device present, no mount | udiskie/UDisks, kernel driver, filesystem state, mount error |
-| Mounted, no share | Event hook, group membership, configuration, usershare creation |
-| Share present, writes fail | Samba credentials and actual Unix/filesystem permissions |
+- **Device absent from `lsblk`** · USB/block-device detection, cable, power, kernel, previous power-off
+- **Device present, no mount** · udiskie/UDisks, kernel driver, filesystem state, mount error
+- **Mounted, no share** · Event hook, group membership, configuration, usershare creation
+- **Share present, writes fail** · Samba credentials and actual Unix/filesystem permissions
 
 In the accompanying diagnosis, `ntfs3` rejected a dirty NTFS volume while a
 second exFAT volume was mounted. This does not establish the cause of the
@@ -42,16 +40,18 @@ and an unambiguously identified volume.
 
 ## 🛠️ Samba/USB findings and fix status
 
-| Original finding | Code correction | Automated | Hardware |
-| --- | --- | --- | --- |
-| Every power-off error treated as unsupported | Distinguish errors; per-drive guard and final checks | Passed | Pending |
-| Enumeration failure lost | Structured inventory; errors/empty inventory prevent unsafe steps | Passed | Pending |
-| Automounter restart error hidden | No automounter stop/start during eject; other drives keep working | Passed | Pending |
-| Concurrent share names collide | Short common lock, reserved names and atomic JSON state | Passed | Pending |
-| YAML overrides project JSON | Explicit service config path; existing files backed up | Passed | Pending |
-| Repeated setup retains old running config | Deliberate restart and reconciliation of existing mounts | Passed | Partial: update, active service and exFAT share confirmed |
-| Samba error prevents state fallback | Explicit error handling; only validated current mappings accepted | Passed | Pending |
-| Btrfs source suffix is unsuitable as a device | Resolve block source without FSROOT suffix; handle anonymous Btrfs/FUSE mount numbers | Passed | Pending |
+Automated checks passed for all the following corrections. Hardware status is shown for each finding.
+
+| Finding | Correction and status |
+| --- | --- |
+| Every power-off error treated as unsupported | Distinguish errors; per-drive guard and final checks<br>**Hardware** · Pending |
+| Enumeration failure lost | Structured inventory; errors/empty inventory prevent unsafe steps<br>**Hardware** · Pending |
+| Automounter restart error hidden | No automounter stop/start during eject; other drives keep working<br>**Hardware** · Pending |
+| Concurrent share names collide | Short common lock, reserved names and atomic JSON state<br>**Hardware** · Pending |
+| YAML overrides project JSON | Explicit service config path; existing files backed up<br>**Hardware** · Pending |
+| Repeated setup retains old running config | Deliberate restart and reconciliation of existing mounts<br>**Hardware** · Partial: update, active service and exFAT share confirmed |
+| Samba error prevents state fallback | Explicit error handling; only validated current mappings accepted<br>**Hardware** · Pending |
+| Btrfs source suffix is unsuitable as a device | Resolve block source without FSROOT suffix; handle anonymous Btrfs/FUSE mount numbers<br>**Hardware** · Pending |
 
 Additional coverage includes all partitions/shares of a physical drive,
 interruption/resumption, reused names, foreign mounts and sibling drives.

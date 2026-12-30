@@ -26,20 +26,16 @@ A [full SD backup](../../docs/BACKUP.en.md) is optional.
 
 For missing tools, see [preparation](../setup/README.en.md#requirements).
 
-> [!NOTE]
-> **Verified and tested:** the project maintainer tested the documented
-> Bluetooth steps on **2026-10-17** and confirmed they work.
-> [Test evidence and remaining individual checks](../../docs/VALIDATION.en.md#dashboard-and-bluetooth).
+The tested T95 uses built-in Bluetooth. It needs no extra USB adapter.
 
-The matching T95 uses built-in Bluetooth; this setup does not require an
-additional USB Bluetooth adapter.
-
-> [!NOTE]
-> **Rollback update, 2026-10-19:** the backup and service-baseline restoration
-> described below have automated coverage; a separate T95 hardware run is still
-> [pending](../../docs/VALIDATION.en.md#dashboard-and-bluetooth).
+**Existing audio settings** – Before installation, setup saves configuration and service states.
+It backs up and temporarily removes an existing `~/.mpdconf` and restores it on rollback.
+If the backup fails, setup stops before package installation. Your music is preserved.
 
 <a id="automatic-configuration-backup"></a>
+
+<details>
+<summary>What gets backed up and what has been tested on the T95?</summary>
 
 ## 🗂️ Automatic configuration backup
 
@@ -47,12 +43,10 @@ Before APT or audio configuration changes, setup creates a private archive and
 journals the original content, modes, and ownership of the files it manages.
 A failed backup aborts installation before the package operation.
 
-| Saved item | Location or scope |
-| --- | --- |
-| Configuration archive | `/var/lib/t95-setup/bluetooth/audio-before-setup.tar.gz` |
-| Automatic file rollback | File backups and SHA-256 records in the same private directory |
-| Existing audio settings | Available MPD, mpDris2, PipeWire, WirePlumber, PulseAudio, Bluetooth settings and user audio units |
-| Service baseline | Active/autostart state of system and user audio services |
+- **Configuration archive** · `/var/lib/t95-setup/bluetooth/audio-before-setup.tar.gz`
+- **Automatic file rollback** · File backups and SHA-256 records in the same private directory
+- **Existing audio settings** · Available MPD, mpDris2, PipeWire, WirePlumber, PulseAudio, Bluetooth settings and user audio units
+- **Service baseline** · Active/autostart state of system and user audio services
 
 The archive is readable only by root and must stay private. It is a reference
 copy, not a system image or package-version backup. Automatic removal restores
@@ -60,6 +54,18 @@ managed files from the journal; do not blindly extract the complete archive over
 an active system. An existing `~/.mpdconf` is saved, temporarily removed to avoid
 conflicting MPD configuration, and restored on rollback. Repeating `install`
 preserves the first backup; reinstalling after removal archives the old journal.
+
+> [!NOTE]
+> **Verified and tested:** the project maintainer tested the documented
+> Bluetooth steps on **2026-10-17** and confirmed they work.
+> [Test evidence and remaining individual checks](../../docs/VALIDATION.en.md#dashboard-and-bluetooth).
+
+> [!NOTE]
+> **Rollback update, 2026-10-19:** the backup and service-baseline restoration
+> described below have automated coverage; a separate T95 hardware run is still
+> [pending](../../docs/VALIDATION.en.md#dashboard-and-bluetooth).
+
+</details>
 
 <a id="install"></a>
 
@@ -76,12 +82,9 @@ window connected to the box, and press Enter.
 bash <(curl -fsSL https://raw.githubusercontent.com/Web-Developer-DB/t95-tvbox-to-armbian-home-server/main/tools/install-t95-bluetooth.sh)
 ```
 
-If asked for a password, enter your T95 Linux password and press Enter.
-No characters or stars appear while typing. The tool downloads the files and
-installs the player. After `Fertig.`, setup is finished; continue with
-[everyday use](../../docs/BLUETOOTH_CHEATSHEET.en.md). Headphones are then
-selected and paired deliberately. Music is expected in your user's `Music`
-folder; existing music is preserved.
+Enter your T95 user’s Linux password if prompted. The input stays hidden.
+After `Fertig.` the player is installed. It uses your account’s `Music` folder by default.
+Verify the setup before selecting headphones or speakers.
 
 <a id="verify-setup"></a>
 
@@ -96,7 +99,9 @@ t95-bluetooth status
 **Expected:** `Setup: installed`, `Abweichende Dateien: 0`, and active Bluetooth/player
 services. Headphones need not be connected yet. For errors, use
 [module help](../../docs/TROUBLESHOOTING.en.md#dashboard-or-bluetooth-fails).
-Next, pair/select headphones and [play your first file](../../docs/MUSIKPLAYER_CHEATSHEET.en.md).
+
+1. [Pair new headphones](../../docs/BLUETOOTH_CHEATSHEET.en.md#connect-new-headphones-for-the-first-time) or [reconnect known headphones](../../docs/BLUETOOTH_CHEATSHEET.en.md#reconnect-and-choose-music-output) and select the audio output.
+2. [Play your first track](../../docs/MUSIKPLAYER_CHEATSHEET.en.md).
 
 <details>
 <summary>Additional setup options for experienced users</summary>

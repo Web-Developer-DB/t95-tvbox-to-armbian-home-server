@@ -9,18 +9,15 @@ Samba packages with a project configuration for the T95 and its USB ports.
 Supported sticks, SSDs and disks are mounted automatically and published as
 individual shares for PCs, phones and VLC.
 
-**Ejecting one drive keeps the others usable.** The automounter continues
-running and accepts newly connected USB devices during ejection.
-The recommended fixed `T95-DATA` share uses the system SD at
-`/srv/t95-sd-data/Share`; USB shares are independent.
+**Where do you want to start?**
 
-| Your goal | Continue here |
-| --- | --- |
-| 🚀 New file server | [Requirements](#requirements) → [Setup](#set-up-file-sharing) |
-| 🔄 Update an existing setup | [Preserve Samba configuration](#update-an-existing-setup) |
-| 📂 Access files | [PCs, phones and VLC](#client-and-vlc-access) |
-| ⏏️ Unplug a drive | [Eject that drive safely](#safely-eject-usb-storage) |
-| 🔎 Understand an error | [Status and troubleshooting](docs/TROUBLESHOOTING.en.md) |
+- **New file server** – [Check requirements](#requirements) → [set up](#set-up-file-sharing) → [verify access](#verify-after-installation).
+- **Samba already configured** – [Update without replacing your configuration](#update-an-existing-setup).
+- **Daily use** – [Open files on PCs, phones or VLC](#client-and-vlc-access) · [Safely eject a drive](#safely-eject-usb-storage) · [Get help](docs/TROUBLESHOOTING.en.md).
+
+The recommended setup places the fixed `T95-DATA` share on the system SD at
+`/srv/t95-sd-data/Share`. It works without a USB drive. Each supported USB filesystem
+gets its own share when mounted.
 
 > [!IMPORTANT]
 > **USB implementation updated 2026-10-19:** audit fixes are covered by automated
@@ -34,7 +31,7 @@ The recommended fixed `T95-DATA` share uses the system SD at
 
 - T95 running the tested Armbian image; normal SSH user with `sudo`.
 - [Kernel/DTB protection](../../docs/INSTALLATION.en.md#5-protect-the-kernel-and-dtb-before-updates) enabled; Internet for installation.
-- Healthy ext4, exFAT, FAT32 or NTFS USB storage. Existing ext4 Unix permissions still apply.
+- For USB shares only, use healthy ext4, exFAT, FAT32 or NTFS storage. Existing ext4 Unix permissions still apply.
 - Btrfs: one physical drive, including subvolumes. LUKS, LVM, RAID and multi-device Btrfs are outside the supported scope.
 - Adequate power; externally power disks when needed.
 
@@ -80,26 +77,6 @@ failure and restores project configuration. Reboot the box in a controlled
 manner, then repeat the same setup command. With linger enabled, a new SSH login
 alone does not refresh that manager's groups.
 
-<a id="update-an-existing-setup"></a>
-
-## 🔄 Update an existing setup
-
-**Prerequisite:** current verified repository copy; work in `server/samba-usb`.
-Inspect local changes before updating that copy.
-
-**On the T95, normal SSH user:**
-
-```bash
-sha256sum -c MANIFEST.sha256
-sudo T95_USER="$(id -un)" ./scripts/restore-samba-usb-setup.sh --update
-```
-
-Expected: `Fertig. Bestehende Samba-Konfiguration erhalten.` Samba passwords,
-data path and custom Samba shares are preserved. Missing required Samba settings
-are reported with correction guidance; update mode does not rewrite them.
-udiskie restarts to load its configuration, then existing mounts are reconciled
-with shares.
-
 <a id="verify-after-installation"></a>
 
 ## ✅ Verify after installation
@@ -139,6 +116,9 @@ Setup does not automatically change a read-only filesystem or existing ext4 perm
 
 ## ⏏️ Safely eject USB storage
 
+Save open files and stop using the selected drive. Ejection affects all its partitions.
+The automounter stays active for other drives. The [multi-drive hardware test](docs/RESTORE-CHECKLIST.en.md) is pending.
+
 **On the T95, normal SSH user:**
 
 ```bash
@@ -157,16 +137,38 @@ sudo usb-eject "$T95_SHARE"
 **This ejects the entire physical drive, including its other partitions and
 shares.** Other physical drives remain usable.
 
-| Message | Meaning and next action |
-| --- | --- |
-| `USB-Datenträger kann entfernt werden.` | Power-off confirmed by device removal; unplug. |
-| `Sicher ausgehängt; Hardware bleibt eingeschaltet. Du kannst das Laufwerk abziehen.` | Mounts/shares removed; a per-drive remount guard is active. Safe to unplug. |
-| `FEHLER: Auswurf unvollständig…` | Do not unplug. Check status, close open files/terminal working directories and retry. |
+**Which message do you see?**
+
+- `USB-Datenträger kann entfernt werden.`<br>Power-off confirmed by device removal; unplug.
+- `Sicher ausgehängt; Hardware bleibt eingeschaltet. Du kannst das Laufwerk abziehen.`<br>Mounts/shares removed; a per-drive remount guard is active. Safe to unplug.
+- `FEHLER: Auswurf unvollständig…`<br>Do not unplug. Check status, close open files/terminal working directories and retry.
 
 An error may leave some partitions already unmounted. The guard still applies
 only to this drive. Repeating the command can resume an interrupted operation.
 After successful unmounting, the drive remains guarded until unplugged.
 Reconnecting creates a share again; rebooting also clears runtime guards.
+
+<a id="update-an-existing-setup"></a>
+
+## 🔄 Update an existing setup
+
+**Prerequisite:** current verified repository copy; work in `server/samba-usb`.
+Inspect local changes before updating that copy.
+
+**On the T95, normal SSH user:**
+
+```bash
+sha256sum -c MANIFEST.sha256
+sudo T95_USER="$(id -un)" ./scripts/restore-samba-usb-setup.sh --update
+```
+
+Expected: `Fertig. Bestehende Samba-Konfiguration erhalten.` Samba passwords,
+data path and custom Samba shares are preserved. Missing required Samba settings
+are reported with correction guidance; update mode does not rewrite them.
+udiskie restarts to load its configuration, then existing mounts are reconciled
+with shares.
+
+[Then verify status and file access](#verify-after-installation).
 
 <a id="undo-setup"></a>
 <a id="restore-configuration-and-keep-secrets-private"></a>
@@ -205,6 +207,8 @@ change of existing ownership/permissions.
 
 [Technical reference](docs/SAMBA-USB-SETUP.en.md) · [Troubleshooting](docs/TROUBLESHOOTING.en.md) ·
 [Acceptance checklist](docs/RESTORE-CHECKLIST.en.md) · [Audit and limits](../../docs/SAMBA_USB_AUDIT.en.md)
+
+[Changelog](CHANGELOG.en.md) · [Publishing notes](docs/GITHUB-PUBLISH.en.md) · [Back to optional services](../../docs/INSTALLATION.en.md#after-installation)
 
 <!-- Compatibility anchors for older documentation links. -->
 <a id="-further-documentation"></a>

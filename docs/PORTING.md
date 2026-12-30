@@ -14,17 +14,17 @@ H616-TV-Box. Das v1.0.2-Image ist ausschließlich für
 > lassen. Eine instabile 5-V-Versorgung kann wie ein DRAM- oder Bootfehler
 > aussehen.
 
-| Stufe | Ziel | Erfolg | Bei Fehler |
-| --- | --- | --- | --- |
-| 0 | Originalzustand sichern | Fotos, PCB-Aufdruck, Stock-Log vorhanden | nicht flashen |
-| 1 | Hardware inventarisieren | SoC, RAM, PMIC, UART, Speicher, PHY bekannt | [Inventur](HARDWARE_IDENTIFICATION.md) |
-| 2 | UART prüfen | Stock-Ausgabe bei 115200/8N1 | [UART](UART_BRINGUP.md) |
-| 3 | FEL erkennen | H616 per USB sichtbar | [FEL](FEL_BRINGUP.md) |
-| 4 | eGON bauen | `eGON.BT0`, keine Medienoperation | [DRAM/PMIC](DRAM_PMIC.md) |
-| 5 | RAM-Test auswerten | plausible DRAM-Größe | nur DRAM/PMIC ändern |
-| 6 | optional TOC0-SD-Test | nur mit lokalem Schlüssel | Secure Boot dokumentieren |
-| 7 | Kernel und DTB | Kernel erreicht Rootfs | [DTB](DTB_PORTING.md) |
-| 8 | Netzwerk und Dienste | PHY, DHCP, SSH | erst danach Samba |
+| Stufe | Ziel und nächster Schritt |
+| --- | --- |
+| 0 · **Originalzustand sichern** | Fotos, PCB-Aufdruck, Stock-Log vorhanden<br>nicht flashen |
+| 1 · **Hardware inventarisieren** | SoC, RAM, PMIC, UART, Speicher, PHY bekannt<br>Bei Fehlern [Inventur](HARDWARE_IDENTIFICATION.md) |
+| 2 · **UART prüfen** | Stock-Ausgabe bei 115200/8N1<br>Bei Fehlern [UART](UART_BRINGUP.md) |
+| 3 · **FEL erkennen** | H616 per USB sichtbar<br>Bei Fehlern [FEL](FEL_BRINGUP.md) |
+| 4 · **eGON bauen** | `eGON.BT0`, keine Medienoperation<br>Bei Fehlern [DRAM/PMIC](DRAM_PMIC.md) |
+| 5 · **RAM-Test auswerten** | plausible DRAM-Größe<br>nur DRAM/PMIC ändern |
+| 6 · **optional TOC0-SD-Test** | nur mit lokalem Schlüssel<br>Secure Boot dokumentieren |
+| 7 · **Kernel und DTB** | Kernel erreicht Rootfs<br>Bei Fehlern [DTB](DTB_PORTING.md) |
+| 8 · **Netzwerk und Dienste** | PHY, DHCP, SSH<br>erst danach Samba |
 
 <a id="öffentliche-buildkette"></a>
 

@@ -83,9 +83,9 @@ Für den installierten Player:
 t95-bluetooth status
 ```
 
-Danach mit [Bluetooth einfach bedienen](../../docs/BLUETOOTH_CHEATSHEET.md)
-Kopfhörer koppeln und auswählen, anschließend [erste Musik abspielen](../../docs/MUSIKPLAYER_CHEATSHEET.md).
-Die Installation allein startet keine Musik.
+[Neue Kopfhörer koppeln](../../docs/BLUETOOTH_CHEATSHEET.md#neue-kopfhörer-zum-ersten-mal-verbinden) oder
+[bekannte Kopfhörer verbinden](../../docs/BLUETOOTH_CHEATSHEET.md#wieder-verbinden-und-für-musik-auswählen).
+Danach [die erste Musikdatei abspielen](../../docs/MUSIKPLAYER_CHEATSHEET.md). Die Wiedergabe startet erst auf deine Anweisung.
 
 <a id="ein-modul-entfernen"></a>
 
@@ -123,7 +123,6 @@ lesen, insbesondere bei einer vorhandenen Einrichtung. Die Kernel-Sperre bleibt 
 Starter ein kleines Terminalmenü. Die Downloadmethode benötigt bereits Bash,
 curl, tar, Python 3 und sudo auf der Armbian-Box. Die Nutzpakete installiert das
 Setup selbst über APT. Eine Git-Installation ist nicht nötig.
-
 
 Neben dem gemeinsamen Menü gibt es vier Starter mit fester Aktion.
 Die Downloadbefehle stehen in der [Dashboard-Anleitung](../../docs/SSH_DASHBOARD.md)
@@ -171,8 +170,8 @@ Anleitungen:
 ## 📁 Lokaler Checkout
 
 **T95 · normaler SSH-Benutzer mit `sudo` für Pakete, Git als dieser Benutzer.**
-Der Release-Werkzeugeordner auf dem PC enthält die aktuellen Module nicht.
-Verwende auf der T95 einen separaten Checkout von `main`:
+Die Werkzeuge auf dem PC gehören zum jeweiligen Release. Die Module auf `main` können sich seitdem geändert haben.
+Verwende auf der T95 einen eigenen Checkout von `main`.
 
 **Auf der T95, normaler SSH-Benutzer; `sudo` wo angegeben:**
 

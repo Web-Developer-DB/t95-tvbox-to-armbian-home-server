@@ -25,12 +25,10 @@ Quellprüfung und isolierte Simulationen ersetzen keinen Datenträgertest.
 
 ## 🧭 Fehler nach Ebene unterscheiden
 
-| Beobachtung | Zuerst untersuchen |
-| --- | --- |
-| Datenträger fehlt in `lsblk` | USB-/Blockgeräteerkennung, Kabel, Versorgung, Kernel und vorheriges Power-off |
-| Datenträger sichtbar, Mount fehlt | udiskie/UDisks, Kernel-Treiber, Dateisystemzustand und Mountfehler |
-| Mount vorhanden, Freigabe fehlt | Event-Hook, Benutzergruppe, Konfiguration und Usershare-Erstellung |
-| Freigabe vorhanden, Schreiben scheitert | Samba-Anmeldung sowie tatsächliche Unix-/Dateisystemrechte |
+- **Datenträger fehlt in `lsblk`** · USB-/Blockgeräteerkennung, Kabel, Versorgung, Kernel und vorheriges Power-off
+- **Datenträger sichtbar, Mount fehlt** · udiskie/UDisks, Kernel-Treiber, Dateisystemzustand und Mountfehler
+- **Mount vorhanden, Freigabe fehlt** · Event-Hook, Benutzergruppe, Konfiguration und Usershare-Erstellung
+- **Freigabe vorhanden, Schreiben scheitert** · Samba-Anmeldung sowie tatsächliche Unix-/Dateisystemrechte
 
 Im begleitenden Diagnosefall verweigerte `ntfs3` den Mount eines als „dirty“
 markierten NTFS-Volumes. Ein zweites exFAT-Volume war eingehängt. Das ist kein
@@ -44,16 +42,18 @@ Schritt mit Datensicherung und eindeutig identifiziertem Medium.
 
 ## 🛠️ Samba-/USB-Befunde und Korrekturstand
 
-| Ausgangsbefund | Korrektur im Code | Automatisiert | Hardware |
-| --- | --- | --- | --- |
-| Power-off-Fehler wird als fehlende Unterstützung behandelt | Fehlertypen unterscheiden; gerätebezogene Sperre und abschließende Zustandsprüfung | Bestanden | Offen |
-| Fehler der Geräteauflistung geht verloren | Strukturierte Auflistung; Fehler und leere Ergebnisse verhindern ungesicherte Schritte | Bestanden | Offen |
-| Automounter-Neustartfehler wird unterdrückt | Stoppen/Starten aus dem Auswurf entfernt; andere Geräte laufen weiter | Bestanden | Offen |
-| Gleichzeitige Freigabenamen kollidieren | Gemeinsame kurze Sperre, Namensreservierung und atomare JSON-Zuordnungen | Bestanden | Offen |
-| YAML übersteuert Projekt-JSON | Dienst wählt die Konfigurationsdatei ausdrücklich; vorhandene Dateien werden gesichert | Bestanden | Offen |
-| Erneutes Setup lädt laufenden Dienst nicht neu | Kontrollierter Neustart und Abgleich bereits gemounteter Geräte | Bestanden | Teilweise: Update, aktiver Dienst und exFAT-Freigabe bestätigt |
-| Samba-Abfrage verhindert State-Fallback | Fehler ausdrücklich melden; nur validierte aktuelle Zuordnungen verwenden | Bestanden | Offen |
-| Btrfs-Subvolume-Quelle ist kein Blockgerätename | Blockquelle ohne FSROOT-Suffix auswerten; auch anonyme Btrfs-/FUSE-Mount-Gerätenummern berücksichtigen | Bestanden | Offen |
+Die automatisierten Tests bestanden für alle folgenden Korrekturen. Der Hardwarestand ist pro Befund angegeben.
+
+| Befund | Korrektur und Prüfstand |
+| --- | --- |
+| Power-off-Fehler wird als fehlende Unterstützung behandelt | Fehlertypen unterscheiden; gerätebezogene Sperre und abschließende Zustandsprüfung<br>**Hardware** · Offen |
+| Fehler der Geräteauflistung geht verloren | Strukturierte Auflistung; Fehler und leere Ergebnisse verhindern ungesicherte Schritte<br>**Hardware** · Offen |
+| Automounter-Neustartfehler wird unterdrückt | Stoppen/Starten aus dem Auswurf entfernt; andere Geräte laufen weiter<br>**Hardware** · Offen |
+| Gleichzeitige Freigabenamen kollidieren | Gemeinsame kurze Sperre, Namensreservierung und atomare JSON-Zuordnungen<br>**Hardware** · Offen |
+| YAML übersteuert Projekt-JSON | Dienst wählt die Konfigurationsdatei ausdrücklich; vorhandene Dateien werden gesichert<br>**Hardware** · Offen |
+| Erneutes Setup lädt laufenden Dienst nicht neu | Kontrollierter Neustart und Abgleich bereits gemounteter Geräte<br>**Hardware** · Teilweise: Update, aktiver Dienst und exFAT-Freigabe bestätigt |
+| Samba-Abfrage verhindert State-Fallback | Fehler ausdrücklich melden; nur validierte aktuelle Zuordnungen verwenden<br>**Hardware** · Offen |
+| Btrfs-Subvolume-Quelle ist kein Blockgerätename | Blockquelle ohne FSROOT-Suffix auswerten; auch anonyme Btrfs-/FUSE-Mount-Gerätenummern berücksichtigen<br>**Hardware** · Offen |
 
 Zusätzlich abgesichert: alle Partitionen/Freigaben eines physischen Laufwerks,
 Unterbrechungen und Wiederaufnahme, wiederverwendete Gerätenamen, Schutz fremder

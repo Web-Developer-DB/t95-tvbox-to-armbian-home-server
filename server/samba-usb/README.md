@@ -4,10 +4,14 @@
 
 **Deutsch** | [English](README.en.md)
 
-**USB einstecken und Dateien im Heimnetz teilen:** Reguläre Samba-Pakete erhalten
-hier eine eigene Projektkonfiguration für die T95 und ihre USB-Anschlüsse.
-Unterstützte USB-Sticks, SSDs und Festplatten werden automatisch eingebunden
-und einzeln freigegeben. PC, Handy und VLC können darauf zugreifen.
+**Samba stellt Dateien der T95 als Netzwerkfreigaben bereit.** Du kannst die
+Freigaben am PC, am Handy oder in VLC mit deinem Samba-Konto öffnen.
+
+Im Armbian-Grundsystem bindest du USB-Sticks, SSDs und Festplatten von Hand im
+Terminal ein. Das Samba-Setup installiert und aktiviert den Automounter
+`udiskie` und das Freigabeskript `t95-usb-share`. Beim Anschließen bindet
+`udiskie` unterstützte USB-Dateisysteme automatisch ein. Das Skript legt je
+eingebundenem Dateisystem eine eigene Samba-Freigabe im Heimnetz an.
 
 **Wie möchtest du starten?**
 
@@ -16,8 +20,7 @@ und einzeln freigegeben. PC, Handy und VLC können darauf zugreifen.
 - **Im Alltag** – [Dateien am PC, Handy oder in VLC öffnen](#zugriff-von-clients-und-vlc) · [USB sicher auswerfen](#usb-sicher-auswerfen) · [Hilfe](docs/TROUBLESHOOTING.md).
 
 Beim empfohlenen Erststart liegt die feste Freigabe `T95-DATA` auf der System-SD unter
-`/srv/t95-sd-data/Share`. Sie funktioniert auch ohne USB-Laufwerk. Jedes unterstützte
-USB-Dateisystem erhält nach dem Einhängen eine eigene Freigabe.
+`/srv/t95-sd-data/Share`. Sie ist auch ohne USB-Laufwerk verfügbar.
 
 > [!IMPORTANT]
 > **Neue USB-Verwaltung vom 19.10.2026:** Die Auditkorrekturen sind automatisiert

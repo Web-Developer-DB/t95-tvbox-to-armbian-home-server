@@ -41,7 +41,9 @@ shows logged SD errors and free disk space. With the Samba/USB extension,
 
 ### Share files and play music
 
-Use [Samba](server/samba-usb/README.en.md) to access USB drives from your PC or phone. The T95 tells you when you can safely unplug them. The [Bluetooth player](server/bluetooth/README.en.md) plays your music through headphones or speakers.
+**Samba turns the T95 into a file server.** With the base Armbian setup, you mount USB sticks and external drives from the terminal. The Samba setup also installs and enables the USB automounter and a sharing script. When you plug in a drive with a supported filesystem, the service mounts it automatically and the script creates a separate Samba share. You can then access the files from a PC or phone on your home network. [Set up Samba and USB automount](server/samba-usb/README.en.md)
+
+The Bluetooth player plays your music through headphones or speakers. [Set up the Bluetooth player](server/bluetooth/README.en.md)
 
 <p align="center">
   <a href="docs/images/t95-samba-usb-demo.png"><img src="docs/images/t95-samba-usb-demo.png" alt="Test output from usb-eject showing the MEDIA exFAT share and confirmation that the drive can be unplugged" width="398"></a>
@@ -138,7 +140,7 @@ Click to enlarge originals. EXIF/GPS data was removed and individual stickers ar
 
 Choose any of these after step 5.
 
-- **[Samba and USB](server/samba-usb/README.en.md)** – Share files and [eject USB drives safely](server/samba-usb/README.en.md#safely-eject-usb-storage). The recommended setup stores the fixed `T95-DATA` share on the system SD.
+- **[Samba and USB](server/samba-usb/README.en.md)** – Share files on the home network and automatically mount and share supported USB drives. The recommended setup stores the fixed `T95-DATA` share on the system SD. [Safely eject USB drives](server/samba-usb/README.en.md#safely-eject-usb-storage)
 - **[SSH dashboard](docs/SSH_DASHBOARD.en.md)** – See SD writes, free space and logged SD errors at login.
 - **[Bluetooth music player](server/bluetooth/README.en.md)** – [Pair headphones](docs/BLUETOOTH_CHEATSHEET.en.md#connect-new-headphones-for-the-first-time) and [play your own music](docs/MUSIKPLAYER_CHEATSHEET.en.md).
 - **[Dashboard and Bluetooth together](server/setup/README.en.md)** – Set up both in one menu. Samba has its own guide.

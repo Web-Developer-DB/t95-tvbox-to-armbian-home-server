@@ -40,7 +40,9 @@ Mit der Samba-/USB-Erweiterung stehen unter **Tips** die Befehle
 
 ### Dateien teilen und Musik hören
 
-Über [Samba](server/samba-usb/README.md) greifst du vom PC oder Handy auf USB-Laufwerke zu. Die T95 zeigt dir, wann du sie sicher abziehen kannst. Der [Bluetooth-Player](server/bluetooth/README.md) spielt deine Musik über Kopfhörer oder Lautsprecher ab.
+**Samba macht die T95 zum Dateiserver.** Mit dem Armbian-Grundsystem bindest du USB-Sticks und USB-Festplatten von Hand im Terminal ein. Das Samba-Setup installiert und aktiviert zusätzlich den USB-Automount mit einem Freigabeskript. Sobald du ein Laufwerk mit unterstütztem Dateisystem einsteckst, bindet der Dienst es automatisch ein und das Skript legt eine eigene Samba-Freigabe an. Danach kannst du vom PC oder Handy im Heimnetz auf die Dateien zugreifen. [Samba und USB-Automount einrichten](server/samba-usb/README.md)
+
+Der Bluetooth-Player spielt deine Musik über Kopfhörer oder Lautsprecher ab. [Bluetooth-Player einrichten](server/bluetooth/README.md)
 
 <p align="center">
   <a href="docs/images/t95-samba-usb-demo.png"><img src="docs/images/t95-samba-usb-demo.png" alt="Testausgabe von usb-eject mit der exFAT-Freigabe MEDIA und der Bestätigung zum sicheren Abziehen" width="398"></a>
@@ -140,7 +142,7 @@ individuelle Aufkleber sind abgedeckt.
 
 Nach Schritt 5 kannst du frei wählen.
 
-- **[Samba und USB](server/samba-usb/README.md)** – Dateien im Heimnetz teilen und [USB-Laufwerke sicher auswerfen](server/samba-usb/README.md#usb-sicher-auswerfen). Die feste Freigabe `T95-DATA` liegt beim empfohlenen Aufbau auf der System-SD.
+- **[Samba und USB](server/samba-usb/README.md)** – Dateien im Heimnetz teilen, unterstützte USB-Laufwerke automatisch einbinden und freigeben. Die feste Freigabe `T95-DATA` liegt beim empfohlenen Aufbau auf der System-SD. [USB-Laufwerke sicher auswerfen](server/samba-usb/README.md#usb-sicher-auswerfen)
 - **[SSH-Dashboard](docs/SSH_DASHBOARD.md)** – SD-Schreibmenge, freien Platz und protokollierte Fehler beim Anmelden sehen.
 - **[Bluetooth-Musikplayer](server/bluetooth/README.md)** – [Kopfhörer koppeln](docs/BLUETOOTH_CHEATSHEET.md#neue-kopfhörer-zum-ersten-mal-verbinden) und [eigene Musik abspielen](docs/MUSIKPLAYER_CHEATSHEET.md).
 - **[Dashboard und Bluetooth zusammen](server/setup/README.md)** – Beide über ein Menü installieren. Samba hat eine eigene Anleitung.

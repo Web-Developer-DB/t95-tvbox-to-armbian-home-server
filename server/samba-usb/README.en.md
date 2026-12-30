@@ -4,10 +4,14 @@
 
 [Deutsch](README.md) | **English**
 
-**Plug in USB storage and share files at home.** This module combines regular
-Samba packages with a project configuration for the T95 and its USB ports.
-Supported sticks, SSDs and disks are mounted automatically and published as
-individual shares for PCs, phones and VLC.
+**Samba makes T95 files available through network shares.** Access the shares
+from a PC, a phone or VLC using your Samba account.
+
+In the base Armbian setup, you mount USB sticks, SSDs and hard drives from the
+terminal. The Samba setup installs and enables the `udiskie` automounter and
+the `t95-usb-share` script. When you connect a USB drive, `udiskie` automatically
+mounts supported filesystems. The script creates a separate Samba share on the
+home network for each mounted filesystem.
 
 **Where do you want to start?**
 
@@ -16,8 +20,7 @@ individual shares for PCs, phones and VLC.
 - **Daily use** – [Open files on PCs, phones or VLC](#client-and-vlc-access) · [Safely eject a drive](#safely-eject-usb-storage) · [Get help](docs/TROUBLESHOOTING.en.md).
 
 The recommended setup places the fixed `T95-DATA` share on the system SD at
-`/srv/t95-sd-data/Share`. It works without a USB drive. Each supported USB filesystem
-gets its own share when mounted.
+`/srv/t95-sd-data/Share`. It is available without a USB drive.
 
 > [!IMPORTANT]
 > **USB implementation updated 2026-10-19:** audit fixes are covered by automated
